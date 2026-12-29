@@ -2,6 +2,7 @@
 namespace ChatFlow\Laravel\Tests\Sunrice;
 
 use ChatFlow\Laravel\Spam\RateLimiter;
+use ChatFlow\Laravel\Spam\Turnstile;
 use ChatFlow\Laravel\Sunrice\ChatFlowSettings;
 use ChatFlow\Laravel\Support\Settings;
 
@@ -41,6 +42,22 @@ final class SettingsTest extends SunriceTestCase {
 		$this->assertSame( 'Config name', $settings['email']['fromName'] );
 		$this->assertTrue( $settings['privacy']['storeMeta'] );
 		$this->assertSame( 'none', Settings::fromConfig()['privacy']['ip'] );
+	}
+
+	public function test_the_turnstile_secret_is_stored_encrypted_and_never_shown(): void {
+		$admin = $this->admin( 'chatflow.settings.chatflow' );
+		$this->actingAs( $admin )->withSession( array( '_token' => 't' ) )
+			->put( '/admin/settings/chatflow', array( '_token' => 't', 'turnstileSiteKey' => 'public-key', 'turnstileSecretKey' => 'private-key' ) )
+			->assertSessionHasNoErrors();
+		$this->assertSame( 'private-key', Settings::get()['spam']['secretKey'] );
+		$this->assertTrue( Turnstile::ready() );
+		$this->assertStringNotContainsString( 'private-key', $this->actingAs( $admin )->get( '/admin/settings/chatflow' )->assertOk()->getContent() );
+		$this->actingAs( $this->admin( 'chatflow.manage-forms' ) )->get( '/admin/chatflow/forms/create' )
+			->assertInertia( fn( $page ) => $page->where( 'config.features.turnstile', true ) )
+			->assertDontSee( 'private-key' );
+		foreach ( \Illuminate\Support\Facades\DB::table( 'sunrice_settings' )->get() as $row ) {
+			$this->assertStringNotContainsString( 'private-key', (string) json_encode( $row ) );
+		}
 	}
 
 	public function test_the_settings_page_saves_through_the_panel(): void {

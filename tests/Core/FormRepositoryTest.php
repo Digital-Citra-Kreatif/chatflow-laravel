@@ -73,11 +73,13 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertSame( 404, $missing->status() );
 	}
 
-	public function testSaveDraftDropsPerFormCaptchaProviders(): void {
+	public function testSaveDraftKeepsOnlyTurnstileAsCaptcha(): void {
 		$form  = $this->forms->create( 'Draft', self::schema() );
-		$saved = $this->forms->saveDraft( $form->id(), self::schema(), array( 'spam' => array( 'captcha' => 'turnstile', 'minSeconds' => 1 ) ), 1 );
+		$saved = $this->forms->saveDraft( $form->id(), self::schema(), array( 'spam' => array( 'captcha' => 'recaptcha', 'minSeconds' => 1 ) ), 1 );
 		$this->assertInstanceOf( Form::class, $saved );
 		$this->assertArrayNotHasKey( 'captcha', $saved->settings()['spam'] );
+		$saved = $this->forms->saveDraft( $form->id(), self::schema(), array( 'spam' => array( 'captcha' => 'turnstile' ) ), 2 );
+		$this->assertSame( 'turnstile', $saved->settings()['spam']['captcha'] );
 	}
 
 	public function testImmutableIdentifiers(): void {

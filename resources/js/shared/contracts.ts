@@ -68,7 +68,7 @@ export interface AdminConfig {
   formId?: number; locale: string;
   /** Locales a form's language can be set to: en, id and those the app added (lang/vendor/chatflow). */
   languages?: string[];
-  features: { fieldTypes: string[]; uploads: boolean; xlsx: boolean; ai?: boolean; pageTargeting?: boolean; integrations?: boolean; spamServices?: boolean };
+  features: { fieldTypes: string[]; uploads: boolean; xlsx: boolean; ai?: boolean; pageTargeting?: boolean; integrations?: boolean; spamServices?: boolean; turnstile?: boolean };
 }
 export interface RestError { code: string; message: string; data: { status: number; errors?: ValidationIssue[];
   retryAfter?: number; draftRevision?: number; revision?: number } }

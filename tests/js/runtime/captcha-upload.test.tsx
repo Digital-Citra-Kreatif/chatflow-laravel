@@ -24,7 +24,7 @@ describe('explicit CAPTCHA providers', () => {
     document.head.querySelector<HTMLScriptElement>('script[src]')!.dispatchEvent(new Event('load')); await Promise.resolve();
     expect(widget.render).toHaveBeenCalledWith(container, expect.objectContaining({ sitekey: 'public-test-key', action: 'cff_submit' }));
     (config.callback as (token: string) => void)('test-response'); expect(await token).toBe('test-response'); expect(widget.remove).toHaveBeenCalledWith('test-widget');
-    const pending = captchaToken({ provider, siteKey: 'public-test-key' }, container); const rejected = expect(pending).rejects.toThrow('captchaUnavailable'); await Promise.resolve(); vi.advanceTimersByTime(120000); await rejected;
+    const pending = captchaToken({ provider, siteKey: 'public-test-key' }, container); const rejected = expect(pending).rejects.toThrow('captchaFailed'); await Promise.resolve(); vi.advanceTimersByTime(120000); await rejected;
   });
   it('executes recaptcha v3 only with cff_submit and a public key', async () => {
     const execute = vi.fn(async () => 'v3-test-response'); window.grecaptcha = { ready: callback => callback(), execute };

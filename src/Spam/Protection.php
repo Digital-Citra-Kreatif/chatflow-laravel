@@ -6,8 +6,8 @@ use ChatFlow\Laravel\Support\Settings;
 
 final class Protection {
 	/**
-	 * Captcha and Akismet checks are not available in this version; only the
-	 * honeypot and time-trap reasons are produced.
+	 * The honeypot and the time trap. Turnstile is checked before (SessionService::mutate); Akismet is
+	 * not available in this version.
 	 *
 	 * @param array<string,mixed> $body
 	 * @return list<string> */

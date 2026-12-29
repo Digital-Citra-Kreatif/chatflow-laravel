@@ -74,7 +74,7 @@ describe('replay-driven visitor controller', () => {
     const network = server(); const base = network.fetcher.getMockImplementation()!;
     network.fetcher.mockImplementation(async (input, init) => String(input).includes('/engagement') ? response({ captcha: { provider: 'turnstile', siteKey: 'public-key' }, analytics: { enabled: false, consentRequired: true, respectDnt: true } }) : base(input, init));
     const envelope = form(); envelope.features.engagement = true;
-    const captcha = vi.fn().mockRejectedValueOnce(new Error('captchaUnavailable')).mockResolvedValueOnce('captcha-token');
+    const captcha = vi.fn().mockRejectedValueOnce(new Error('captchaFailed')).mockResolvedValueOnce('captcha-token');
     const controller = new RuntimeController({ form: envelope, captcha }, network.api, new SessionStorage(localStorage));
     await controller.initialize(); await controller.answer(null); await controller.answer('Ada'); await controller.answer(null);
     await controller.submit();
@@ -447,6 +447,32 @@ describe('replay-driven visitor controller', () => {
     await controller.submit(''); expect(controller.state.error).toBe('expired');
     await controller.restart();
     expect(controller.state).toMatchObject({ phase: 'ready', error: null, answers: {}, activeId: 'intro' });
+  });
+  describe('a form with Turnstile', () => {
+    const protectedForm = async (captcha: () => Promise<string>) => {
+      const network = server(); const base = network.fetcher.getMockImplementation()!; const envelope = form(); envelope.features.engagement = true;
+      let refuse = false;
+      network.fetcher.mockImplementation(async (input, init) => String(input).includes('/engagement')
+        ? response({ captcha: { provider: 'turnstile', siteKey: 'public-key' }, analytics: { enabled: false, consentRequired: false, respectDnt: true } })
+        : refuse && String(input).endsWith('/submit') ? response({ code: 'cff_spam_verification', data: { status: 422 } }, 422) : base(input, init));
+      const controller = new RuntimeController({ form: envelope, captcha }, network.api);
+      await controller.initialize(); await controller.answer(null); await controller.answer('Ada'); await controller.answer(null);
+      const tokens = () => network.fetcher.mock.calls.filter(([url]) => String(url).endsWith('/submit')).map(([, init]) => (JSON.parse(String(init?.body)) as { captchaToken?: string }).captchaToken);
+      return { controller, tokens, refuse: (value: boolean) => { refuse = value; } };
+    };
+    it('sends a new token when the server did not accept the first', async () => {
+      let count = 0; const { controller, tokens, refuse } = await protectedForm(async () => `token-${++count}`);
+      refuse(true); await controller.submit('');
+      expect(controller.state).toMatchObject({ phase: 'ready', error: 'captchaFailed', validation: false, fieldError: null, answers: { name: 'Ada' } });
+      refuse(false); await controller.retry();
+      expect(controller.state.phase).toBe('done'); expect(tokens()).toEqual(['token-1', 'token-2']);
+    });
+    it('says that the check could not load, and tries again', async () => {
+      const captcha = vi.fn<() => Promise<string>>().mockRejectedValueOnce(new Error('captchaUnavailable')).mockResolvedValue('token');
+      const { controller, tokens } = await protectedForm(captcha);
+      await controller.submit(''); expect(controller.state.error).toBe('captchaUnavailable'); expect(tokens()).toEqual([]);
+      await controller.retry(); expect(controller.state.phase).toBe('done');
+    });
   });
   it('start-over closes the old session and obtains a fresh start token/session', async () => {
     const network = server(); const controller = new RuntimeController({ form: form() }, network.api);

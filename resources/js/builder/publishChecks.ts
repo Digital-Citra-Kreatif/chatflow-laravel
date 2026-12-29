@@ -88,8 +88,10 @@ function emailChecks({ schema, settings }: FormDTO): string[] {
 }
 
 /** Problems that would let a form go live and quietly not do what its author meant. */
-export function publishChecks(form: FormDTO, siteUrl = ''): PublishCheck[] {
+export function publishChecks(form: FormDTO, siteUrl = '', turnstileReady = true): PublishCheck[] {
   const checks: PublishCheck[] = questionChecks(form.schema).map((text) => ({ text }));
+  if (form.settings.spam?.captcha === 'turnstile' && !turnstileReady)
+    checks.push({ text: __('Cloudflare Turnstile is on for this form but does nothing yet: add the site’s keys in Settings → ChatFlow.', 'chatflow-forms') });
   const hosts = form.settings.completion?.allowedRedirectHosts ?? [];
   form.schema.endings.forEach((ending, index) => {
     const redirect = ending.type === 'redirect' ? addressProblem(ending.url ?? '', siteUrl, hosts) : '';

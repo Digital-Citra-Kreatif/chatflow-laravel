@@ -172,14 +172,14 @@ final class FormRepository {
 	}
 
 	/**
-	 * A form may only turn the site-wide captcha off. Any other per-form provider
-	 * is dropped so the form inherits the global provider.
+	 * A form turns Turnstile on or off for itself. Any other provider is dropped, so
+	 * the form follows the site's default.
 	 *
 	 * @param array<string,mixed> $settings
 	 * @return array<string,mixed>
 	 */
 	public static function normalizeSettings( array $settings ): array {
-		if ( isset( $settings['spam'] ) && is_array( $settings['spam'] ) && array_key_exists( 'captcha', $settings['spam'] ) && 'none' !== $settings['spam']['captcha'] ) {
+		if ( isset( $settings['spam'] ) && is_array( $settings['spam'] ) && array_key_exists( 'captcha', $settings['spam'] ) && ! in_array( $settings['spam']['captcha'], array( 'none', 'turnstile' ), true ) ) {
 			unset( $settings['spam']['captcha'] );
 		}
 		return $settings;
@@ -319,14 +319,14 @@ final class FormRepository {
 	 */
 	private function captchaIssues( array $settings ): array {
 		$provider = $settings['spam']['captcha'] ?? null;
-		if ( null === $provider || 'none' === $provider ) {
+		if ( in_array( $provider, array( null, 'none', 'turnstile' ), true ) ) {
 			return array();
 		}
 		return array(
 			array(
 				'path'    => '/spam/captcha',
 				'code'    => 'captcha_provider_mismatch',
-				'message' => 'Captcha providers are not available. Choose "Use global setting" or turn captcha off for this form.',
+				'message' => 'Only Cloudflare Turnstile is available.',
 			),
 		);
 	}

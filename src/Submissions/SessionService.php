@@ -11,6 +11,7 @@ use ChatFlow\Laravel\Security\CookieSources;
 use ChatFlow\Laravel\Security\TokenSigner;
 use ChatFlow\Laravel\Spam\Protection;
 use ChatFlow\Laravel\Spam\RateLimiter;
+use ChatFlow\Laravel\Spam\Turnstile;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Hooks;
@@ -251,6 +252,8 @@ final class SessionService {
 	 * @return array<string,mixed>|Error */
 	public function mutate( string $operation, string $id, array $body, string $token, string $key ): array|Error {
 		$this->reset();
+		if ( 'submit' === $operation && ! $this->verified( $id, $body, $token, $key ) ) {
+			return Database::error( 'cff_spam_verification', 'Spam verification failed. Please try again.', 422 ); }
 		$result = Database::transaction(
 			function () use ( $operation, $id, $body, $token, $key ) {
 				$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->lockForUpdate()->first() );
@@ -344,8 +347,6 @@ final class SessionService {
 						$started = (int) strtotime( $row['started_at'] . ' UTC' );
 						$shown   = $context['_shownAt'] ?? null;
 						$reasons = ( new Protection() )->reasons( $form, $body, is_int( $shown ) ? min( $shown, $started ) : $started );
-						if ( in_array( 'captcha_failed', $reasons, true ) || in_array( 'akismet_unavailable', $reasons, true ) ) {
-							return Database::error( 'cff_spam_verification', 'Spam verification failed. Please try again.', 422 ); }
 						$data['status']              = $reasons ? 'spam' : 'completed';
 						$data['spam_reasons']        = $reasons;
 						$data['completed_at']        = Database::now();
@@ -386,6 +387,19 @@ final class SessionService {
 		);
 		$this->after( $result );
 		return $result;
+	}
+
+	/**
+	 * The Turnstile check, outside the submit's transaction: no lock is held while Cloudflare answers.
+	 * Requests the submit itself refuses, and repeats of a completed one, are left to it.
+	 *
+	 * @param array<string,mixed> $body */
+	private function verified( string $id, array $body, string $token, string $key ): bool {
+		$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->first() );
+		if ( ! $row || 'active' !== $row['status'] || strtotime( $row['expires_at'] . ' UTC' ) <= time() || ! $this->verify( $row, $token ) ) {
+			return true; }
+		$form = $this->forms->getPublished( (int) $row['form_id'], (int) $row['form_version'] );
+		return ! $form || ! Turnstile::active( $form ) || Turnstile::verify( $body['captchaToken'] ?? null, $key );
 	}
 
 	/**

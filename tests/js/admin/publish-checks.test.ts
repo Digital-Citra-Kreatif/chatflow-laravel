@@ -83,4 +83,9 @@ describe('checks before publishing', () => {
       'Ending 3 · Bye: the button “Shop” will not show. Start the address with https://',
     ]);
   });
+  it('names Turnstile that is on without the site’s keys', () => {
+    const form = { settings: { ...TEAM, spam: { captcha: 'turnstile' } }, schema: { steps: [step('name')], endings: [{ id: 'end', type: 'message', messages: ['Bye'] }] } } as unknown as FormDTO;
+    expect(publishChecks(form, '', false).map((check) => check.text)).toEqual(['Cloudflare Turnstile is on for this form but does nothing yet: add the site’s keys in Settings → ChatFlow.']);
+    expect(publishChecks(form, '', true)).toEqual([]);
+  });
 });

@@ -81,7 +81,11 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   if (themeStyle && /^https?:/.test(themeStyle)) { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = themeStyle; shadow.insertBefore(link, root); }
   const config: RuntimeOptions = { ...options, formId: id, locale: options.locale ?? host.dataset.locale ?? document.documentElement.lang ?? 'en', mode: options.mode ?? (['fullpage', 'launcher', 'popup'].includes(host.dataset.mode ?? '') ? host.dataset.mode as 'fullpage' | 'launcher' | 'popup' : 'inline') };
   const captchaRoot = document.createElement('div'); captchaRoot.className = 'captcha';
-  config.captcha ??= config => captchaToken(config, captchaRoot);
+  // The widget lives in the page itself, where its script can find it. The conversation shows it through a slot
+  // while submitting; this one, below the chat, serves a theme's own frontend.
+  const captchaSlot = document.createElement('slot'); captchaSlot.name = 'cff-captcha'; captchaRoot.append(captchaSlot);
+  const captchaWidget = document.createElement('div'); captchaWidget.slot = captchaSlot.name; host.append(captchaWidget);
+  config.captcha ??= config => captchaToken(config, captchaWidget);
   const api = options.preview ? null : new ApiClient(restUrl!);
   const controller = new RuntimeController(config, api, undefined, (name, detail) => host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true })));
   let selectedFont: GoogleFont | undefined;
@@ -245,7 +249,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     }
   } else render(<Chat controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
   const handle: RuntimeHandle = {
-    unmount: () => { if (autoTimer) clearTimeout(autoTimer); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
+    unmount: () => { if (autoTimer) clearTimeout(autoTimer); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
     prefill: answers => controller.prefillAnswers(answers),
     getState: () => previewState(controller),
     jumpToStep: id => controller.jumpToStep(id),

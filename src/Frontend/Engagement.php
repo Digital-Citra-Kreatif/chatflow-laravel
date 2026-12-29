@@ -2,17 +2,19 @@
 namespace ChatFlow\Laravel\Frontend;
 
 use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Spam\Turnstile;
 use ChatFlow\Laravel\Support\Settings;
 
 final class Engagement {
-	/** Safe uncached projection: private spam settings never leave PHP. Captcha is not available in this version.
+	/** Safe uncached projection: private spam settings never leave PHP.
 	 * @return array<string,mixed> */
 	public static function config( Form $form ): array {
-		$global = Settings::get();
+		$global  = Settings::get();
+		$captcha = Turnstile::active( $form );
 		return array(
 			'captcha'   => array(
-				'provider' => 'none',
-				'siteKey'  => '',
+				'provider' => $captcha ? 'turnstile' : 'none',
+				'siteKey'  => $captcha ? (string) $global['spam']['siteKey'] : '',
 			),
 			'analytics' => array(
 				// Event storage is not available in this version.

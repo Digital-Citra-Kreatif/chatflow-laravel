@@ -5,6 +5,7 @@ use ChatFlow\Laravel\ChatFlowServiceProvider;
 use ChatFlow\Laravel\Fields\Registry;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Frontend\Phrases;
+use ChatFlow\Laravel\Spam\Turnstile;
 use ChatFlow\Laravel\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -69,6 +70,8 @@ final class Config {
 				'pageTargeting' => false,
 				'integrations'  => false,
 				'spamServices'  => false,
+				// The site has its Cloudflare Turnstile keys.
+				'turnstile'     => Turnstile::ready(),
 			),
 		);
 		$id = self::positiveInt( $request->query( 'formId' ) );
