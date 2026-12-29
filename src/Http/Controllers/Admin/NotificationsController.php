@@ -3,6 +3,7 @@ namespace ChatFlow\Laravel\Http\Controllers\Admin;
 
 use ChatFlow\Laravel\Notifications\ContentTemplates;
 use ChatFlow\Laravel\Notifications\Notifications;
+use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Support\Error;
 use Illuminate\Http\Request;
 
@@ -14,6 +15,11 @@ final class NotificationsController extends ApiController {
 
 	public function test( Request $request ): array|Error {
 		return ( new Notifications( $this->forms ) )->test( $this->body( $request ) );
+	}
+
+	/** @return array{failed:int,retrying:int,days:int} */
+	public function summary(): array {
+		return Outbox::summary();
 	}
 
 	public function templates(): array {

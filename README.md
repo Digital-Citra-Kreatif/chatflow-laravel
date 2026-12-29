@@ -259,9 +259,16 @@ Schedule::command('chatflow:retry-deliveries')->everyFiveMinutes();
 - `chatflow:retry-deliveries` re-queues deliveries whose retry is due and releases
   deliveries interrupted by a crashed worker.
 
-Each delivery is attempted up to three times (retries after 60 seconds, then
-5 minutes). Its history is shown in the submission's activity panel, where it can
-be retried or resent.
+A submission and its notifications are stored together, so a saved submission always has
+them. A delivery that fails is tried again for about a day (nine attempts, with waits
+growing from one minute to eight hours) and is then marked failed. Its history is shown in
+the submission's activity panel, where it can be retried or resent.
+
+`GET {admin API}/notifications/summary` tells how many submissions have notifications that
+were not sent: `{"failed": 2, "retrying": 1, "days": 7}` (`failed`: gave up in the last seven
+days; `retrying`: failed and will be tried again). The inbox API lists them with
+`?delivery=failed` or `?delivery=retrying`. **Send a test** sends at once, without the queue,
+and reports whether the mail server took the email.
 
 ## Email notifications
 
@@ -286,7 +293,7 @@ Lifecycle actions are Laravel events with positional payloads:
 | `chatflow.session_started` | `array $session` (sessionId, formId, version, startedAt) |
 | `chatflow.submission_partial_saved` | `Submission $submission, Form $form` |
 | `chatflow.submission_completed` | `Submission $submission, Form $form` |
-| `chatflow.submission_completed_async` | `Submission $submission, Form $form` (from the queue, after the visitor's request) |
+| `chatflow.submission_completed_async` | `Submission $submission, Form $form` (from the queue, after the visitor's request; retried when a listener fails) |
 | `chatflow.submission_abandoned` | `Submission $submission, Form $form` |
 | `chatflow.submission_deleted` | `Submission $submission, Form $form` |
 | `chatflow.form_published` | `Form $form` |
@@ -296,6 +303,11 @@ Event::listen('chatflow.submission_completed', function ($submission, $form) {
     // …
 });
 ```
+
+A listener that throws never breaks the visitor's request. For
+`chatflow.submission_completed_async` it also means "try again": the event is fired again on
+the same schedule as a failed email, for all its listeners, so make them safe to run twice
+(the submission's `uuid()` identifies it). Use it to pass leads on to a CRM, for example.
 
 Filters change values; register them with `ChatFlow\Laravel\ChatFlow::filter()`:
 

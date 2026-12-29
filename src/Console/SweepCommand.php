@@ -2,6 +2,7 @@
 namespace ChatFlow\Laravel\Console;
 
 use ChatFlow\Laravel\Forms\FormRepository;
+use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Privacy\Export;
 use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Support\Database;
@@ -75,6 +76,8 @@ final class SweepCommand extends Command {
 								'abandoned_at' => Database::now(),
 							)
 						);
+						$outbox = new Outbox();
+						$outbox->schedule( $outbox->enqueue( $submission, $form, 'submission.abandoned' ) );
 						Database::afterCommit( static fn() => Hooks::action( 'submission_abandoned', array( $submission, $form ) ) );
 						return true;
 					}

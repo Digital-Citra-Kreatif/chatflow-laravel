@@ -32,6 +32,7 @@ Route::post( 'notifications/templates', array( NotificationsController::class, '
 Route::delete( 'notifications/templates', array( NotificationsController::class, 'deleteTemplate' ) )->middleware( $manage )->name( 'notifications.templates.destroy' );
 Route::post( 'notifications/preview', array( NotificationsController::class, 'preview' ) )->middleware( $manage )->name( 'notifications.preview' );
 Route::post( 'notifications/test', array( NotificationsController::class, 'test' ) )->middleware( $manage )->name( 'notifications.test' );
+Route::get( 'notifications/summary', array( NotificationsController::class, 'summary' ) )->middleware( $view )->name( 'notifications.summary' );
 
 Route::get( 'submissions', array( SubmissionsController::class, 'index' ) )->middleware( $view )->name( 'submissions.index' );
 Route::post( 'submissions/bulk', array( SubmissionsController::class, 'bulk' ) )->middleware( $edit )->name( 'submissions.bulk' );
