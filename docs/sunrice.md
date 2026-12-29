@@ -55,12 +55,12 @@ php artisan sunrice:assets
 php artisan sunrice:sync-permissions
 ```
 
-Restart the queue workers. In the editor choose the event **ChatFlow · New chat submission**. For one form, add the condition `form_id =`
-its number, which its **Emails** tab shows.
+Restart the queue workers. In the editor choose the event **ChatFlow · New chat submission**. For one form, add the condition **Form**
+**is** and choose it. With `sunrice/notifications` 0.1.1 that is `form_id =` its number, which its **Emails** tab shows.
 
 | Permission | Allows |
 | --- | --- |
-| `notifications.manage` | The editor: rules, preview, the offered recipients |
+| `notifications.manage` | The editor: rules, preview, the offered recipients, and the names of all forms |
 | `notifications.route` | Also rules with roles or typed addresses |
 | `notifications.test` | A test to your own address |
 | `notifications.history`, `notifications.retry` | The latest deliveries, and retrying pending and failed ones |

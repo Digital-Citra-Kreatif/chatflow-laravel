@@ -11,6 +11,7 @@ use ChatFlow\Laravel\Notifications\Mailer;
 use ChatFlow\Laravel\Notifications\Renderer;
 use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Submissions\Submission;
+use ChatFlow\Laravel\Support\Database;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -46,8 +47,8 @@ final class SiteEmails {
 	public static function register( Registry $registry ): void {
 		$registry->register(
 			new Definition(
+				...self::labels(),
 				key: self::EVENT,
-				label: 'ChatFlow · New chat submission / Kiriman chat baru',
 				// The editor starts a condition with the first one: the ID stays when a form is renamed.
 				types: array(
 					'form_id'           => 'number',
@@ -97,6 +98,47 @@ final class SiteEmails {
 				prepare: self::prepare( ... ),
 			)
 		);
+	}
+
+	/**
+	 * The words of the editor, in the panel's language. Before 0.1.2 the package only takes a name.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function labels(): array {
+		if ( ! property_exists( Definition::class, 'choices' ) ) {
+			return array( 'label' => 'ChatFlow · New chat submission' );
+		}
+		return array(
+			'label'           => static fn(): string => __( 'ChatFlow · New chat submission' ),
+			'fieldLabels'     => array(
+				'form_id'           => static fn(): string => __( 'Form' ),
+				'form'              => static fn(): string => __( 'Form name' ),
+				'submission_number' => static fn(): string => __( 'Submission number' ),
+				'date'              => static fn(): string => __( 'Date and time' ),
+				'name'              => static fn(): string => __( 'Visitor’s name' ),
+				'email'             => static fn(): string => __( 'Visitor’s email' ),
+				'phone'             => static fn(): string => __( 'Visitor’s phone' ),
+				'answers'           => static fn(): string => __( 'All answers' ),
+				'page'              => static fn(): string => __( 'Page with the chat' ),
+				'source'            => static fn(): string => __( 'Where the visitor came from' ),
+				'panel_address'     => static fn(): string => __( 'Address of the submission in the panel' ),
+			),
+			'recipientLabels' => array( 'submission_viewers' => static fn(): string => __( 'Staff who can see chat submissions' ) ),
+			'choices'         => array( 'form_id' => self::forms( ... ) ),
+			// The package has this line in Indonesian.
+			'overlapLabel'    => 'Several active notifications use this event. Each one that matches is sent.',
+		);
+	}
+
+	/** Titles by ID, without the trash; the ID behind a title that several forms have. @return array<int,string> */
+	private static function forms(): array {
+		$titles = Database::query( 'forms' )->where( 'status', '<>', 'trash' )->orderBy( 'title' )->orderBy( 'id' )->pluck( 'title', 'id' )->all();
+		$count  = array_count_values( $titles );
+		foreach ( $titles as $id => $title ) {
+			$titles[ $id ] = $count[ $title ] > 1 ? "{$title} ({$id})" : $title;
+		}
+		return $titles;
 	}
 
 	/** Hands a completed submission to the site's rules. */

@@ -81,14 +81,14 @@ form's own email and a rule gets both. Turn one of them off.
 | `{source}` | The campaign (`google / cpc / spring`), else the site the visitor came from |
 | `{panel_address}` | The submission's address in the panel, as text. It has no key in it: opening it takes a login. |
 
-`{page}` and `{source}` follow the form's [privacy settings](privacy.md). For one form, use the condition `form_id = 5`. A condition
-on `form` stops matching when the form gets another name.
+`{page}` and `{source}` follow the form's [privacy settings](privacy.md). For one form, use a condition on **Form** (`form_id`) and choose it
+from the list. A condition on **Form name** (`form`) stops matching when the form gets another name.
 
 The email is in the form's language, English or Indonesian, so fill in both.
 
 ### Recipients
 
-`submission_viewers` are the panel's users who may view submissions, super admins included, up to 100. Someone with
+**Staff who can see chat submissions** (`submission_viewers`) are the panel's users who may view submissions, super admins included, up to 100. Someone with
 `notifications.route` can also choose roles and type addresses. No recipient ever comes from what a visitor typed.
 
 ### Sending by a rule
