@@ -20,7 +20,7 @@ use Illuminate\Console\Command;
  * fires after commit. Expired rate-limit and idempotency rows are deleted, as are
  * closed/expired sessions that never produced a submission (after 30 days).
  * Submissions older than their form's retention period are deleted, and expired
- * export files are removed.
+ * exports are removed, file and row.
  */
 final class SweepCommand extends Command {
 	protected $signature = 'chatflow:sweep';
