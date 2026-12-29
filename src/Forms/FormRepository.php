@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
  * post meta); published versions are immutable snapshots in "form_versions".
  */
 final class FormRepository {
+	/** @var array<string,Form> Published versions already loaded: they never change, and a list of submissions asks for the same few again and again. */
+	private array $versions = array();
+
 	public function __construct( private SchemaValidator $validator = new SchemaValidator() ) {}
 
 	public function getDraft( int $id ): ?Form {
@@ -29,16 +32,23 @@ final class FormRepository {
 			return null;
 		}
 		$version ??= (int) $row->version;
+		unset( $this->versions[ $id . ':' . $version ] ); // With today's draft revision, also in a long-running process.
 		return $this->getVersion( $id, $version );
 	}
 
 	public function getVersion( int $id, int $version ): ?Form {
+		if ( isset( $this->versions[ $id . ':' . $version ] ) ) {
+			return $this->versions[ $id . ':' . $version ];
+		}
 		$row = Database::query( 'form_versions' )->where( 'form_id', $id )->where( 'version', $version )->first( array( 'schema', 'settings', 'form_title', 'form_slug' ) );
 		if ( ! $row ) {
 			return null;
 		}
 		$revision = (int) Database::query( 'forms' )->where( 'id', $id )->value( 'draft_revision' );
-		return new Form( $id, (string) $row->form_title, (string) $row->form_slug, $this->decode( $row->schema ), $this->decode( $row->settings ), $version, $revision, 'publish' );
+		if ( count( $this->versions ) >= 50 ) {
+			$this->versions = array(); // A sweep over many forms does not keep them all.
+		}
+		return $this->versions[ $id . ':' . $version ] = new Form( $id, (string) $row->form_title, (string) $row->form_slug, $this->decode( $row->schema ), $this->decode( $row->settings ), $version, $revision, 'publish' );
 	}
 
 	/** @param array<string,mixed> $schema
@@ -279,6 +289,7 @@ final class FormRepository {
 				if ( Database::query( 'submissions' )->where( 'form_id', $id )->exists() ) {
 					return Database::error( 'cff_has_submissions', 'This form has submissions. Delete its submissions before deleting the form permanently.', 409 );
 				}
+				$this->versions = array();
 				Database::query( 'form_versions' )->where( 'form_id', $id )->delete();
 				Database::query( 'stats_daily' )->where( 'form_id', $id )->delete();
 				Database::query( 'sessions' )->where( 'form_id', $id )->delete();
@@ -335,7 +346,8 @@ final class FormRepository {
 	private function withLock( int $id, int $expected_revision, callable $callback ): Form|Error {
 		return Database::transaction(
 			function () use ( $id, $expected_revision, $callback ): Form|Error {
-				$row = Database::query( 'forms' )->where( 'id', $id )->lockForUpdate()->first();
+				$this->versions = array(); // A version's Form also carries the draft revision, which changes here.
+				$row            = Database::query( 'forms' )->where( 'id', $id )->lockForUpdate()->first();
 				if ( ! $row || 'trash' === $row->status ) {
 					return $this->notFound();
 				}

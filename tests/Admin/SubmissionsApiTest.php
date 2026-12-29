@@ -3,7 +3,9 @@ namespace ChatFlow\Laravel\Tests\Admin;
 
 use ChatFlow\Laravel\Privacy\Export;
 use ChatFlow\Laravel\Support\Database;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 
 final class SubmissionsApiTest extends AdminTestCase {
 	protected function tearDown(): void {
@@ -133,6 +135,30 @@ final class SubmissionsApiTest extends AdminTestCase {
 		$this->signIn( $this->makeUser( 'nobody@example.org' ) );
 		Gate::define( 'chatflow.export-submissions', static fn( $user ) => false );
 		$this->get( $fresh )->assertForbidden();
+	}
+
+	/** The number of queries does not grow with the submissions: form versions are loaded once. */
+	public function test_the_inbox_and_the_export_load_each_form_version_once(): void {
+		$this->signIn();
+		$form    = $this->published();
+		$queries = function ( callable $request ): int {
+			foreach ( Route::getRoutes()->getRoutes() as $route ) {
+				$route->flushController(); // A new request starts without the versions the last one loaded.
+			}
+			DB::flushQueryLog();
+			DB::enableQueryLog();
+			$request();
+			DB::disableQueryLog();
+			return count( DB::getQueryLog() );
+		};
+		$list    = fn() => $this->api( 'GET', 'submissions' )->assertOk();
+		$export  = fn() => $this->api( 'POST', 'submissions/export', array( 'formId' => $form->id() ) )->assertOk();
+		$this->submission( $form );
+		$one = array( $queries( $list ), $queries( $export ) );
+		foreach ( range( 1, 9 ) as $_ ) {
+			$this->submission( $form );
+		}
+		$this->assertSame( $one, array( $queries( $list ), $queries( $export ) ) );
 	}
 
 	public function test_export_validation_and_expiry(): void {
