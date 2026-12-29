@@ -42,7 +42,7 @@ The admin lives at `/chatflow/admin` (configurable).
 | `api.prefix` / `api.middleware` | `chatflow/api/v1` / `[]` | Public visitor API (stateless, no CSRF). |
 | `admin.prefix` / `admin.middleware` | `chatflow/admin` / `['web', 'chatflow.admin.auth']` | Admin screens and the admin JSON API (`{prefix}/api/admin/…`). |
 | `admin.login_url` | `null` | Where guests of the admin sign in (`CHATFLOW_LOGIN_URL`). Unset: the app's `login` route, else the Sunrice panel's sign-in. |
-| `admin.enabled` | `true` | `CHATFLOW_ADMIN_ENABLED=false` turns the standalone admin off (for example when using the Sunrice panel). |
+| `admin.enabled` | `true` | `CHATFLOW_ADMIN_ENABLED=false` turns the standalone admin off (for example when using the Sunrice panel). `{{admin_link}}` in emails then opens the submission in the panel. |
 | `fullpage_base` | `chat` | Full-page forms at `/{fullpage_base}/{slug}`; `null` disables the route. |
 | `fullpage_layout` | `null` | Blade layout for full-page forms. |
 | `secret` | `APP_KEY` | Key for visitor tokens (`CHATFLOW_SECRET`). |

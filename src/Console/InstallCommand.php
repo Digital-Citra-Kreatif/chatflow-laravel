@@ -33,7 +33,7 @@ final class InstallCommand extends Command {
 		} else {
 			$this->components->warn( 'Skipped migrations. Run "php artisan migrate" before using ChatFlow.' );
 		}
-		$admin = url( trim( (string) config( 'chatflow.admin.prefix', 'chatflow/admin' ), '/' ) );
+		$admin = config( 'chatflow.admin.enabled', true ) ? 'the admin at ' . url( trim( (string) config( 'chatflow.admin.prefix', 'chatflow/admin' ), '/' ) ) : 'ChatFlow in the Sunrice panel';
 		$this->newLine();
 		$this->components->info( 'ChatFlow is installed. Next steps:' );
 		$this->line( '  1. Authorize admins: define the "viewChatFlow" gate, e.g. in AppServiceProvider::boot():' );
@@ -46,7 +46,7 @@ final class InstallCommand extends Command {
 		$this->line( '       Schedule::command(\'chatflow:retry-deliveries\')->everyFiveMinutes();' );
 		$this->line( '  3. Run a queue worker for email notifications: php artisan queue:work' );
 		$this->line( '     (CHATFLOW_QUEUE_CONNECTION / CHATFLOW_QUEUE select the queue.)' );
-		$this->line( '  4. Open the admin at ' . $admin . ' and embed forms with <x-chatflow::form :id="1" />.' );
+		$this->line( '  4. Open ' . $admin . ' and embed forms with <x-chatflow::form :id="1" />.' );
 		return self::SUCCESS;
 	}
 }
