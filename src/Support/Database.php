@@ -1,10 +1,13 @@
 <?php
 namespace ChatFlow\Laravel\Support;
 
+use Illuminate\Database\DeadlockException;
 use Illuminate\Support\Facades\DB;
 
 /** Transaction and JSON helpers with the same surface as the plugin's Submissions\Database. */
 final class Database {
+	private const ATTEMPTS = 3;
+
 	/** Table name with the configured prefix. */
 	public static function table( string $name ): string {
 		return (string) config( 'chatflow.table_prefix', 'cff_' ) . $name;
@@ -16,8 +19,9 @@ final class Database {
 	}
 
 	/**
-	 * Runs $callback in a transaction. A returned Error rolls back and is returned.
-	 * Throwables roll back and become a 500 storage error.
+	 * Runs $callback in a transaction, again when the database ended it for a deadlock or lock
+	 * conflict. A returned Error rolls back and is returned. Throwables roll back and become a
+	 * 500 storage error.
 	 *
 	 * @template T
 	 * @param callable():T $callback
@@ -34,11 +38,16 @@ final class Database {
 						throw new RollbackSignal();
 					}
 					return $result;
-				}
+				},
+				self::ATTEMPTS
 			);
 		} catch ( RollbackSignal ) {
 			return $failed;
 		} catch ( \Throwable $e ) {
+			if ( $e instanceof DeadlockException && DB::transactionLevel() > 0 ) {
+				// The transaction around this one is gone as well: that one runs again.
+				throw $e;
+			}
 			report( $e );
 			return self::error( 'cff_storage_error', 'The request could not be stored.', 500 );
 		}
