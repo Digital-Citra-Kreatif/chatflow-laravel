@@ -257,8 +257,9 @@ final class SessionService {
 	 * @return array<string,mixed>|Error */
 	public function mutate( string $operation, string $id, array $body, string $token, string $key ): array|Error {
 		$this->reset();
-		if ( 'submit' === $operation && ! $this->verified( $id, $body, $token, $key ) ) {
-			return Database::error( 'cff_spam_verification', 'Spam verification failed. Please try again.', 422 ); }
+		$refused = 'submit' === $operation ? $this->unverified( $id, $body, $token, $key ) : null;
+		if ( $refused ) {
+			return $refused; }
 		$result = Database::transaction(
 			function () use ( $operation, $id, $body, $token, $key ) {
 				$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->lockForUpdate()->first() );
@@ -401,12 +402,18 @@ final class SessionService {
 	 * Requests the submit itself refuses, and repeats of a completed one, are left to it.
 	 *
 	 * @param array<string,mixed> $body */
-	private function verified( string $id, array $body, string $token, string $key ): bool {
+	private function unverified( string $id, array $body, string $token, string $key ): ?Error {
 		$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->first() );
 		if ( ! $row || 'active' !== $row['status'] || strtotime( $row['expires_at'] . ' UTC' ) <= time() || ! $this->verify( $row, $token ) ) {
-			return true; }
+			return null; }
 		$form = $this->forms->getPublished( (int) $row['form_id'], (int) $row['form_version'] );
-		return ! $form || ! Turnstile::active( $form ) || Turnstile::verify( $body['captchaToken'] ?? null, $id . ':' . $key );
+		if ( ! $form || ! Turnstile::active( $form ) ) {
+			return null; }
+		// Each try is a request to Cloudflare. Per session: how many of those an address gets is limited already.
+		$limiter = new RateLimiter();
+		if ( ! $limiter->consume( 'captcha:' . $id, 10, 600 ) ) {
+			return Database::error( 'cff_submit_rate_limit', 'Too many attempts. Please wait before submitting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
+		return Turnstile::verify( $body['captchaToken'] ?? null, $id . ':' . $key ) ? null : Database::error( 'cff_spam_verification', 'Spam verification failed. Please try again.', 422 );
 	}
 
 	/**

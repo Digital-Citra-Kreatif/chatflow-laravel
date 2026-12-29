@@ -77,6 +77,20 @@ final class TurnstileTest extends TestCase {
 		$this->submit( $session, self::answers(), array( 'captchaToken' => 'fresh' ) )->assertOk();
 	}
 
+	public function test_failed_checks_are_limited_before_cloudflare_is_asked(): void {
+		Http::fake( array( 'challenges.cloudflare.com/*' => Http::response( array( 'success' => false, 'error-codes' => array( 'invalid-input-response' ) ) ) ) );
+		$form    = $this->form( self::ON );
+		$session = $this->start( $form )->json();
+		for ( $i = 0; $i < 10; $i++ ) {
+			$this->submit( $session, self::answers(), array( 'captchaToken' => 'made-up-' . $i ) )->assertStatus( 422 );
+		}
+		$refused = $this->submit( $session, self::answers(), array( 'captchaToken' => 'made-up' ) )->assertStatus( 429 )->assertJsonPath( 'code', 'cff_submit_rate_limit' );
+		$this->assertGreaterThan( 0, $refused->json( 'data.retryAfter' ) );
+		Http::assertSentCount( 10 );
+		// Another visitor on the same network is not held up.
+		$this->submit( $this->start( $form )->json(), self::answers(), array( 'captchaToken' => 'made-up' ) )->assertStatus( 422 );
+	}
+
 	public function test_a_wrong_key_or_an_unreachable_service_is_logged_without_the_secret(): void {
 		$logged = array();
 		Log::shouldReceive( 'warning' )->twice()->andReturnUsing( static function ( ...$entry ) use ( &$logged ): void {
