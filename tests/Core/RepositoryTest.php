@@ -6,6 +6,7 @@ use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\TestCase;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class RepositoryTest extends TestCase {
@@ -201,6 +202,12 @@ final class RepositoryTest extends TestCase {
 			)
 		);
 
+		// Listeners hear of a deletion once it is final, so a retried transaction does not repeat it.
+		$deleted = array();
+		Event::listen( 'chatflow.submission_deleted', function ( Submission $gone ) use ( &$deleted ): void {
+			$deleted[ $gone->answers()['name'] ] = $this->submissions->get( $gone->id() );
+		} );
+
 		$this->assertTrue( $this->submissions->delete( $submission->id(), false ) );
 		$this->assertSame( 'trash', $this->submissions->get( $submission->id() )->status() );
 
@@ -217,5 +224,6 @@ final class RepositoryTest extends TestCase {
 		$this->assertSame( 0, Database::query( 'submission_values' )->count() );
 		$this->assertSame( 0, Database::query( 'submission_notes' )->count() );
 		$this->assertFalse( $this->submissions->delete( $other->id() ) );
+		$this->assertSame( array( 'Ada' => null, 'Grace' => null ), $deleted );
 	}
 }

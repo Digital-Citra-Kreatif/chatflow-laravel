@@ -349,7 +349,7 @@ final class Repository {
 					return false; }
 				$form = $this->forms->getVersion( $submission->formId(), $submission->formVersion() );
 				if ( $form ) {
-					Hooks::action( 'submission_deleted', array( $submission, $form ) ); }
+					Database::afterCommit( static fn() => Hooks::action( 'submission_deleted', array( $submission, $form ) ) ); }
 				$sessions = Database::query( 'sessions' )->where( 'submission_id', $id )->get( array( 'id', 'public_id', 'context' ) );
 				foreach ( $sessions as $session ) {
 					$context = Database::decode( $session->context );
