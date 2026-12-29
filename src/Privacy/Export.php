@@ -3,9 +3,12 @@ namespace ChatFlow\Laravel\Privacy;
 
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Submissions\Repository;
+use ChatFlow\Laravel\Submissions\SessionService;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -17,7 +20,8 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
  * SHA-256 is stored in exports.download_hash. Files expire after 24 hours.
  */
 final class Export {
-	public const TTL = 86400;
+	public const TTL      = 86400;
+	public const LINK_TTL = 600;
 
 	public function __construct( private FormRepository $forms = new FormRepository(), private Repository $submissions = new Repository() ) {}
 
@@ -191,12 +195,55 @@ final class Export {
 		if ( ! is_string( $ticket ) || '' === $ticket || ! $row || (int) $row['user_id'] !== (int) auth()->id() || 'ready' !== $row['status'] || strtotime( $row['expires_at'] . ' UTC' ) <= time() || '' === (string) $row['download_hash'] || ! hash_equals( (string) $row['download_hash'], hash( 'sha256', $ticket ) ) ) {
 			return Database::error( 'cff_not_found', 'Export unavailable or expired.', 404 );
 		}
+		return $this->file( $row );
+	}
+
+	/** The file of the signed-in user's own export, as text and without the byte order mark; null when it is larger than $limit bytes. */
+	public function text( int $id, int $limit ): ?string {
+		$row  = $this->row( $id );
+		$path = $row && (int) $row['user_id'] === (int) auth()->id() ? self::path( $row ) : null;
+		return null === $path || filesize( $path ) > $limit ? null : substr( (string) file_get_contents( $path ), 3 );
+	}
+
+	/**
+	 * An address that downloads the signed-in user's own export without a browser session, for
+	 * LINK_TTL seconds. It is signed, and names the user: opening it checks their permission again.
+	 */
+	public static function link( int $id ): string {
+		$context = array(
+			'export' => $id,
+			'user'   => (string) auth()->id(),
+			'model'  => get_class( auth()->user() ), // Not the guard: a token's guard may have no user provider.
+		);
+		return route( 'chatflow.api.exports.download', array( 'token' => SessionService::signer()->issue( 'export', $context, time(), self::LINK_TTL ) ) );
+	}
+
+	/** Answers an address made by link(). */
+	public function open( string $token ): BinaryFileResponse|Error {
+		$claims  = SessionService::signer()->verify( $token, 'export', array(), time() );
+		$context = $claims['context'] ?? array();
+		$row     = $claims ? $this->row( (int) $context['export'] ) : null;
+		$user    = $row && is_subclass_of( $context['model'], Model::class ) ? $context['model']::query()->find( $context['user'] ) : null;
+		if ( ! $user || (int) $row['user_id'] !== (int) $context['user'] || strtotime( $row['expires_at'] . ' UTC' ) <= time() || ! Gate::forUser( $user )->allows( 'chatflow.export-submissions' ) ) {
+			return Database::error( 'cff_not_found', 'Export unavailable or expired.', 404 );
+		}
+		return $this->file( $row );
+	}
+
+	/** @param array<string,mixed> $row */
+	private static function path( array $row ): ?string {
 		$path = self::directory() . DIRECTORY_SEPARATOR . basename( (string) $row['storage_key'] );
-		if ( '' === (string) $row['storage_key'] || ! is_file( $path ) ) {
+		return '' !== (string) $row['storage_key'] && is_file( $path ) ? $path : null;
+	}
+
+	/** @param array<string,mixed> $row */
+	private function file( array $row ): BinaryFileResponse|Error {
+		$path = self::path( $row );
+		if ( null === $path ) {
 			return Database::error( 'cff_export_storage', 'Private storage unavailable.', 503 );
 		}
 		$response = new BinaryFileResponse( $path, 200, array( 'Content-Type' => 'text/csv; charset=UTF-8' ), false, ResponseHeaderBag::DISPOSITION_ATTACHMENT, false, false );
-		$response->setContentDisposition( ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'chatflow-' . $id . '.csv' );
+		$response->setContentDisposition( ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'chatflow-' . $row['id'] . '.csv' );
 		$response->headers->set( 'Content-Type', 'text/csv; charset=UTF-8' );
 		$response->headers->set( 'X-Content-Type-Options', 'nosniff' );
 		$response->headers->set( 'Cache-Control', 'private, no-store' );

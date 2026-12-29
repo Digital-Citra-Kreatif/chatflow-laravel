@@ -124,6 +124,12 @@ final class FormsList {
 		return '<x-chatflow::form :id="' . $form->id() . '" mode="' . $mode . '"' . $position . ' />';
 	}
 
+	/** The form's page of its own, while it is live and those pages are on. */
+	public static function shareUrl( Form $form ): ?string {
+		$base = trim( (string) ( config( 'chatflow.fullpage_base' ) ?? '' ), '/' );
+		return 'publish' === $form->status() && '' !== $base && '' !== $form->slug() ? url( $base . '/' . $form->slug() ) . '/' : null;
+	}
+
 	public static function status( Request $request ): string {
 		$status = $request->query( 'status' );
 		return is_string( $status ) && in_array( $status, array( 'draft', 'publish', 'trash' ), true ) ? $status : '';

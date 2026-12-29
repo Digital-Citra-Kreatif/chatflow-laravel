@@ -175,8 +175,6 @@ final class PagesController extends Controller {
 
 	/** @return array<string,mixed> */
 	public static function formItem( Form $form ): array {
-		$base = trim( (string) ( config( 'chatflow.fullpage_base' ) ?? '' ), '/' );
-		$slug = $form->slug();
 		return array_merge(
 			array(
 				'id'        => $form->id(),
@@ -184,7 +182,7 @@ final class PagesController extends Controller {
 				'status'    => $form->status(),
 				'version'   => $form->version(),
 				'embed'     => FormsList::embed( $form ),
-				'shareUrl'  => 'publish' === $form->status() && '' !== $base && '' !== $slug ? url( $base . '/' . $slug ) . '/' : null,
+				'shareUrl'  => FormsList::shareUrl( $form ),
 			),
 			Statistics::get( $form->id() )
 		);

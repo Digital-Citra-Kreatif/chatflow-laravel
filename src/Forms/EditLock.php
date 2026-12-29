@@ -8,6 +8,16 @@ use ChatFlow\Laravel\Support\Error;
 final class EditLock {
 	public const WINDOW = 150;
 
+	/**
+	 * Refuses while the form is open in someone's builder, whoever that is, without taking the lock:
+	 * for a change made outside the builder, which would pull the draft from under them.
+	 */
+	public static function free( int $id ): true|Error {
+		$until = Database::query( 'forms' )->where( 'id', $id )->whereNotNull( 'locked_by' )->value( 'locked_until' );
+		$wait  = null === $until ? 0 : (int) strtotime( $until . ' UTC' ) - time();
+		return $wait <= 0 ? true : Database::error( 'cff_form_locked', 'The form is open in the builder.', 409, array( 'retryAfter' => $wait ) );
+	}
+
 	public static function acquire( int $id ): true|Error {
 		return Database::transaction(
 			static function () use ( $id ): true|Error {
