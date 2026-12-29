@@ -229,6 +229,22 @@ final class NotificationsTest extends AdminTestCase {
 		$this->api( 'DELETE', 'notifications/templates', array( 'id' => 'x' ) )->assertStatus( 422 );
 	}
 
+	public function test_repeating_an_earlier_resend_leaves_the_newer_one(): void {
+		$this->signIn();
+		Queue::fake();
+		$submission = $this->submission( $this->published( self::notifications() ) );
+		$first      = (string) Str::uuid();
+		$pending    = fn(): array => Database::query( 'deliveries' )->where( 'event', 'notification.resend' )->where( 'status', 'pending' )->orderBy( 'id' )->pluck( 'id' )->all();
+		$this->api( 'POST', 'submissions/' . $submission->id() . '/resend', array( 'requestId' => $first ) )->assertStatus( 202 );
+		$old = $pending();
+		$this->api( 'POST', 'submissions/' . $submission->id() . '/resend', array( 'requestId' => (string) Str::uuid() ) )->assertStatus( 202 );
+		$new = $pending();
+		$this->assertCount( 2, $new );
+		$this->assertSame( array(), array_intersect( $old, $new ) );
+		$this->api( 'POST', 'submissions/' . $submission->id() . '/resend', array( 'requestId' => $first ) )->assertStatus( 202 );
+		$this->assertSame( $new, $pending() );
+	}
+
 	public function test_a_test_send_reports_a_mail_failure_at_once(): void {
 		$this->signIn();
 		$form = $this->published( self::notifications() );

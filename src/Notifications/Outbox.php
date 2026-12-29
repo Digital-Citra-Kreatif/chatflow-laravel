@@ -217,10 +217,10 @@ final class Outbox {
 		);
 	}
 
-	/** Cancels a submission's unsent deliveries that the given new ones replace. @param list<int> $ids */
+	/** Cancels a submission's earlier unsent deliveries that the given ones replace. @param list<int> $ids */
 	public function replace( int $submission_id, array $ids ): void {
-		foreach ( Database::query( 'deliveries' )->whereIn( 'id', $ids )->get( array( 'channel', 'destination_id' ) ) as $new ) {
-			Database::query( 'deliveries' )->where( 'submission_id', $submission_id )->where( 'channel', $new->channel )->where( 'destination_id', $new->destination_id )->whereNotIn( 'id', $ids )->whereIn( 'status', array( 'pending', 'failed' ) )->update(
+		foreach ( Database::query( 'deliveries' )->whereIn( 'id', $ids )->get( array( 'id', 'channel', 'destination_id' ) ) as $new ) {
+			Database::query( 'deliveries' )->where( 'submission_id', $submission_id )->where( 'channel', $new->channel )->where( 'destination_id', $new->destination_id )->where( 'id', '<', $new->id )->whereIn( 'status', array( 'pending', 'failed' ) )->update(
 				array(
 					'status'     => 'cancelled',
 					'updated_at' => Database::now(),
