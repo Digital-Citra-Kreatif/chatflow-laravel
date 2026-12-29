@@ -280,10 +280,19 @@ admin email. It needs a Chromium for Playwright (`npx playwright install chromiu
 panel plugin, which needs `sunrice/admin` and so PHP 8.4. On PHP 8.3, leave the panel
 out (`composer remove --dev sunrice/admin`) and run `vendor/bin/phpunit --testsuite ChatFlow`.
 
-CI (`.github/workflows/tests.yml`) runs all of this on every pull request: PHPUnit on
+To run PHPUnit on a database server, give it an empty database and run one suite at a
+time (`CHATFLOW_TEST_CONNECTION` is `mariadb`, `mysql` or `pgsql`; the tables in that
+database are dropped):
+
+```bash
+CHATFLOW_TEST_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5432 DB_DATABASE=chatflow_test \
+  DB_USERNAME=... DB_PASSWORD=... vendor/bin/phpunit --testsuite ChatFlow
+```
+
+CI (`.github/workflows/tests.yml`) runs on every pull request: PHPUnit with SQLite, on
 PHP 8.3 without the panel and on 8.4 with it, the typecheck, Vitest and both builds
 (failing when the committed `dist/` isn't what the sources build), and Playwright.
 
 ## License
 
-GPL-3.0-or-later.
+GPL-3.0-or-later, see [LICENSE](LICENSE).
