@@ -67,7 +67,7 @@ return [
 			// Page, referrer, landing page, UTM, ad click IDs and query string. Forms can override it.
 			'storeMeta'      => true,
 			'respectDnt'     => true,
-			// Store visitor details only once your site reports consent (README, "Visitor details").
+			// Store visitor details only once your site reports consent (docs/privacy.md).
 			'waitForConsent' => false,
 		],
 		// Automatic deletion by chatflow:sweep. Forms can override these in their

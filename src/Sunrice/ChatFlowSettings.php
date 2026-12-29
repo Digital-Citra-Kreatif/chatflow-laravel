@@ -92,7 +92,7 @@ final class ChatFlowSettings extends Settings {
 						self::onOff( 'storeUserAgent', 'Store browser and device', $config['privacy']['storeUserAgent'] ),
 						self::onOff( 'respectDnt', 'Respect Do Not Track', $config['privacy']['respectDnt'] ),
 						self::onOff( 'waitForConsent', __( 'Wait for the visitor’s consent' ), $config['privacy']['waitForConsent'] )
-							->help( __( 'Tracking details, IP address and device are stored only after your cookie banner reports the visitor’s consent. The README shows how to connect it.' ) ),
+							->help( __( 'Tracking details, IP address and device are stored only after your cookie banner reports the visitor’s consent. The developer docs show how to connect it (Privacy).' ) ),
 					)
 				),
 				Section::make( 'Retention' )->description( 'Submissions older than this are deleted by the hourly chatflow:sweep command.' )->columns( 2 )->schema(
