@@ -56,12 +56,17 @@ With the Sunrice panel, Settings → ChatFlow overrides them (empty fields keep 
 
 ### Rate limits
 
-Per form and visitor IP address:
+Per form and visitor IP address (for IPv6, per /64 network, which is what one connection gets):
 
 | Key | Default | Limits |
 | --- | --- | --- |
 | `defaults.spam.startLimit` | `300` | New chats per 10 minutes. Many visitors can share one address (mobile carriers, offices), so keep it well above one person's use. |
 | `defaults.spam.rateLimit` / `rateWindowSeconds` | `10` / `600` | Submissions per window. A form can set its own under Form settings → Spam. |
+
+The visitor's address is found behind a proxy on a private network, behind Cloudflare, and
+behind any proxy your app trusts, also when there are several in a row. A load balancer with a
+public address needs Laravel's `trustProxies()` in `bootstrap/app.php`; without it all its
+visitors look like one. `defaults.proxy.mode` can narrow this (see `config/chatflow.php`).
 
 A visitor who reaches a limit is told so, with a countdown until they can try again.
 A full-page or inline chat starts its session when the visitor first types or taps in it,
