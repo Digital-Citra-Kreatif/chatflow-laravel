@@ -140,7 +140,7 @@ final class Export {
 			if ( $e instanceof \InvalidArgumentException ) {
 				throw $e;
 			}
-			report( $e );
+			Database::report( $e );
 			return Database::error( 'cff_export_storage', 'Export unavailable. Make storage/app/private writable.', 503 );
 		}
 		return $this->progress( $id );
