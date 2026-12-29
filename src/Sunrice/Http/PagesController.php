@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 use Sunrice\Admin\Panel;
@@ -93,9 +94,11 @@ final class PagesController extends Controller {
 		return Inertia::render(
 			'ChatFlow/Builder',
 			array(
-				'formId' => $id,
-				'title'  => $form->title(),
-				'config' => $config,
+				'formId'     => $id,
+				'title'      => $form->title(),
+				'config'     => $config,
+				// Settings → Email notifications (sunrice/notifications), for who may open it.
+				'siteEmails' => Route::has( 'sunrice.admin.email-notifications' ) && Gate::allows( 'notifications.manage' ) ? route( 'sunrice.admin.email-notifications' ) : null,
 			)
 		);
 	}

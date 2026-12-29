@@ -27,7 +27,7 @@ The goal is low risk and easy maintenance, so nothing that is already tested is 
   removed without the other.
 
 ```
-src/Sunrice/            ChatFlowPlugin (permissions, navigation, routes, bundle), PagesController
+src/Sunrice/            ChatFlowPlugin (permissions, navigation, routes, bundle), PagesController, SiteEmails (sunrice/notifications)
 routes/sunrice.php      the panel routes; routes/admin-api.php is shared with the standalone admin
 sunrice/                the panel frontend
   sdk/                  @imajiner/admin-sdk, vendored from sunrice v0.5.0 (not on npm)

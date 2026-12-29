@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from '@inertiajs/react';
 import {
   Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader,
   DialogTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea, toast,
@@ -24,9 +25,10 @@ const list = (value: string) => value.split(',').map((item) => item.trim()).filt
  * (to the address the visitor typed). Each can depend on the answers. Preview renders
  * the saved draft with sample answers; a test email needs the published form.
  */
-export function Notifications({ api, form, onChange, save }: {
+export function Notifications({ api, form, siteEmails, onChange, save }: {
   api: AdminApi;
   form: FormDTO;
+  siteEmails: string | null;
   onChange: (form: FormDTO) => void;
   /** Saves the draft first, so the preview shows what is on screen. */
   save: () => Promise<FormDTO>;
@@ -119,6 +121,12 @@ export function Notifications({ api, form, onChange, save }: {
 
   return (
     <div className="cf:flex cf:flex-col cf:gap-4">
+      {siteEmails && (
+        <p className="cf:text-sm cf:text-muted-foreground">
+          {sprintf(__('These emails belong to this form alone. A rule for all forms, or for this one with the condition form_id = %d, is made under'), form.id)}{' '}
+          <Link href={siteEmails} className="cf:font-medium cf:text-foreground cf:underline cf:underline-offset-4">{__('Settings → Email notifications')}</Link>.
+        </p>
+      )}
       {section('admin', __('Admin notifications'), __('Sent to you or your team when someone submits.'))}
       <Card>
         <CardContent className="cf:flex cf:items-center cf:justify-between cf:gap-4 cf:pt-6">

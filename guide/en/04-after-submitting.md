@@ -55,6 +55,28 @@ A confirmation with `{{all_answers}}` gives people a copy of what they sent.
 
 With **Send only the first autoresponder that matches** you can write one for each situation and put a general one last.
 
+## Emails for the whole site
+
+Some sites also have **Settings → Email notifications**. A rule there can tell the same people about new submissions of every form,
+so you don't have to set it up in each one.
+
+- **A form's own emails** are best for one form, for anything to the visitor, and for leads you can't miss: one that fails is tried
+  again by itself for about a day.
+- **A site-wide rule** is best for one short alert about all forms. Its emails are not tried again by themselves: look under
+  **Delivery history** now and then, and click **Retry** on the ones that failed. *Unconfirmed* ones can't be sent again; find those
+  submissions in your inbox.
+
+To make a rule:
+
+1. Click **New notification** and choose the event **ChatFlow · New chat submission**.
+2. Choose the recipients. `submission_viewers` is everyone who may see submissions in the panel.
+3. For all forms, leave the conditions empty. For one form, click **Add condition** and set `form_id` `=` the form's number. The number is at
+   the top of the form's **Emails** tab, and stays the same when you rename the form.
+4. Check the message in both languages, switch on **Active** and save.
+
+People who are in the form's own email and in a rule get two emails. Take them out of one. Don't see the page? Ask your administrator for
+access.
+
 ## Everything together
 
 *A request for a quote: sales gets the large ones, the visitor gets a confirmation, and everyone goes on in WhatsApp.*
