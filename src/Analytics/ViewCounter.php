@@ -32,7 +32,7 @@ final class ViewCounter {
 			return array( 'recorded' => false );
 		}
 		$ip = ( new IpResolver() )->resolve( $server, $settings['proxy'] );
-		if ( ! ( new RateLimiter() )->consume( 'form-view:' . $form_id . ':' . $ip, 120, 600 ) ) {
+		if ( ! ( new RateLimiter() )->consume( 'form-view:' . $form_id . ':' . IpResolver::network( $ip ), 120, 600 ) ) {
 			return Database::error( 'cff_rate_limit', 'Too many form impressions.', 429, array( 'retryAfter' => 600 ) );
 		}
 		$dimension = '{}';

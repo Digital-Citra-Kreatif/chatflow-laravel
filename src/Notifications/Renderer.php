@@ -8,6 +8,7 @@ use ChatFlow\Laravel\Logic\Interpolator;
 use ChatFlow\Laravel\Logic\Values;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Settings;
+use Illuminate\Support\Facades\Route;
 
 final class Renderer {
 	/**
@@ -38,7 +39,7 @@ final class Renderer {
 		$rich       = array(
 			'all_answers' => $this->table( $fields, 'label' ),
 			'meta_table'  => $this->metaTable( $payload['meta'] ),
-			'admin_link'  => $admin ? '<a href="' . Html::e( $plain_tags['admin_link'] ) . '">' . Html::e( __( 'View submission' ) ) . '</a>' : '',
+			'admin_link'  => '' !== $plain_tags['admin_link'] ? '<a href="' . Html::e( $plain_tags['admin_link'] ) . '">' . Html::e( __( 'View submission' ) ) . '</a>' : '',
 		);
 		$source     = Html::clean( $source );
 		$body       = preg_replace_callback(
@@ -121,9 +122,9 @@ final class Renderer {
 		return $answers;
 	}
 
-	/** The admin inbox URL for one submission (the {{admin_link}} merge tag). */
+	/** One submission's page (the {{admin_link}} merge tag): in the standalone admin, or in the Sunrice panel when that is off. */
 	public static function adminLink( int $id ): string {
-		try {
+		if ( Route::has( 'chatflow.admin.index' ) ) {
 			return route(
 				'chatflow.admin.index',
 				array(
@@ -131,9 +132,8 @@ final class Renderer {
 					'submission' => $id,
 				)
 			);
-		} catch ( \Throwable ) {
-			return url( trim( (string) config( 'chatflow.admin.prefix', 'chatflow/admin' ), '/' ) ) . '?page=cff-submissions&submission=' . $id;
 		}
+		return Route::has( 'sunrice.admin.chatflow.submissions.show' ) ? route( 'sunrice.admin.chatflow.submissions.show', array( 'id' => $id ) ) : '';
 	}
 
 	/** Shortcode-style attributes: url="…", url='…' or url=bare. @return array<string,string> */

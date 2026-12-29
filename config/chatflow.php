@@ -92,8 +92,10 @@ return [
 			'secretKey'         => env( 'CHATFLOW_TURNSTILE_SECRET_KEY', '' ),
 		],
 		'proxy'        => [
-			// automatic: trust X-Forwarded-For from private networks and CF-Connecting-IP from Cloudflare.
-			// direct: REMOTE_ADDR only. Laravel's TrustProxies middleware is respected either way.
+			// automatic: the visitor's address behind a proxy on a private network, Cloudflare, or a
+			// proxy the app trusts (Laravel's TrustProxies), also several in a row.
+			// direct: REMOTE_ADDR only. cloudflare: CF-Connecting-IP from Cloudflare only.
+			// custom: X-Forwarded-For from the trustedRanges only.
 			'mode'          => 'automatic',
 			'trustedRanges' => [],
 		],

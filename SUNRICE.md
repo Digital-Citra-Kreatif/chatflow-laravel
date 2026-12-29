@@ -4,7 +4,8 @@ ChatFlow's admin rebuilt as a [Sunrice](https://github.com/Digital-Citra-Kreatif
 plugin: the forms list, the builder, the submissions inbox and the site settings as panel
 pages in React 19, Inertia and the panel's own shadcn components. The standalone admin
 (`/chatflow/admin`) keeps working; an app that uses the panel can turn it off with
-`CHATFLOW_ADMIN_ENABLED=false`.
+`CHATFLOW_ADMIN_ENABLED=false`; the link to a submission in emails (`{{admin_link}}`) then opens it
+in the panel.
 
 ## Using it
 

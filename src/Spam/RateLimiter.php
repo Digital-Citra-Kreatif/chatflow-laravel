@@ -5,6 +5,7 @@ use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Secret;
 use ChatFlow\Laravel\Support\Settings;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Sliding-window limit per HMAC-hashed identity: a counter per fixed window, plus the
@@ -30,26 +31,20 @@ final class RateLimiter {
 		$expires  = gmdate( 'Y-m-d H:i:s', ( $index + 2 ) * $window );
 		$hits     = Database::transaction(
 			static function () use ( $bucket, $expires ): int {
-				$row = Database::query( 'rate_limits' )->where( 'bucket_hash', $bucket )->lockForUpdate()->first( array( 'hits' ) );
-				if ( ! $row ) {
-					$inserted = Database::query( 'rate_limits' )->insertOrIgnore(
-						array(
-							'bucket_hash' => $bucket,
-							'hits'        => 1,
-							'expires_at'  => $expires,
-						)
-					);
-					if ( 1 === $inserted ) {
-						return 1;
-					}
-					// A concurrent request created the bucket first.
-					$row = Database::query( 'rate_limits' )->where( 'bucket_hash', $bucket )->lockForUpdate()->first( array( 'hits' ) );
-					if ( ! $row ) {
-						throw new \RuntimeException( 'Rate limit bucket missing.' );
-					}
-				}
-				Database::query( 'rate_limits' )->where( 'bucket_hash', $bucket )->increment( 'hits' );
-				return (int) $row->hits + 1;
+				// One statement: reading first and inserting after lets parallel visitors deadlock.
+				$grammar = DB::connection()->getQueryGrammar();
+				Database::query( 'rate_limits' )->upsert(
+					array(
+						'bucket_hash' => $bucket,
+						'hits'        => 1,
+						'expires_at'  => $expires,
+					),
+					array( 'bucket_hash' ),
+					// Qualified: PostgreSQL treats a bare column as ambiguous next to "excluded".
+					array( 'hits' => DB::raw( $grammar->wrapTable( Database::table( 'rate_limits' ) ) . '.' . $grammar->wrap( 'hits' ) . ' + 1' ) )
+				);
+				// The row stays locked until the transaction ends, so this is this request's own count.
+				return (int) Database::query( 'rate_limits' )->where( 'bucket_hash', $bucket )->value( 'hits' );
 			}
 		);
 		if ( Error::is( $hits ) ) {

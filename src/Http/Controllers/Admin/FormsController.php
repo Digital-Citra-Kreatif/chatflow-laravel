@@ -106,7 +106,7 @@ final class FormsController extends ApiController {
 		$search = $request->query( 'search' );
 		$query  = Database::query( 'forms' )->whereIn( 'status', array( 'draft', 'publish' ) );
 		if ( is_string( $search ) && '' !== trim( $search ) ) {
-			$query->whereRaw( "title LIKE ? ESCAPE '!'", array( '%' . \ChatFlow\Laravel\Forms\FormRepository::escapeLike( trim( mb_substr( $search, 0, 200 ) ) ) . '%' ) );
+			$query->whereRaw( 'title ' . Database::like() . " ? ESCAPE '!'", array( '%' . \ChatFlow\Laravel\Forms\FormRepository::escapeLike( trim( mb_substr( $search, 0, 200 ) ) ) . '%' ) );
 		}
 		$total = ( clone $query )->count();
 		$items = $query->orderByDesc( 'id' )->forPage( $page, 100 )->get( array( 'id', 'title' ) );

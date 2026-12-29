@@ -42,7 +42,7 @@ The admin lives at `/chatflow/admin` (configurable).
 | `api.prefix` / `api.middleware` | `chatflow/api/v1` / `[]` | Public visitor API (stateless, no CSRF). |
 | `admin.prefix` / `admin.middleware` | `chatflow/admin` / `['web', 'chatflow.admin.auth']` | Admin screens and the admin JSON API (`{prefix}/api/admin/…`). |
 | `admin.login_url` | `null` | Where guests of the admin sign in (`CHATFLOW_LOGIN_URL`). Unset: the app's `login` route, else the Sunrice panel's sign-in. |
-| `admin.enabled` | `true` | `CHATFLOW_ADMIN_ENABLED=false` turns the standalone admin off (for example when using the Sunrice panel). |
+| `admin.enabled` | `true` | `CHATFLOW_ADMIN_ENABLED=false` turns the standalone admin off (for example when using the Sunrice panel). `{{admin_link}}` in emails then opens the submission in the panel. |
 | `fullpage_base` | `chat` | Full-page forms at `/{fullpage_base}/{slug}`; `null` disables the route. |
 | `fullpage_layout` | `null` | Blade layout for full-page forms. |
 | `secret` | `APP_KEY` | Key for visitor tokens (`CHATFLOW_SECRET`). |
@@ -56,12 +56,17 @@ With the Sunrice panel, Settings → ChatFlow overrides them (empty fields keep 
 
 ### Rate limits
 
-Per form and visitor IP address:
+Per form and visitor IP address (for IPv6, per /64 network, which is what one connection gets):
 
 | Key | Default | Limits |
 | --- | --- | --- |
 | `defaults.spam.startLimit` | `300` | New chats per 10 minutes. Many visitors can share one address (mobile carriers, offices), so keep it well above one person's use. |
 | `defaults.spam.rateLimit` / `rateWindowSeconds` | `10` / `600` | Submissions per window. A form can set its own under Form settings → Spam. |
+
+The visitor's address is found behind a proxy on a private network, behind Cloudflare, and
+behind any proxy your app trusts, also when there are several in a row. A load balancer with a
+public address needs Laravel's `trustProxies()` in `bootstrap/app.php`; without it all its
+visitors look like one. `defaults.proxy.mode` can narrow this (see `config/chatflow.php`).
 
 A visitor who reaches a limit is told so, with a countdown until they can try again.
 A full-page or inline chat starts its session when the visitor first types or taps in it,
@@ -255,7 +260,7 @@ Schedule::command('chatflow:retry-deliveries')->everyFiveMinutes();
   deletes submissions past their retention period, and prunes expired rate-limit,
   idempotency, session and export rows. Retention is off by default; enable it
   site-wide with `defaults.retention` (`enabled`, `days`, `partialDays`) or per form
-  under Form settings → Privacy and retention.
+  under Form settings → Privacy and retention. A form in the trash keeps its own setting.
 - `chatflow:retry-deliveries` re-queues deliveries whose retry is due and releases
   deliveries interrupted by a crashed worker.
 
@@ -361,10 +366,19 @@ admin email. It needs a Chromium for Playwright (`npx playwright install chromiu
 panel plugin, which needs `sunrice/admin` and so PHP 8.4. On PHP 8.3, leave the panel
 out (`composer remove --dev sunrice/admin`) and run `vendor/bin/phpunit --testsuite ChatFlow`.
 
-CI (`.github/workflows/tests.yml`) runs all of this on every pull request: PHPUnit on
+To run PHPUnit on a database server, give it an empty database and run one suite at a
+time (`CHATFLOW_TEST_CONNECTION` is `mariadb`, `mysql` or `pgsql`; the tables in that
+database are dropped):
+
+```bash
+CHATFLOW_TEST_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5432 DB_DATABASE=chatflow_test \
+  DB_USERNAME=... DB_PASSWORD=... vendor/bin/phpunit --testsuite ChatFlow
+```
+
+CI (`.github/workflows/tests.yml`) runs on every pull request: PHPUnit with SQLite, on
 PHP 8.3 without the panel and on 8.4 with it, the typecheck, Vitest and both builds
 (failing when the committed `dist/` isn't what the sources build), and Playwright.
 
 ## License
 
-GPL-3.0-or-later.
+GPL-3.0-or-later, see [LICENSE](LICENSE).

@@ -3,7 +3,9 @@ namespace ChatFlow\Laravel\Tests\Admin;
 
 use ChatFlow\Laravel\Privacy\Export;
 use ChatFlow\Laravel\Support\Database;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 
 final class SubmissionsApiTest extends AdminTestCase {
 	protected function tearDown(): void {
@@ -135,6 +137,30 @@ final class SubmissionsApiTest extends AdminTestCase {
 		$this->get( $fresh )->assertForbidden();
 	}
 
+	/** The number of queries does not grow with the submissions: form versions are loaded once. */
+	public function test_the_inbox_and_the_export_load_each_form_version_once(): void {
+		$this->signIn();
+		$form    = $this->published();
+		$queries = function ( callable $request ): int {
+			foreach ( Route::getRoutes()->getRoutes() as $route ) {
+				$route->flushController(); // A new request starts without the versions the last one loaded.
+			}
+			DB::flushQueryLog();
+			DB::enableQueryLog();
+			$request();
+			DB::disableQueryLog();
+			return count( DB::getQueryLog() );
+		};
+		$list    = fn() => $this->api( 'GET', 'submissions' )->assertOk();
+		$export  = fn() => $this->api( 'POST', 'submissions/export', array( 'formId' => $form->id() ) )->assertOk();
+		$this->submission( $form );
+		$one = array( $queries( $list ), $queries( $export ) );
+		foreach ( range( 1, 9 ) as $_ ) {
+			$this->submission( $form );
+		}
+		$this->assertSame( $one, array( $queries( $list ), $queries( $export ) ) );
+	}
+
 	public function test_export_validation_and_expiry(): void {
 		$this->signIn();
 		$form = $this->published();
@@ -149,6 +175,26 @@ final class SubmissionsApiTest extends AdminTestCase {
 		$this->get( (string) $job->json( 'downloadUrl' ) )->assertNotFound();
 		( new Export() )->expire();
 		$this->assertSame( array(), glob( Export::directory() . '/export-*.csv' ) ?: array() );
+	}
+
+	public function test_the_sweep_removes_expired_exports_with_their_search_text(): void {
+		$this->signIn();
+		$form = $this->published();
+		foreach ( array( 'old search', 'left by an earlier version', 'current search' ) as $search ) {
+			$ids[] = $this->api( 'POST', 'submissions/export', array( 'formId' => $form->id(), 'filters' => array( 'search' => $search ) ) )->assertOk()->json( 'exportId' );
+		}
+		$expired = array( 'expires_at' => gmdate( 'Y-m-d H:i:s', time() - 1 ) );
+		Database::query( 'exports' )->where( 'id', $ids[0] )->update( $expired );
+		// Earlier versions removed the file and kept the row.
+		unlink( Export::directory() . '/' . Database::query( 'exports' )->where( 'id', $ids[1] )->value( 'storage_key' ) );
+		Database::query( 'exports' )->where( 'id', $ids[1] )->update( $expired + array( 'status' => 'expired', 'storage_key' => '' ) );
+
+		$this->artisan( 'chatflow:sweep' )->assertSuccessful();
+
+		$left = Database::query( 'exports' )->get();
+		$this->assertCount( 1, $left );
+		$this->assertStringContainsString( 'current search', $left[0]->criteria );
+		$this->assertSame( array( $left[0]->storage_key ), array_map( 'basename', glob( Export::directory() . '/export-*.csv' ) ) );
 	}
 
 	public function test_export_cell_guards_formulas(): void {

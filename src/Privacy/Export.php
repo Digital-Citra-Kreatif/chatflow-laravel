@@ -140,7 +140,7 @@ final class Export {
 			if ( $e instanceof \InvalidArgumentException ) {
 				throw $e;
 			}
-			report( $e );
+			Database::report( $e );
 			return Database::error( 'cff_export_storage', 'Export unavailable. Make storage/app/private writable.', 503 );
 		}
 		return $this->progress( $id );
@@ -203,21 +203,14 @@ final class Export {
 		return $response;
 	}
 
-	/** Deletes expired export files (up to 100 per call). */
+	/** Deletes expired exports: the file and the row, which holds the search text. A file that cannot be deleted keeps its row for the next time. */
 	public function expire(): void {
-		$rows = Database::query( 'exports' )->where( 'expires_at', '<=', Database::now() )->where( 'storage_key', '<>', '' )->limit( 100 )->get( array( 'id', 'storage_key' ) );
+		$rows = Database::query( 'exports' )->where( 'expires_at', '<=', Database::now() )->select( array( 'id', 'storage_key' ) )->lazyById( 100 );
 		foreach ( $rows as $row ) {
 			$path = self::directory() . DIRECTORY_SEPARATOR . basename( (string) $row->storage_key );
-			if ( is_file( $path ) ) {
-				@unlink( $path );
+			if ( ! is_file( $path ) || @unlink( $path ) ) {
+				Database::query( 'exports' )->where( 'id', $row->id )->delete();
 			}
-			Database::query( 'exports' )->where( 'id', $row->id )->update(
-				array(
-					'status'        => 'expired',
-					'storage_key'   => '',
-					'download_hash' => '',
-				)
-			);
 		}
 	}
 

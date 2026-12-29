@@ -272,6 +272,44 @@ final class VisitorJourneyTest extends TestCase {
 		$this->assertSame( 'active', Database::query( 'sessions' )->where( 'public_id', $second['sessionId'] )->value( 'status' ) );
 	}
 
+	public function test_the_submit_limit_counts_an_ipv6_network_once(): void {
+		$form = $this->form( array( 'spam' => array( 'rateLimit' => 1 ) ) );
+		foreach ( array( '2001:db8:1:2::1' => 200, '2001:db8:1:2:9:9:9:9' => 429, '2001:db8:1:3::1' => 200 ) as $ip => $status ) {
+			$this->withServerVariables( array( 'REMOTE_ADDR' => $ip ) );
+			$this->submit( $this->start( $form )->json(), self::answers() )->assertStatus( $status );
+		}
+	}
+
+	/** A transaction the database ended for a deadlock runs again, and its events still fire once. */
+	public function test_a_deadlock_is_retried_without_repeating_events(): void {
+		$form    = $this->form();
+		$started = 0;
+		Event::listen( 'chatflow.session_started', static function () use ( &$started ): void {
+			++$started;
+		} );
+		$token = $this->startToken( $form );
+		$tries = 0;
+		DB::beforeExecuting(
+			static function ( string $query ) use ( &$tries ): void {
+				// The statement after the session is stored, inside the transaction.
+				if ( str_starts_with( $query, 'update' ) && str_contains( $query, Database::table( 'requests' ) ) && 1 === ++$tries ) {
+					throw new \PDOException( 'SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction' );
+				}
+			}
+		);
+		// Only the outermost transaction runs again, so leave the test's own one meanwhile.
+		DB::commit();
+		try {
+			$this->start( $form, $token )->assertCreated();
+			$this->assertSame( array( 2, 1, 1 ), array( $tries, $started, Database::query( 'sessions' )->count() ) );
+		} finally {
+			foreach ( array( 'forms', 'form_versions', 'sessions', 'requests', 'rate_limits' ) as $table ) {
+				Database::query( $table )->delete();
+			}
+			DB::beginTransaction();
+		}
+	}
+
 	public function test_start_requires_valid_token_and_key(): void {
 		$form = $this->form();
 		$this->start( $form, 'bad' )->assertUnauthorized()->assertJsonPath( 'code', 'cff_invalid_credential' );

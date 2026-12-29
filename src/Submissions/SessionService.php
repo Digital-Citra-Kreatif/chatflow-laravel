@@ -101,9 +101,9 @@ final class SessionService {
 		$client   = $metadata->validate( $client );
 		if ( Error::is( $client ) ) {
 			return $client; }
-		$this->reset();
 		$result = Database::transaction(
 			function () use ( $body, $token, $key, $form_id, $version, $metadata, $client, $prefill, $claims ) {
+				$this->reset(); // Also when the transaction is run again after a deadlock.
 				$guard = $this->requests->begin( 'start:' . hash( 'sha256', $token ), $key, $body );
 				if ( Error::is( $guard ) ) {
 					return $guard; }
@@ -113,7 +113,7 @@ final class SessionService {
 				// Idempotent retries return before this counter.
 				$ip = ( new IpResolver() )->resolve( $this->server, Settings::get()['proxy'] );
 				$limiter = new RateLimiter();
-				if ( ! $limiter->consume( 'session-start:' . $form_id . ':' . $ip, RateLimiter::startLimit(), 600 ) ) {
+				if ( ! $limiter->consume( 'session-start:' . $form_id . ':' . IpResolver::network( $ip ), RateLimiter::startLimit(), 600 ) ) {
 					return Database::error( 'cff_start_rate_limit', 'Too many chats started from this address. Please wait before starting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
 				$this->lockForm( $form_id );
 				$form = $this->forms->getPublished( $form_id, $version );
@@ -256,12 +256,12 @@ final class SessionService {
 	 * @param array<string,mixed> $body
 	 * @return array<string,mixed>|Error */
 	public function mutate( string $operation, string $id, array $body, string $token, string $key ): array|Error {
-		$this->reset();
 		$refused = 'submit' === $operation ? $this->unverified( $id, $body, $token, $key ) : null;
 		if ( $refused ) {
 			return $refused; }
 		$result = Database::transaction(
 			function () use ( $operation, $id, $body, $token, $key ) {
+				$this->reset(); // Also when the transaction is run again after a deadlock.
 				$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->lockForUpdate()->first() );
 				if ( ! $row ) {
 					return $this->unauthorized(); }
@@ -349,7 +349,7 @@ final class SessionService {
 						$spam = array_merge( Settings::get()['spam'], $form->settings()['spam'] ?? array() );
 						$ip   = ( new IpResolver() )->resolve( $this->server, Settings::get()['proxy'] );
 						$limiter = new RateLimiter();
-						if ( ! $limiter->consume( 'submit:' . $form->id() . ':' . $ip, (int) ( $spam['rateLimit'] ?? 10 ), (int) ( $spam['rateWindowSeconds'] ?? 600 ) ) ) {
+						if ( ! $limiter->consume( 'submit:' . $form->id() . ':' . IpResolver::network( $ip ), (int) ( $spam['rateLimit'] ?? 10 ), (int) ( $spam['rateWindowSeconds'] ?? 600 ) ) ) {
 							return Database::error( 'cff_submit_rate_limit', 'Too many submissions from this address. Please wait before submitting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
 						$started = (int) strtotime( $row['started_at'] . ' UTC' );
 						$shown   = $context['_shownAt'] ?? null;
