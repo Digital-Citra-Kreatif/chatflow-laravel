@@ -201,6 +201,74 @@ describe('replay-driven visitor controller', () => {
     const started = network.fetcher.mock.calls.find(([url]) => String(url).endsWith('/sessions'));
     expect(JSON.parse(String(started?.[1]?.body))).toMatchObject({ shownToken: 'shown-at-load' });
   });
+  describe('a cached page with an older version of the form', () => {
+    /** The site publishes version 2; the page still holds version 1. */
+    const republished = (steps?: Parameters<typeof form>[0]) => {
+      const network = server(); const base = network.fetcher.getMockImplementation()!;
+      const current = form(steps); current.form.version = 2; current.form.session.lazyStart = true;
+      network.fetcher.mockImplementation(async (input, init) => {
+        const path = String(input), body = init?.body ? JSON.parse(String(init.body)) as { version?: number } : {};
+        if (path.endsWith('/start-token')) return body.version === 2 ? response({ version: 2, startToken: 'test-start', expiresAt: '2099-01-01T00:00:00Z' }) : response({ code: 'cff_version_conflict', data: { status: 409, version: 2 } }, 409);
+        if (path.endsWith('/forms/42?version=2')) return response(current);
+        if (path.endsWith('/sessions')) return response(session({}, 1, 2));
+        if (init?.method === 'PATCH') { const reply = await base(input, init); return response({ ...await reply.json() as object, version: 2 }); }
+        return base(input, init);
+      });
+      return network;
+    };
+    const cached = () => { const page = form(); page.form.session.lazyStart = true; return page; };
+    it('carries a new visitor on with the current version, answer included', async () => {
+      const network = republished();
+      const controller = new RuntimeController({ form: cached() }, network.api);
+      await controller.initialize(); await controller.answer(null); await controller.answer('Ada');
+      expect(controller.state).toMatchObject({ phase: 'ready', error: null, answers: { name: 'Ada' }, activeId: 'review' });
+      expect(controller.state.form?.form.version).toBe(2);
+    });
+    it('starts at once with the current version when the form does not wait for the visitor', async () => {
+      const controller = new RuntimeController({ form: form() }, republished().api);
+      await controller.initialize();
+      expect(controller.state).toMatchObject({ phase: 'ready', error: null });
+      expect(controller.state.form?.form.version).toBe(2);
+    });
+    it('keeps the typed answer for its question when a new one now comes first', async () => {
+      const [intro, name, review] = form().form.schema.steps;
+      const network = republished([intro!, { id: 'city', key: 'city', type: 'short_text', label: 'City', messages: ['Which city?'] }, name!, review!]);
+      const controller = new RuntimeController({ form: cached() }, network.api);
+      await controller.initialize(); await controller.answer(null); await controller.answer('Ada');
+      expect(controller.activeStep?.key).toBe('city');
+      expect(controller.inputValue(controller.activeStep!)).toBeUndefined();
+      await controller.answer('Bandung');
+      expect(controller.inputValue(controller.activeStep!)).toBe('Ada');
+    });
+    it('leaves a conversation in progress on its own version, and does not call an older page newer', async () => {
+      const network = server(); const base = network.fetcher.getMockImplementation()!;
+      const pinned = form(); pinned.form.version = 2;
+      new SessionStorage().write({ formId: 42, version: 2, sessionId: session().sessionId, resumeToken: session().resumeToken!, expiresAt: '2099-01-01T00:00:00Z', revision: 1, answers: { name: 'Ada' }, acknowledged: ['intro'], dirty: false, stepTimings: {}, form: pinned, context: { now: '2026-10-13T00:00:00.000Z' } });
+      network.fetcher.mockImplementation(async (input, init) => String(input).endsWith('/sessions/resume') ? response(session({ name: 'Ada' }, 1, 2)) : String(input).endsWith('?version=2') ? response(pinned) : base(input, init));
+      const controller = new RuntimeController({ form: form() }, network.api);
+      await controller.initialize();
+      expect(controller.state).toMatchObject({ phase: 'resume', newerVersion: false, answers: { name: 'Ada' } });
+    });
+  });
+  it('keeps the first answer when the server fails, and sends it on "Try again"', async () => {
+    const network = server(); const lazy = form(); lazy.form.session.lazyStart = true;
+    const controller = new RuntimeController({ form: lazy }, network.api);
+    await controller.initialize(); await controller.answer(null);
+    network.deny('network'); controller.engage(); await controller.answer('Ada');
+    // The question stays on screen with what the visitor typed.
+    expect(controller.state).toMatchObject({ phase: 'ready', error: 'error', activeId: 'name' });
+    expect(controller.inputValue(controller.activeStep!)).toBe('Ada');
+    network.deny('none'); await controller.retry();
+    expect(controller.state).toMatchObject({ phase: 'ready', error: null, activeId: 'review', answers: { name: 'Ada' } });
+  });
+  it('does not send an answer the visitor has started to change since it failed', async () => {
+    const network = server(); const lazy = form(); lazy.form.session.lazyStart = true;
+    const controller = new RuntimeController({ form: lazy }, network.api);
+    await controller.initialize(); await controller.answer(null);
+    network.deny('network'); await controller.answer('Ada'); controller.changed();
+    network.deny('none'); await controller.retry();
+    expect(controller.state).toMatchObject({ phase: 'ready', error: null, activeId: 'name', answers: {} });
+  });
   it('counts down a rate-limited retry and names a refused submit', async () => {
     const limited = vi.fn<typeof fetch>().mockImplementation(async () => response({ code: 'cff_start_rate_limit', data: { status: 429, retryAfter: 125 } }, 429));
     const controller = new RuntimeController({ form: form() }, new ApiClient('/cff/v1/', limited));

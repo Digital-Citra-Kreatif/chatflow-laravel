@@ -102,7 +102,8 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     return () => clearTimeout(timer);
   }, [state.activeId, state.phase, shown, messages.length, reduced, form?.schema.bot.typingSpeed]);
   useEffect(() => {
-    if (!enabled || state.phase !== 'ready') return;
+    // A busy chat disables the input, which takes the focus away: give it back afterwards.
+    if (!enabled || state.busy || state.phase !== 'ready') return;
     // Do not pull focus into an inline form that is still below the fold; the
     // visitor may be typing elsewhere on the page.
     const node = active.current;
@@ -117,7 +118,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
       const timer = setTimeout(() => { void controller.answer(null); }, reduced ? 0 : 600);
       return () => clearTimeout(timer);
     }
-  }, [state.activeId, enabled, state.phase, state.fieldError, step?.settings?.autoContinue, reduced, controller]);
+  }, [state.activeId, enabled, state.phase, state.busy, state.fieldError, step?.settings?.autoContinue, reduced, controller]);
   useEffect(() => {
     // Leaving the end of the form (Back, Edit) re-arms the automatic submit.
     if (step || state.phase !== 'ready') { if (step) setAutoSubmitted(false); return; }
@@ -198,7 +199,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
   const wait = state.retryAt ? Math.max(0, Math.ceil((state.retryAt - now) / 1000)) : 0;
   const retryLabel = wait >= 60 ? phrase('retryInMinutes').replace('{n}', String(Math.ceil(wait / 60))) : wait > 0 ? phrase('retryInSeconds').replace('{n}', String(wait)) : phrase('retry');
   // Only the message is announced; the countdown on the button would be read out every second.
-  const error = state.error && <div className="notice is-error"><p role="alert">{phrase(state.error)}</p>{!state.conflict && !state.validation && <button disabled={state.busy || state.offline || wait > 0} onClick={() => void controller.retry()}>{retryLabel}</button>}</div>;
+  const error = state.error && <div className="notice is-error"><p role="alert">{phrase(state.error)}</p>{['expired', 'versionConflict'].includes(state.error) ? restart : !state.conflict && !state.validation && <button disabled={state.busy || state.offline || wait > 0} onClick={() => void controller.retry()}>{retryLabel}</button>}</div>;
   const media = form?.schema.bot.avatar ? form.media?.[form.schema.bot.avatar] : null;
   const avatar = media ? safeLink(media.url) : null;
   const look = form?.appearance ?? {};
@@ -218,7 +219,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     {contactIcon !== 'none' && <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d={contactIcons[contactIcon]} /></svg>}
     <span>{contactLabel}</span>
   </a>;
-  return <section className={`chat ${controller.options.mode === 'fullpage' ? 'fullpage' : ''}`} {...styleAttributes} dir={globalThis.document?.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'} aria-label={form?.title ?? 'ChatFlow'} aria-busy={state.busy} onKeyDownCapture={() => controller.engage()} onPointerDown={() => controller.engage()}>
+  return <section className={`chat ${controller.options.mode === 'fullpage' ? 'fullpage' : ''}`} {...styleAttributes} dir={globalThis.document?.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'} aria-label={form?.title ?? 'ChatFlow'} aria-busy={state.busy} onKeyDownCapture={() => controller.engage()} onPointerDown={() => controller.engage()} onInput={() => controller.changed()}>
     <header><div className="identity">{avatar && /^https?:/.test(avatar) ? <img src={avatar} alt={media?.alt ?? phrase('botAvatar')} /> : <span className="avatar" aria-hidden="true">{[...botName.trim()][0] ?? ''}</span>}<div><strong>{botName}</strong><small><span className="online-dot" aria-hidden="true" />{phrase(state.offline ? 'offline' : 'online')}</small></div></div><nav aria-label={phrase('formDialog')}>{state.phase !== 'resume' && askRestart}</nav>{closable && <button type="button" className="close-chat" aria-label={phrase('closeChat')} onClick={onClose}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" /></svg></button>}</header>
     <div className="progress" role="progressbar" aria-label={phrase('progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.phase === 'done' ? 100 : state.path?.progress ?? 0)}><span style={{ width: `${state.phase === 'done' ? 100 : state.path?.progress ?? 0}%` }} /></div>
     {controller.options.preview && <p className="notice">{phrase('preview')}</p>}

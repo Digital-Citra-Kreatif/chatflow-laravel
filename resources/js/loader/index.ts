@@ -10,16 +10,26 @@ type Runtime = { ChatFlow?: { open(id: string): boolean } };
 
 const script = document.getElementById('cff-runtime-js');
 const runtimeUrl = script?.dataset.runtime;
-let started = false;
+let state: 'idle' | 'loading' | 'loaded' = 'idle';
+let failures = 0;
 let opening: string | null = null;
 
 function load(): void {
-  if (started || !runtimeUrl) return;
-  started = true;
-  void import(/* @vite-ignore */ runtimeUrl).then(() => {
+  if (state !== 'idle' || !runtimeUrl) return;
+  state = 'loading';
+  // Some browsers remember a failed download, so another try uses another address.
+  void import(/* @vite-ignore */ failures ? `${runtimeUrl}${runtimeUrl.includes('?') ? '&' : '?'}retry=${failures}` : runtimeUrl).then(() => {
+    state = 'loaded';
     if (opening) (window as unknown as Runtime).ChatFlow?.open(opening);
+  }, () => {
+    state = 'idle';
+    failures++;
+    // A short hiccup mends itself; after that the next click, or being back online, tries again.
+    if (failures <= 3) setTimeout(load, 1000 * 2 ** failures);
+    else for (const button of document.querySelectorAll('[data-cff-placeholder]')) button.removeAttribute('aria-busy');
   });
 }
+window.addEventListener('online', () => { if (failures) load(); });
 
 function open(id: string | undefined): void {
   opening = id ?? null;
@@ -36,8 +46,8 @@ if (!deferrable) {
     const button = host.querySelector<HTMLButtonElement>('[data-cff-placeholder]');
     if (button) {
       // Hover, focus or a touch starts the download early; the click opens the chat.
-      for (const event of ['pointerenter', 'focus', 'touchstart'] as const) button.addEventListener(event, load, { once: true, passive: true });
-      button.addEventListener('click', () => { button.setAttribute('aria-busy', 'true'); open(host.dataset.formId); }, { once: true });
+      for (const event of ['pointerenter', 'focus', 'touchstart'] as const) button.addEventListener(event, load, { passive: true });
+      button.addEventListener('click', () => { button.setAttribute('aria-busy', 'true'); open(host.dataset.formId); });
     }
     // The form's own triggers: load a little before the auto-open time, or on the first scroll.
     const seconds = Number(host.dataset.autoOpen);
@@ -46,7 +56,7 @@ if (!deferrable) {
   }
   // Same-page controls such as <button data-cff-open="123"> (the runtime handles them once loaded).
   document.addEventListener('click', (event) => {
-    if (started) return;
+    if (state === 'loaded') return;
     const trigger = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-cff-open]') : null;
     if (!trigger || !hosts.some((host) => host.dataset.formId === trigger.dataset.cffOpen)) return;
     event.preventDefault();

@@ -2,7 +2,7 @@ import type { AnswerMap, Completion, PublicForm, Session } from './types';
 import type { ClientMeta } from '../tracking';
 
 export class ApiError extends Error {
-  constructor(public readonly code: string, public readonly status: number, public readonly retryAfter = 0, public readonly issues: { fieldKey?: string; code?: string; message?: string }[] = []) { super(code); }
+  constructor(public readonly code: string, public readonly status: number, public readonly retryAfter = 0, public readonly issues: { fieldKey?: string; code?: string; message?: string }[] = [], /** The form's current version, on a version conflict. */ public readonly version?: number) { super(code); }
 }
 export function uuid(): string {
   if ('randomUUID' in globalThis.crypto) return crypto.randomUUID();
@@ -43,13 +43,13 @@ export class ApiClient {
       let data: unknown;
       try { data = await response.json(); } catch { if (response.status < 500 && response.status !== 429) throw new ApiError('cff_invalid_response', response.status); data = {}; }
       if (response.ok) return data as T;
-      const error = (data && typeof data === 'object' ? data : {}) as { code?: string; data?: { retryAfter?: number; errors?: ApiError['issues'] } };
+      const error = (data && typeof data === 'object' ? data : {}) as { code?: string; data?: { retryAfter?: number; errors?: ApiError['issues']; version?: number } };
       const rawRetry = error.data?.retryAfter ?? response.headers.get('Retry-After') ?? 0;
       const retryAfter = Math.max(0, (Number.isFinite(Number(rawRetry)) ? Number(rawRetry) : (Date.parse(String(rawRetry)) - Date.now()) / 1000) || 0);
       const code = typeof error.code === 'string' ? error.code : 'cff_request_failed';
       const retryable = response.status >= 500 || response.status === 429 || code === 'cff_request_pending' || code === 'cff_idempotency_pending';
       if (retryable && attempt < 2 && retryAfter <= 30) { await this.pause(Math.max(retryAfter * 1000, 500 * 2 ** attempt)); continue; }
-      throw new ApiError(code, response.status, retryAfter, Array.isArray(error.data?.errors) ? error.data.errors : []);
+      throw new ApiError(code, response.status, retryAfter, Array.isArray(error.data?.errors) ? error.data.errors : [], error.data?.version);
     }
     throw new ApiError('cff_network', 0);
   }

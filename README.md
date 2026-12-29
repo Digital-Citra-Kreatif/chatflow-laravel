@@ -151,6 +151,17 @@ An address that isn't allowed never costs you the submission: it is saved, the v
 ending's message, and the log gets a warning. The panel points out such an address in the ending
 and again before publishing.
 
+## Page caching and new versions
+
+Pages can be cached: the form's current version is inside the page, and a visitor who opens an
+older copy carries on with the current version from their first answer. A visitor in the middle of
+a chat keeps the version they started with. To show the new version from the first screen, clear
+the page cache when a form is published:
+
+```php
+Event::listen('chatflow.form_published', fn ($form) => /* clear your page cache */);
+```
+
 ## Conditional questions
 
 A step's `showIf` holds a condition on earlier answers, for example

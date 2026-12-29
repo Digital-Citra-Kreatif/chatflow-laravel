@@ -80,15 +80,13 @@ final class SessionService {
 		$client  = $body['meta'] ?? array();
 		$prefill = $body['prefill'] ?? array();
 		// The page's signed "shown" time, when it sends one: earlier than now for a lazy start. A token
-		// that does not verify is ignored, as if none was sent; the trap then counts from now.
+		// that does not verify is ignored, as if none was sent; the trap then counts from now. A cached
+		// page may have shown an older version than the one the chat starts with.
 		$shown  = $body['shownToken'] ?? null;
 		$claims = is_string( $shown ) ? $this->signer->verify(
 			$shown,
 			'shown',
-			array(
-				'formId'  => $form_id,
-				'version' => $version,
-			),
+			array( 'formId' => $form_id ),
 			time()
 		) : null;
 		if ( ! is_array( $client ) || ! is_array( $prefill ) || strlen( Database::json( $body ) ) > 1048576 ) {
