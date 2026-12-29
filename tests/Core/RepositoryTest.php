@@ -6,6 +6,7 @@ use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\TestCase;
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class RepositoryTest extends TestCase {
@@ -70,6 +71,14 @@ final class RepositoryTest extends TestCase {
 		$this->assertSame( 'Ada Lovelace', $payload['answers']['name'] );
 	}
 
+	public function testAComputedNumberTheTableCannotHoldKeepsItsText(): void {
+		$submission = $this->partial( array( 'age' => 1e20 ) );
+		$this->assertInstanceOf( Submission::class, $submission );
+		$value = Database::query( 'submission_values' )->where( 'submission_id', $submission->id() )->first();
+		$this->assertNull( $value->value_num );
+		$this->assertSame( 1e20, (float) $value->value_text );
+	}
+
 	public function testFindAppliesTheFilterWhitelist(): void {
 		$ada   = $this->partial( array( 'name' => 'Ada', 'age' => 36, 'color' => 'blue' ), array( 'ip' => '198.51.100.0', 'utm_source' => 'news' ) );
 		$grace = $this->partial( array( 'name' => 'Grace', 'age' => 85 ) );
@@ -92,6 +101,8 @@ final class RepositoryTest extends TestCase {
 		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'age', 'operator' => 'gt', 'value' => '50' ) ) );
 		$this->assertSame( array( $ada->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'eq', 'value' => 'Ada' ) ) );
 		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'starts_with', 'value' => 'Gr' ) ) );
+		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'contains', 'value' => 'RAC' ) ) );
+		$this->assertSame( array( $ada->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'not_contains', 'value' => 'RAC' ) ) );
 		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'color', 'operator' => 'is_empty' ) ) );
 		$this->assertSame( array( $ada->id() ), $ids( array( 'fieldKey' => 'color', 'operator' => 'is_not_empty' ) ) );
 		$this->assertSame( array( $grace->id() ), $ids( array( 'ids' => array( $grace->id() ) ) ) );
@@ -201,6 +212,12 @@ final class RepositoryTest extends TestCase {
 			)
 		);
 
+		// Listeners hear of a deletion once it is final, so a retried transaction does not repeat it.
+		$deleted = array();
+		Event::listen( 'chatflow.submission_deleted', function ( Submission $gone ) use ( &$deleted ): void {
+			$deleted[ $gone->answers()['name'] ] = $this->submissions->get( $gone->id() );
+		} );
+
 		$this->assertTrue( $this->submissions->delete( $submission->id(), false ) );
 		$this->assertSame( 'trash', $this->submissions->get( $submission->id() )->status() );
 
@@ -217,5 +234,6 @@ final class RepositoryTest extends TestCase {
 		$this->assertSame( 0, Database::query( 'submission_values' )->count() );
 		$this->assertSame( 0, Database::query( 'submission_notes' )->count() );
 		$this->assertFalse( $this->submissions->delete( $other->id() ) );
+		$this->assertSame( array( 'Ada' => null, 'Grace' => null ), $deleted );
 	}
 }

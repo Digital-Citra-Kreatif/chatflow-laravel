@@ -2,14 +2,12 @@
 namespace ChatFlow\Laravel;
 
 use ChatFlow\Laravel\Http\Middleware\AdminApi;
-use ChatFlow\Laravel\Notifications\Notifications;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -37,7 +35,6 @@ final class ChatFlowServiceProvider extends ServiceProvider {
 		Route::aliasMiddleware( 'chatflow.admin.auth', \ChatFlow\Laravel\Http\Middleware\AuthenticateAdmin::class );
 		$this->registerRoutes();
 		$this->registerApiErrors();
-		$this->registerListeners();
 		Blade::componentNamespace( 'ChatFlow\\Laravel\\View\\Components', 'chatflow' );
 		Blade::directive( 'chatflow', static fn( string $expression ): string => "<?php echo \\ChatFlow\\Laravel\\Frontend\\Renderer::render({$expression}); ?>" );
 
@@ -59,16 +56,6 @@ final class ChatFlowServiceProvider extends ServiceProvider {
 			if ( ! Gate::has( $ability ) ) {
 				Gate::define( $ability, static fn( $user = null ): bool => Gate::forUser( $user )->allows( 'viewChatFlow' ) );
 			}
-		}
-	}
-
-	/** Lifecycle events queue the form's email notifications. */
-	private function registerListeners(): void {
-		foreach ( array(
-			'chatflow.submission_completed' => 'submission.completed',
-			'chatflow.submission_abandoned' => 'submission.abandoned',
-		) as $name => $event ) {
-			Event::listen( $name, static fn( mixed $submission = null, mixed $form = null ) => Notifications::handle( $event, $submission, $form ) );
 		}
 	}
 

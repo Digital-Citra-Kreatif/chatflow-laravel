@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Tests\Frontend;
 
+use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\Api\VisitorApi;
@@ -55,6 +56,19 @@ final class SweepCommandTest extends TestCase {
 		$this->assertSame( 0, Database::query( 'submissions' )->count() );
 		$this->mutate( 'PATCH', $session, array( 'version' => 1, 'revision' => 0, 'answers' => array( 'name' => 'Ann' ) ) )->assertOk();
 		$this->assertSame( 'partial', Database::query( 'submissions' )->value( 'status' ) );
+	}
+
+	public function test_a_form_in_the_trash_keeps_its_retention(): void {
+		$form    = $this->form( array( 'privacy' => array( 'retentionEnabled' => true, 'retentionDays' => 30 ) ) );
+		$session = $this->start( $form )->json();
+		$this->submit( $session, self::answers() )->assertOk();
+		( new FormRepository() )->trash( $form->id() );
+		Database::query( 'submissions' )->update( array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - 29 * 86400 ) ) );
+		$this->artisan( 'chatflow:sweep' )->assertSuccessful();
+		$this->assertSame( 1, Database::query( 'submissions' )->count() );
+		Database::query( 'submissions' )->update( array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - 31 * 86400 ) ) );
+		$this->artisan( 'chatflow:sweep' )->assertSuccessful();
+		$this->assertSame( 0, Database::query( 'submissions' )->count() );
 	}
 
 	public function test_sweep_deletes_submissions_past_retention(): void {

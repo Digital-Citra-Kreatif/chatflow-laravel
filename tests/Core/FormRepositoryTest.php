@@ -152,6 +152,15 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertSame( 'contact-form-3', $this->forms->publish( $third->id(), 1 )->slug() );
 	}
 
+	public function testAVersionFollowsDraftChangesAndDeletion(): void {
+		$form = $this->publishedForm();
+		$this->assertSame( $form->draftRevision(), $this->forms->getVersion( $form->id(), 1 )->draftRevision() );
+		$draft = $this->forms->saveDraft( $form->id(), self::schema(), array(), $form->draftRevision() );
+		$this->assertSame( $draft->draftRevision(), $this->forms->getVersion( $form->id(), 1 )->draftRevision() );
+		$this->assertTrue( $this->forms->deleteForever( $form->id() ) );
+		$this->assertNull( $this->forms->getVersion( $form->id(), 1 ) );
+	}
+
 	public function testPublishRejectsDisabledFieldTypes(): void {
 		$schema             = self::schema();
 		$schema['steps'][1] = array(
@@ -253,6 +262,30 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertSame( 'cff_form_not_found', $this->forms->duplicate( 999 )->code() );
 	}
 
+	public function testPublishTakesTheNextSlugWhenAnotherFormGetsItFirst(): void {
+		$form  = $this->forms->create( 'Contact form', self::schema() );
+		$other = $this->forms->create( 'Contact form', self::schema() );
+		$raced = false;
+		// The other form gets the slug after this one saw it free (and gives it back when this try is rolled back).
+		Database::query( 'forms' )->getConnection()->beforeExecuting(
+			static function ( string $query ) use ( &$raced, $other ): void {
+				if ( ! $raced && preg_match( '/^insert into \S*form_versions/', $query ) ) {
+					$raced = true;
+					Database::query( 'forms' )->where( 'id', $other->id() )->update( array( 'slug' => 'contact-form' ) );
+				}
+			}
+		);
+		$published = array();
+		Event::listen( 'chatflow.form_published', static function ( Form $form ) use ( &$published ): void {
+			$published[] = $form->slug();
+		} );
+		$result = $this->forms->publish( $form->id(), 1 );
+		$this->assertTrue( $raced );
+		$this->assertInstanceOf( Form::class, $result );
+		$this->assertSame( 1, $result->version() );
+		$this->assertSame( array( $result->slug() ), $published );
+	}
+
 	public function testPaginateFilters(): void {
 		$alpha = $this->forms->create( 'Alpha survey', self::schema() );
 		$this->publishedForm( 'Beta contact' );
@@ -266,6 +299,7 @@ final class FormRepositoryTest extends TestCase {
 		$titles = fn( array $result ) => array_map( fn( Form $f ) => $f->title(), $result['items'] );
 		$this->assertSame( array( '100%_done', 'Alpha survey', 'Beta contact' ), $titles( $this->forms->paginate( array( 'orderby' => 'title', 'order' => 'asc' ) ) ) );
 		$this->assertSame( array( 'Alpha survey' ), $titles( $this->forms->paginate( array( 'search' => 'survey' ) ) ) );
+		$this->assertSame( array( 'Alpha survey' ), $titles( $this->forms->paginate( array( 'search' => 'ALPHA' ) ) ) );
 		$this->assertSame( array( '100%_done' ), $titles( $this->forms->paginate( array( 'search' => '%_' ) ) ) );
 		$this->assertSame( array( 'Beta contact' ), $titles( $this->forms->paginate( array( 'status' => 'publish' ) ) ) );
 		$this->assertSame( array( 'Gamma survey' ), $titles( $this->forms->paginate( array( 'status' => 'trash' ) ) ) );

@@ -42,7 +42,7 @@ The admin lives at `/chatflow/admin` (configurable).
 | `api.prefix` / `api.middleware` | `chatflow/api/v1` / `[]` | Public visitor API (stateless, no CSRF). |
 | `admin.prefix` / `admin.middleware` | `chatflow/admin` / `['web', 'chatflow.admin.auth']` | Admin screens and the admin JSON API (`{prefix}/api/admin/…`). |
 | `admin.login_url` | `null` | Where guests of the admin sign in (`CHATFLOW_LOGIN_URL`). Unset: the app's `login` route, else the Sunrice panel's sign-in. |
-| `admin.enabled` | `true` | `CHATFLOW_ADMIN_ENABLED=false` turns the standalone admin off (for example when using the Sunrice panel). |
+| `admin.enabled` | `true` | `CHATFLOW_ADMIN_ENABLED=false` turns the standalone admin off (for example when using the Sunrice panel). `{{admin_link}}` in emails then opens the submission in the panel. |
 | `fullpage_base` | `chat` | Full-page forms at `/{fullpage_base}/{slug}`; `null` disables the route. |
 | `fullpage_layout` | `null` | Blade layout for full-page forms. |
 | `secret` | `APP_KEY` | Key for visitor tokens (`CHATFLOW_SECRET`). |
@@ -56,12 +56,17 @@ With the Sunrice panel, Settings → ChatFlow overrides them (empty fields keep 
 
 ### Rate limits
 
-Per form and visitor IP address:
+Per form and visitor IP address (for IPv6, per /64 network, which is what one connection gets):
 
 | Key | Default | Limits |
 | --- | --- | --- |
 | `defaults.spam.startLimit` | `300` | New chats per 10 minutes. Many visitors can share one address (mobile carriers, offices), so keep it well above one person's use. |
 | `defaults.spam.rateLimit` / `rateWindowSeconds` | `10` / `600` | Submissions per window. A form can set its own under Form settings → Spam. |
+
+The visitor's address is found behind a proxy on a private network, behind Cloudflare, and
+behind any proxy your app trusts, also when there are several in a row. A load balancer with a
+public address needs Laravel's `trustProxies()` in `bootstrap/app.php`; without it all its
+visitors look like one. `defaults.proxy.mode` can narrow this (see `config/chatflow.php`).
 
 A visitor who reaches a limit is told so, with a countdown until they can try again.
 A full-page or inline chat starts its session when the visitor first types or taps in it,
@@ -255,13 +260,20 @@ Schedule::command('chatflow:retry-deliveries')->everyFiveMinutes();
   deletes submissions past their retention period, and prunes expired rate-limit,
   idempotency, session and export rows. Retention is off by default; enable it
   site-wide with `defaults.retention` (`enabled`, `days`, `partialDays`) or per form
-  under Form settings → Privacy and retention.
+  under Form settings → Privacy and retention. A form in the trash keeps its own setting.
 - `chatflow:retry-deliveries` re-queues deliveries whose retry is due and releases
   deliveries interrupted by a crashed worker.
 
-Each delivery is attempted up to three times (retries after 60 seconds, then
-5 minutes). Its history is shown in the submission's activity panel, where it can
-be retried or resent.
+A submission and its notifications are stored together, so a saved submission always has
+them. A delivery that fails is tried again for about a day (nine attempts, with waits
+growing from one minute to eight hours) and is then marked failed. Its history is shown in
+the submission's activity panel, where it can be retried or resent.
+
+`GET {admin API}/notifications/summary` tells how many submissions have notifications that
+were not sent: `{"failed": 2, "retrying": 1, "days": 7}` (`failed`: gave up in the last seven
+days; `retrying`: failed and will be tried again). The inbox API lists them with
+`?delivery=failed` or `?delivery=retrying`. **Send a test** sends at once, without the queue,
+and reports whether the mail server took the email.
 
 ## Email notifications
 
@@ -286,7 +298,7 @@ Lifecycle actions are Laravel events with positional payloads:
 | `chatflow.session_started` | `array $session` (sessionId, formId, version, startedAt) |
 | `chatflow.submission_partial_saved` | `Submission $submission, Form $form` |
 | `chatflow.submission_completed` | `Submission $submission, Form $form` |
-| `chatflow.submission_completed_async` | `Submission $submission, Form $form` (from the queue, after the visitor's request) |
+| `chatflow.submission_completed_async` | `Submission $submission, Form $form` (from the queue, after the visitor's request; retried when a listener fails) |
 | `chatflow.submission_abandoned` | `Submission $submission, Form $form` |
 | `chatflow.submission_deleted` | `Submission $submission, Form $form` |
 | `chatflow.form_published` | `Form $form` |
@@ -296,6 +308,11 @@ Event::listen('chatflow.submission_completed', function ($submission, $form) {
     // …
 });
 ```
+
+A listener that throws never breaks the visitor's request. For
+`chatflow.submission_completed_async` it also means "try again": the event is fired again on
+the same schedule as a failed email, for all its listeners, so make them safe to run twice
+(the submission's `uuid()` identifies it). Use it to pass leads on to a CRM, for example.
 
 Filters change values; register them with `ChatFlow\Laravel\ChatFlow::filter()`:
 
@@ -343,10 +360,19 @@ admin email. It needs a Chromium for Playwright (`npx playwright install chromiu
 panel plugin, which needs `sunrice/admin` and so PHP 8.4. On PHP 8.3, leave the panel
 out (`composer remove --dev sunrice/admin`) and run `vendor/bin/phpunit --testsuite ChatFlow`.
 
-CI (`.github/workflows/tests.yml`) runs all of this on every pull request: PHPUnit on
+To run PHPUnit on a database server, give it an empty database and run one suite at a
+time (`CHATFLOW_TEST_CONNECTION` is `mariadb`, `mysql` or `pgsql`; the tables in that
+database are dropped):
+
+```bash
+CHATFLOW_TEST_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5432 DB_DATABASE=chatflow_test \
+  DB_USERNAME=... DB_PASSWORD=... vendor/bin/phpunit --testsuite ChatFlow
+```
+
+CI (`.github/workflows/tests.yml`) runs on every pull request: PHPUnit with SQLite, on
 PHP 8.3 without the panel and on 8.4 with it, the typecheck, Vitest and both builds
 (failing when the committed `dist/` isn't what the sources build), and Playwright.
 
 ## License
 
-GPL-3.0-or-later.
+GPL-3.0-or-later, see [LICENSE](LICENSE).

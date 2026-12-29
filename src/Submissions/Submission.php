@@ -7,6 +7,11 @@ use ChatFlow\Laravel\Integrations\Payload;
 use ChatFlow\Laravel\Support\Database;
 
 final class Submission {
+	/** @var array<string,mixed>|null */
+	private ?array $answers = null;
+	/** @var array<string,mixed>|null */
+	private ?array $meta = null;
+
 	/** @param array<string,mixed> $row */
 	public function __construct( private array $row, private ?Form $form = null ) {}
 	public function id(): int {
@@ -21,10 +26,10 @@ final class Submission {
 		return (string) $this->row['status']; }
 	/** @return array<string,mixed> */
 	public function answers(): array {
-		return Database::decode( $this->row['answers'] ); }
+		return $this->answers ??= Database::decode( $this->row['answers'] ); }
 	/** @return array<string,mixed> */
 	public function meta(): array {
-		return Database::decode( $this->row['meta'] ); }
+		return $this->meta ??= Database::decode( $this->row['meta'] ); }
 	public function endingId(): string {
 		return (string) $this->row['ending_id']; }
 	public function createdAt(): string {

@@ -3,6 +3,7 @@ namespace ChatFlow\Laravel\Integrations;
 
 use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Submissions\Submission;
+use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Hooks;
 use ChatFlow\Laravel\Support\Settings;
 
@@ -47,6 +48,34 @@ final class Payload {
 			$payload['meta']    = self::meta( is_array( $filtered['meta'] ?? null ) ? $filtered['meta'] : $meta, $form );
 		}
 		return $payload;
+	}
+
+	/**
+	 * The submission as a payload has it, so nothing the submission_payload filter took out or
+	 * changed is used after all.
+	 *
+	 * @param array<string,mixed> $payload
+	 * @param array<string,mixed> $storage The submission's row.
+	 */
+	public static function freeze( array $payload, array $storage, Form $form ): Submission {
+		return new Submission(
+			array_merge(
+				$storage,
+				array(
+					'_cff_payload_frozen' => true,
+					'uuid'                => $payload['submission']['uuid'],
+					'form_id'             => $form->id(),
+					'form_version'        => $form->version(),
+					'status'              => $payload['submission']['status'],
+					'answers'             => Database::json( (object) ( $payload['answers'] ?? array() ) ),
+					'meta'                => Database::json( (object) ( $payload['meta'] ?? array() ) ),
+					'ending_id'           => $payload['submission']['ending'] ?? '',
+					'created_at'          => ( new \DateTimeImmutable( $payload['submission']['created_at'] ) )->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+					'duration_ms'         => $payload['submission']['duration_ms'],
+				)
+			),
+			$form
+		);
 	}
 
 	/**

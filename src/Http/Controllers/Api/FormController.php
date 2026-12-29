@@ -76,7 +76,7 @@ final class FormController extends Controller {
 					return $this->respond( Database::error( 'cff_version_conflict', 'Load the current published form before starting.', 409, array( 'version' => $form->version() ) ) ); }
 				$ip = ( new IpResolver() )->resolve( $request->server->all(), Settings::get()['proxy'] );
 				$limiter = new RateLimiter();
-				if ( ! $limiter->consume( 'start:' . $id . ':' . $ip, RateLimiter::startLimit(), 600 ) ) {
+				if ( ! $limiter->consume( 'start:' . $id . ':' . IpResolver::network( $ip ), RateLimiter::startLimit(), 600 ) ) {
 					return $this->respond( Database::error( 'cff_start_rate_limit', 'Too many chats started from this address. Please wait before starting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ) ); }
 				return $this->respond(
 					array(

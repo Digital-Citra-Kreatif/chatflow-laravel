@@ -239,6 +239,28 @@ final class VisitorJourneyTest extends TestCase {
 		$this->assertSame( 0, $completed );
 	}
 
+	/** The submission and its notifications are stored together: a failure in between keeps neither. */
+	public function test_a_submission_is_never_stored_without_its_notifications(): void {
+		$form    = $this->form();
+		$session = $this->start( $form )->json();
+		$broken  = true;
+		DB::beforeExecuting(
+			static function ( string $query ) use ( &$broken ): void {
+				if ( $broken && str_contains( $query, Database::table( 'deliveries' ) ) ) {
+					throw new \RuntimeException( 'Database went away' );
+				}
+			}
+		);
+		$this->submit( $session, self::answers() )->assertStatus( 500 );
+		$this->assertSame( 0, Database::query( 'submissions' )->where( 'status', 'completed' )->count() );
+
+		// The visitor presses Submit again.
+		$broken = false;
+		$this->submit( $session, self::answers() )->assertOk();
+		$this->assertSame( 1, Database::query( 'submissions' )->where( 'status', 'completed' )->count() );
+		$this->assertSame( array( 'async' ), Database::query( 'deliveries' )->pluck( 'channel' )->all() );
+	}
+
 	public function test_submit_rate_limit(): void {
 		$form  = $this->form( array( 'spam' => array( 'rateLimit' => 1, 'rateWindowSeconds' => 300 ) ) );
 		$first = $this->start( $form )->json();
@@ -248,6 +270,44 @@ final class VisitorJourneyTest extends TestCase {
 		// Seconds until a submit would pass, at most the window plus the weighted fade.
 		$this->assertGreaterThan( 0, $this->submit( $second, self::answers() )->json( 'data.retryAfter' ) );
 		$this->assertSame( 'active', Database::query( 'sessions' )->where( 'public_id', $second['sessionId'] )->value( 'status' ) );
+	}
+
+	public function test_the_submit_limit_counts_an_ipv6_network_once(): void {
+		$form = $this->form( array( 'spam' => array( 'rateLimit' => 1 ) ) );
+		foreach ( array( '2001:db8:1:2::1' => 200, '2001:db8:1:2:9:9:9:9' => 429, '2001:db8:1:3::1' => 200 ) as $ip => $status ) {
+			$this->withServerVariables( array( 'REMOTE_ADDR' => $ip ) );
+			$this->submit( $this->start( $form )->json(), self::answers() )->assertStatus( $status );
+		}
+	}
+
+	/** A transaction the database ended for a deadlock runs again, and its events still fire once. */
+	public function test_a_deadlock_is_retried_without_repeating_events(): void {
+		$form    = $this->form();
+		$started = 0;
+		Event::listen( 'chatflow.session_started', static function () use ( &$started ): void {
+			++$started;
+		} );
+		$token = $this->startToken( $form );
+		$tries = 0;
+		DB::beforeExecuting(
+			static function ( string $query ) use ( &$tries ): void {
+				// The statement after the session is stored, inside the transaction.
+				if ( str_starts_with( $query, 'update' ) && str_contains( $query, Database::table( 'requests' ) ) && 1 === ++$tries ) {
+					throw new \PDOException( 'SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction' );
+				}
+			}
+		);
+		// Only the outermost transaction runs again, so leave the test's own one meanwhile.
+		DB::commit();
+		try {
+			$this->start( $form, $token )->assertCreated();
+			$this->assertSame( array( 2, 1, 1 ), array( $tries, $started, Database::query( 'sessions' )->count() ) );
+		} finally {
+			foreach ( array( 'forms', 'form_versions', 'sessions', 'requests', 'rate_limits' ) as $table ) {
+				Database::query( $table )->delete();
+			}
+			DB::beginTransaction();
+		}
 	}
 
 	public function test_start_requires_valid_token_and_key(): void {

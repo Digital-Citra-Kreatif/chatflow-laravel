@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Submissions;
 
+use ChatFlow\Laravel\Fields\AbstractField;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
@@ -43,10 +44,11 @@ final class Repository {
 	 *
 	 * @param array<string,mixed> $filters */
 	public function where( array $filters ): Builder {
-		$allowed = array( 'formId', 'status', 'from', 'to', 'search', 'isRead', 'isStarred', 'utmSource', 'utmCampaign', 'device', 'fieldKey', 'operator', 'value', 'sort', 'order', 'ids', 'afterId', 'beforeId', 'before', 'maxId', 'olderThanDays' );
+		$allowed = array( 'formId', 'status', 'from', 'to', 'search', 'isRead', 'isStarred', 'utmSource', 'utmCampaign', 'device', 'delivery', 'fieldKey', 'operator', 'value', 'sort', 'order', 'ids', 'afterId', 'beforeId', 'before', 'maxId', 'olderThanDays' );
 		if ( array_diff( array_keys( $filters ), $allowed ) ) {
 			throw new \InvalidArgumentException( 'Unknown filter.' ); }
 		$query = Database::query( 'submissions as s' );
+		$ilike = Database::like();
 		if ( isset( $filters['maxId'] ) ) {
 			$query->where( 's.id', '<=', (int) $filters['maxId'] ); }
 		if ( isset( $filters['before'] ) ) {
@@ -102,17 +104,26 @@ final class Repository {
 				$query->where( 's.' . $column, $filters[ $key ] );
 			}
 		}
+		if ( isset( $filters['delivery'] ) ) {
+			// Submissions with a notification that gave up, or that failed and is tried again.
+			$unsent = Database::query( 'deliveries' )->select( 'submission_id' );
+			match ( $filters['delivery'] ) {
+				'failed'   => $unsent->where( 'status', 'failed' ),
+				'retrying' => $unsent->whereIn( 'status', array( 'pending', 'processing' ) )->where( 'last_error', '<>', '' ),
+				default    => throw new \InvalidArgumentException( 'Invalid delivery filter.' ),
+			};
+			$query->whereIn( 's.id', $unsent ); }
 		if ( isset( $filters['search'] ) && '' !== $filters['search'] ) {
 			if ( ! is_string( $filters['search'] ) || strlen( $filters['search'] ) > 255 ) {
 				throw new \InvalidArgumentException( 'Invalid search.' ); }
 			$like = '%' . FormRepository::escapeLike( $filters['search'] ) . '%';
 			$query->where(
-				static function ( Builder $q ) use ( $like ): void {
+				static function ( Builder $q ) use ( $like, $ilike ): void {
 					$q->whereExists(
-						static function ( Builder $v ) use ( $like ): void {
-							$v->selectRaw( '1' )->from( Database::table( 'submission_values' ) . ' as v' )->whereColumn( 'v.submission_id', 's.id' )->whereRaw( "v.value_text LIKE ? ESCAPE '!'", array( $like ) );
+						static function ( Builder $v ) use ( $like, $ilike ): void {
+							$v->selectRaw( '1' )->from( Database::table( 'submission_values' ) . ' as v' )->whereColumn( 'v.submission_id', 's.id' )->whereRaw( 'v.value_text ' . $ilike . " ? ESCAPE '!'", array( $like ) );
 						}
-					)->orWhereRaw( "s.ip LIKE ? ESCAPE '!'", array( $like ) );
+					)->orWhereRaw( 's.ip ' . $ilike . " ? ESCAPE '!'", array( $like ) );
 				}
 			);
 		}
@@ -132,9 +143,9 @@ final class Repository {
 			$condition = match ( $op ) {
 				'eq' => static fn( Builder $v ) => $v->where( 'v.value_text', '=', $text ),
 				'neq' => static fn( Builder $v ) => $v->where( 'v.value_text', '<>', $text ),
-				'contains' => static fn( Builder $v ) => $v->whereRaw( "v.value_text LIKE ? ESCAPE '!'", array( '%' . FormRepository::escapeLike( $text ) . '%' ) ),
-				'not_contains' => static fn( Builder $v ) => $v->whereRaw( "v.value_text NOT LIKE ? ESCAPE '!'", array( '%' . FormRepository::escapeLike( $text ) . '%' ) ),
-				'starts_with' => static fn( Builder $v ) => $v->whereRaw( "v.value_text LIKE ? ESCAPE '!'", array( FormRepository::escapeLike( $text ) . '%' ) ),
+				'contains' => static fn( Builder $v ) => $v->whereRaw( 'v.value_text ' . $ilike . " ? ESCAPE '!'", array( '%' . FormRepository::escapeLike( $text ) . '%' ) ),
+				'not_contains' => static fn( Builder $v ) => $v->whereRaw( 'v.value_text NOT ' . $ilike . " ? ESCAPE '!'", array( '%' . FormRepository::escapeLike( $text ) . '%' ) ),
+				'starts_with' => static fn( Builder $v ) => $v->whereRaw( 'v.value_text ' . $ilike . " ? ESCAPE '!'", array( FormRepository::escapeLike( $text ) . '%' ) ),
 				'is_empty' => static fn( Builder $v ) => $v->where( static fn( Builder $w ) => $w->where( 'v.value_text', '=', '' )->orWhereNull( 'v.value_text' ) ),
 				'is_not_empty' => static fn( Builder $v ) => $v->where( 'v.value_text', '<>', '' )->whereNotNull( 'v.value_text' ),
 				'gt', 'gte', 'lt', 'lte' => $this->numericFilter( $op, $value ),
@@ -243,7 +254,7 @@ final class Repository {
 					'field_id'      => $step['id'],
 					'field_key'     => $step['key'],
 					'value_text'    => is_scalar( $value ) ? ( is_bool( $value ) ? ( $value ? 'true' : 'false' ) : (string) $value ) : ( null === $value ? '' : Database::json( $value ) ),
-					'value_num'     => is_int( $value ) || is_float( $value ) ? $value : null,
+					'value_num'     => ( is_int( $value ) || is_float( $value ) ) && abs( $value ) < AbstractField::NUMBER_LIMIT ? $value : null,
 				);
 			}
 			if ( $rows ) {
@@ -349,7 +360,7 @@ final class Repository {
 					return false; }
 				$form = $this->forms->getVersion( $submission->formId(), $submission->formVersion() );
 				if ( $form ) {
-					Hooks::action( 'submission_deleted', array( $submission, $form ) ); }
+					Database::afterCommit( static fn() => Hooks::action( 'submission_deleted', array( $submission, $form ) ) ); }
 				$sessions = Database::query( 'sessions' )->where( 'submission_id', $id )->get( array( 'id', 'public_id', 'context' ) );
 				foreach ( $sessions as $session ) {
 					$context = Database::decode( $session->context );

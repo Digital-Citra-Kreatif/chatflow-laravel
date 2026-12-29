@@ -29,7 +29,7 @@ abstract class ApiController extends Controller {
 		} catch ( \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e ) {
 			throw $e;
 		} catch ( \Throwable $e ) {
-			report( $e );
+			Database::report( $e );
 			return $this->respond( Database::error( 'cff_storage_error', 'The request could not be saved.', 503 ) );
 		}
 		return $result instanceof Response ? $result : $this->respond( $result );

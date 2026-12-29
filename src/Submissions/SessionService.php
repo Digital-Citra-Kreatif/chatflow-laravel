@@ -7,6 +7,7 @@ use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Forms\PublicProjection;
 use ChatFlow\Laravel\Logic\Engine;
 use ChatFlow\Laravel\Logic\Experiments;
+use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Security\CookieSources;
 use ChatFlow\Laravel\Security\TokenSigner;
 use ChatFlow\Laravel\Spam\Protection;
@@ -28,6 +29,8 @@ use Illuminate\Support\Str;
  * controller. Lifecycle actions fire as Laravel events after commit:
  * chatflow.session_started, chatflow.submission_partial_saved,
  * chatflow.submission_completed (not for spam) and chatflow.submission_abandoned.
+ * The notifications of the last two are stored with the submission, in its transaction,
+ * so a saved submission always has them; only their queue jobs wait for the commit.
  *
  * limits.requireLogin / limits.perUser use auth()->id() on the default guard. The
  * public API is stateless (no session middleware) unless the host adds
@@ -40,6 +43,8 @@ final class SessionService {
 	/**
 	 * @var list<array{hook:string,args:array<mixed>}> */
 	private array $hooks = array();
+	/** @var list<int> Delivery rows to queue after commit. */
+	private array $deliveries = array();
 
 	/**
 	 * @param array<string,mixed> $server  Server vars ($request->server->all()).
@@ -96,9 +101,9 @@ final class SessionService {
 		$client   = $metadata->validate( $client );
 		if ( Error::is( $client ) ) {
 			return $client; }
-		$this->reset();
 		$result = Database::transaction(
 			function () use ( $body, $token, $key, $form_id, $version, $metadata, $client, $prefill, $claims ) {
+				$this->reset(); // Also when the transaction is run again after a deadlock.
 				$guard = $this->requests->begin( 'start:' . hash( 'sha256', $token ), $key, $body );
 				if ( Error::is( $guard ) ) {
 					return $guard; }
@@ -108,7 +113,7 @@ final class SessionService {
 				// Idempotent retries return before this counter.
 				$ip = ( new IpResolver() )->resolve( $this->server, Settings::get()['proxy'] );
 				$limiter = new RateLimiter();
-				if ( ! $limiter->consume( 'session-start:' . $form_id . ':' . $ip, RateLimiter::startLimit(), 600 ) ) {
+				if ( ! $limiter->consume( 'session-start:' . $form_id . ':' . IpResolver::network( $ip ), RateLimiter::startLimit(), 600 ) ) {
 					return Database::error( 'cff_start_rate_limit', 'Too many chats started from this address. Please wait before starting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
 				$this->lockForm( $form_id );
 				$form = $this->forms->getPublished( $form_id, $version );
@@ -251,12 +256,12 @@ final class SessionService {
 	 * @param array<string,mixed> $body
 	 * @return array<string,mixed>|Error */
 	public function mutate( string $operation, string $id, array $body, string $token, string $key ): array|Error {
-		$this->reset();
 		$refused = 'submit' === $operation ? $this->unverified( $id, $body, $token, $key ) : null;
 		if ( $refused ) {
 			return $refused; }
 		$result = Database::transaction(
 			function () use ( $operation, $id, $body, $token, $key ) {
+				$this->reset(); // Also when the transaction is run again after a deadlock.
 				$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->lockForUpdate()->first() );
 				if ( ! $row ) {
 					return $this->unauthorized(); }
@@ -311,6 +316,7 @@ final class SessionService {
 									)
 								)
 							);
+							$this->notify( 'submission.abandoned', $submission, $form );
 							$this->lifecycle( 'submission_abandoned', $submission, $form );
 						}
 					}
@@ -343,7 +349,7 @@ final class SessionService {
 						$spam = array_merge( Settings::get()['spam'], $form->settings()['spam'] ?? array() );
 						$ip   = ( new IpResolver() )->resolve( $this->server, Settings::get()['proxy'] );
 						$limiter = new RateLimiter();
-						if ( ! $limiter->consume( 'submit:' . $form->id() . ':' . $ip, (int) ( $spam['rateLimit'] ?? 10 ), (int) ( $spam['rateWindowSeconds'] ?? 600 ) ) ) {
+						if ( ! $limiter->consume( 'submit:' . $form->id() . ':' . IpResolver::network( $ip ), (int) ( $spam['rateLimit'] ?? 10 ), (int) ( $spam['rateWindowSeconds'] ?? 600 ) ) ) {
 							return Database::error( 'cff_submit_rate_limit', 'Too many submissions from this address. Please wait before submitting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
 						$started = (int) strtotime( $row['started_at'] . ' UTC' );
 						$shown   = $context['_shownAt'] ?? null;
@@ -363,6 +369,7 @@ final class SessionService {
 							'submission_id' => $submission->id(),
 						);
 						if ( ! $reasons ) {
+							$this->notify( 'submission.completed', $submission, $form );
 							$this->lifecycle( 'submission_completed', $submission, $form ); }
 					} else {
 						if ( $form->settings()['sessions']['savePartial'] ?? true ) {
@@ -646,14 +653,20 @@ final class SessionService {
 			'args' => array( $submission, $form ),
 		); }
 
+	private function notify( string $event, Submission $submission, Form $form ): void {
+		$this->deliveries = array_merge( $this->deliveries, ( new Outbox() )->enqueue( $submission, $form, $event ) ); }
+
 	private function reset(): void {
-		$this->hooks = array(); }
+		$this->hooks      = array();
+		$this->deliveries = array(); }
 
 	private function after( mixed $result ): void {
-		$hooks = $this->hooks;
+		$hooks      = $this->hooks;
+		$deliveries = $this->deliveries;
 		$this->reset();
 		if ( Error::is( $result ) ) {
 			return; }
+		( new Outbox() )->schedule( $deliveries );
 		foreach ( $hooks as $hook ) {
 			Database::afterCommit( static fn() => Hooks::action( $hook['hook'], $hook['args'] ) );
 		}

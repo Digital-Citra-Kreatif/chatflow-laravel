@@ -8,9 +8,7 @@ use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Tests\Core\Fixtures;
 use ChatFlow\Laravel\Tests\TestCase;
 use Illuminate\Foundation\Auth\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 
 abstract class AdminTestCase extends TestCase {
@@ -26,19 +24,6 @@ abstract class AdminTestCase extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		if ( ! Schema::hasTable( 'users' ) ) {
-			Schema::create(
-				'users',
-				static function ( Blueprint $table ): void {
-					$table->id();
-					$table->string( 'name' );
-					$table->string( 'email' )->unique();
-					$table->string( 'password' );
-					$table->rememberToken();
-					$table->timestamps();
-				}
-			);
-		}
 		Gate::define( 'viewChatFlow', static fn( $user = null ): bool => null !== $user && 'admin@example.org' === $user->email );
 	}
 
