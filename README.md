@@ -192,7 +192,7 @@ Schedule::command('chatflow:retry-deliveries')->everyFiveMinutes();
   deletes submissions past their retention period, and prunes expired rate-limit,
   idempotency, session and export rows. Retention is off by default; enable it
   site-wide with `defaults.retention` (`enabled`, `days`, `partialDays`) or per form
-  under Form settings → Privacy and retention.
+  under Form settings → Privacy and retention. A form in the trash keeps its own setting.
 - `chatflow:retry-deliveries` re-queues deliveries whose retry is due and releases
   deliveries interrupted by a crashed worker.
 

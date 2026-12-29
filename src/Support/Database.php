@@ -2,6 +2,7 @@
 namespace ChatFlow\Laravel\Support;
 
 use Illuminate\Database\DeadlockException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /** Transaction and JSON helpers with the same surface as the plugin's Submissions\Database. */
@@ -48,9 +49,26 @@ final class Database {
 				// The transaction around this one is gone as well: that one runs again.
 				throw $e;
 			}
-			report( $e );
+			self::report( $e );
 			return self::error( 'cff_storage_error', 'The request could not be stored.', 500 );
 		}
+	}
+
+	/**
+	 * Reports an exception. A database error is logged without the values it was about, which can
+	 * be a visitor's answers: Laravel puts them in the message, and so do some databases.
+	 */
+	public static function report( \Throwable $e ): void {
+		if ( $e instanceof \PDOException ) {
+			$code = implode( ' ', array_filter( array( $e->errorInfo[0] ?? (string) $e->getCode(), $e->errorInfo[1] ?? '' ), 'is_scalar' ) );
+			$e    = new \RuntimeException( "ChatFlow database error {$code}" . ( $e instanceof QueryException ? ': ' . $e->getSql() : '' ) );
+		}
+		report( $e );
+	}
+
+	/** LIKE that ignores case: PostgreSQL's own LIKE does not. */
+	public static function like(): string {
+		return 'pgsql' === DB::connection()->getDriverName() ? 'ILIKE' : 'LIKE';
 	}
 
 	/** Runs $callback after the current transaction commits (immediately when none is open). */

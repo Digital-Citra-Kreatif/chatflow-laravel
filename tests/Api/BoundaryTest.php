@@ -3,6 +3,9 @@ namespace ChatFlow\Laravel\Tests\Api;
 
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\TestCase;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final class BoundaryTest extends TestCase {
@@ -50,6 +53,39 @@ final class BoundaryTest extends TestCase {
 		$form = $this->form();
 		$this->app['config']->set( 'chatflow.table_prefix', 'missing_' );
 		$this->postJson( self::API . 'forms/' . $form->id() . '/view', array( 'version' => 1 ) )->assertStatus( 503 )->assertJsonPath( 'code', 'cff_storage_error' );
+	}
+
+	public function test_a_number_too_large_to_store_is_an_invalid_answer(): void {
+		$form = $this->form();
+		foreach ( array( array( 1e20, 'max' ), array( -1e20, 'min' ) ) as [ $number, $code ] ) {
+			$this->submit( $this->start( $form )->json(), array_merge( self::answers(), array( 'age' => $number ) ) )
+				->assertStatus( 422 )->assertJsonFragment( array( 'code' => $code ) );
+		}
+		$this->submit( $this->start( $form )->json(), array_merge( self::answers(), array( 'age' => 9e19 ) ) )->assertOk();
+	}
+
+	public function test_a_database_error_is_logged_without_answers(): void {
+		$form    = $this->form();
+		$session = $this->start( $form )->json();
+		$logged  = array();
+		$this->app->make( ExceptionHandler::class )->reportable(
+			static function ( \Throwable $e ) use ( &$logged ): void {
+				for ( ; $e; $e = $e->getPrevious() ) {
+					$logged[] = $e->getMessage();
+				}
+			}
+		);
+		DB::connection()->beforeExecuting(
+			static function ( string $query, array $bindings ): void {
+				if ( preg_match( '/^insert into \S*submission_values/', $query ) ) {
+					throw new QueryException( 'test', $query, $bindings, new \PDOException( 'Failing row contains (' . implode( ', ', $bindings ) . ')' ) );
+				}
+			}
+		);
+		$this->submit( $session, array_merge( self::answers(), array( 'name' => 'Visitor Secret' ) ) )->assertStatus( 500 );
+		$log = implode( "\n", $logged );
+		$this->assertStringContainsString( Database::table( 'submission_values' ), $log );
+		$this->assertStringNotContainsString( 'Visitor Secret', $log );
 	}
 
 	public function test_routes_need_no_session_or_csrf(): void {

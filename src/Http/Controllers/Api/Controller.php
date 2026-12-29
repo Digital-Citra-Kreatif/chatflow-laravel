@@ -25,7 +25,7 @@ abstract class Controller {
 		} catch ( \InvalidArgumentException | \TypeError | \JsonException ) {
 			return $this->respond( Database::error( 'cff_invalid_request', 'Invalid request parameters.', 422 ) );
 		} catch ( \Throwable $e ) {
-			report( $e );
+			Database::report( $e );
 			return $this->respond( Database::error( 'cff_storage_error', 'The request could not be saved.', 503 ) );
 		}
 	}

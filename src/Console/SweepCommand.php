@@ -93,8 +93,8 @@ final class SweepCommand extends Command {
 	/**
 	 * The plugin's PrivacyModule::retention(): deletes submissions older than the form's
 	 * retentionDays (or the global default), and partial/abandoned ones older than
-	 * partialRetentionDays when that is shorter. Trashed or deleted forms keep their
-	 * submissions under the global policy. Returns deleted submissions.
+	 * partialRetentionDays when that is shorter. A form in the trash keeps its own policy.
+	 * Returns deleted submissions.
 	 */
 	public function retention(): int {
 		$global      = Settings::get()['retention'];
@@ -102,7 +102,7 @@ final class SweepCommand extends Command {
 		$submissions = new Repository( $forms );
 		$count       = 0;
 		foreach ( Database::query( 'submissions' )->distinct()->orderBy( 'form_id' )->pluck( 'form_id' ) as $form_id ) {
-			$form    = $forms->getDraft( (int) $form_id );
+			$form    = $forms->getDraft( (int) $form_id, true );
 			$privacy = $form ? ( $form->settings()['privacy'] ?? array() ) : array();
 			if ( ! ( $privacy['retentionEnabled'] ?? $global['enabled'] ?? false ) ) {
 				continue; }

@@ -6,6 +6,7 @@ use ChatFlow\Laravel\Fields\Registry;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Hooks;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
 
 /**
@@ -15,9 +16,9 @@ use Illuminate\Support\Str;
 final class FormRepository {
 	public function __construct( private SchemaValidator $validator = new SchemaValidator() ) {}
 
-	public function getDraft( int $id ): ?Form {
+	public function getDraft( int $id, bool $trashed = false ): ?Form {
 		$row = $this->row( $id );
-		if ( ! $row || 'trash' === $row->status ) {
+		if ( ! $row || ( 'trash' === $row->status && ! $trashed ) ) {
 			return null;
 		}
 		return $this->toForm( $row );
@@ -127,7 +128,19 @@ final class FormRepository {
 	}
 
 	public function publish( int $id, int $expected_revision ): Form|Error {
-		$result = $this->withLock(
+		$tries = 0;
+		do {
+			$result = $this->publishOnce( $id, $expected_revision );
+			// Another form with the same title took the slug at the same moment: choose the next one.
+		} while ( $result instanceof Error && 'cff_slug_taken' === $result->code() && ++$tries < 10 );
+		if ( $result instanceof Form ) {
+			Hooks::action( 'form_published', array( $result ) );
+		}
+		return $result;
+	}
+
+	private function publishOnce( int $id, int $expected_revision ): Form|Error {
+		return $this->withLock(
 			$id,
 			$expected_revision,
 			function ( Form $draft, object $row ) use ( $id ): Form|Error {
@@ -153,22 +166,22 @@ final class FormRepository {
 						'created_by'  => auth()->id(),
 					)
 				);
-				Database::query( 'forms' )->where( 'id', $id )->update(
-					array(
-						'slug'           => $slug,
-						'status'         => 'publish',
-						'version'        => $version,
-						'draft_revision' => $draft->draftRevision() + 1,
-						'updated_at'     => $now,
-					)
-				);
+				try {
+					Database::query( 'forms' )->where( 'id', $id )->update(
+						array(
+							'slug'           => $slug,
+							'status'         => 'publish',
+							'version'        => $version,
+							'draft_revision' => $draft->draftRevision() + 1,
+							'updated_at'     => $now,
+						)
+					);
+				} catch ( UniqueConstraintViolationException ) {
+					return Database::error( 'cff_slug_taken', 'Another form was published with this address. Please try again.', 409 );
+				}
 				return $this->getPublished( $id, $version ) ?? Database::error( 'cff_storage_error', 'Unable to reload snapshot.', 500 );
 			}
 		);
-		if ( $result instanceof Form ) {
-			Hooks::action( 'form_published', array( $result ) );
-		}
-		return $result;
 	}
 
 	/**
@@ -207,7 +220,7 @@ final class FormRepository {
 		}
 		$search = trim( (string) ( $args['search'] ?? '' ) );
 		if ( '' !== $search ) {
-			$query->whereRaw( "title LIKE ? ESCAPE '!'", array( '%' . self::escapeLike( $search ) . '%' ) );
+			$query->whereRaw( 'title ' . Database::like() . " ? ESCAPE '!'", array( '%' . self::escapeLike( $search ) . '%' ) );
 		}
 		$total   = ( clone $query )->count();
 		$orderby = 'title' === ( $args['orderby'] ?? '' ) ? 'title' : 'updated_at';

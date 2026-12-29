@@ -71,6 +71,14 @@ final class RepositoryTest extends TestCase {
 		$this->assertSame( 'Ada Lovelace', $payload['answers']['name'] );
 	}
 
+	public function testAComputedNumberTheTableCannotHoldKeepsItsText(): void {
+		$submission = $this->partial( array( 'age' => 1e20 ) );
+		$this->assertInstanceOf( Submission::class, $submission );
+		$value = Database::query( 'submission_values' )->where( 'submission_id', $submission->id() )->first();
+		$this->assertNull( $value->value_num );
+		$this->assertSame( 1e20, (float) $value->value_text );
+	}
+
 	public function testFindAppliesTheFilterWhitelist(): void {
 		$ada   = $this->partial( array( 'name' => 'Ada', 'age' => 36, 'color' => 'blue' ), array( 'ip' => '198.51.100.0', 'utm_source' => 'news' ) );
 		$grace = $this->partial( array( 'name' => 'Grace', 'age' => 85 ) );
@@ -93,6 +101,8 @@ final class RepositoryTest extends TestCase {
 		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'age', 'operator' => 'gt', 'value' => '50' ) ) );
 		$this->assertSame( array( $ada->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'eq', 'value' => 'Ada' ) ) );
 		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'starts_with', 'value' => 'Gr' ) ) );
+		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'contains', 'value' => 'RAC' ) ) );
+		$this->assertSame( array( $ada->id() ), $ids( array( 'fieldKey' => 'name', 'operator' => 'not_contains', 'value' => 'RAC' ) ) );
 		$this->assertSame( array( $grace->id() ), $ids( array( 'fieldKey' => 'color', 'operator' => 'is_empty' ) ) );
 		$this->assertSame( array( $ada->id() ), $ids( array( 'fieldKey' => 'color', 'operator' => 'is_not_empty' ) ) );
 		$this->assertSame( array( $grace->id() ), $ids( array( 'ids' => array( $grace->id() ) ) ) );

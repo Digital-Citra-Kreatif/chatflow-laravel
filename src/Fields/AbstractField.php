@@ -5,6 +5,9 @@ use ChatFlow\Laravel\Logic\Pattern;
 use ChatFlow\Laravel\Logic\Values;
 
 abstract class AbstractField implements FieldType {
+	/** The first number the answers table cannot store: submission_values.value_num is DECIMAL(30,10). */
+	public const NUMBER_LIMIT = 1e20;
+
 
 	/** @param array<string,mixed> $step
 	 *  @param array<string,mixed> $context
@@ -81,6 +84,14 @@ abstract class AbstractField implements FieldType {
 			return $errors;
 		}
 		$v = (array) ( $step['validation'] ?? array() );
+		if ( Values::numeric( $value ) && abs( $value ) >= self::NUMBER_LIMIT ) {
+			if ( $value > 0 ) {
+				$add( 'max', 'The answer exceeds the maximum.' );
+			} else {
+				$add( 'min', 'The answer is below the minimum.' );
+			}
+			return $errors;
+		}
 		if ( is_string( $value ) ) {
 			$length = mb_strlen( $value, 'UTF-8' );
 			$max    = $v['maxLength'] ?? ( 'long_text' === $type ? 100000 : 10000 );
