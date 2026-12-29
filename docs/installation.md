@@ -9,7 +9,7 @@ The package isn't on Packagist: Composer gets it from its Git repository.
 
 ```bash
 composer config repositories.chatflow vcs https://github.com/Digital-Citra-Kreatif/chatflow-laravel
-composer require littleboy130491/chatflow-laravel:^0.2
+composer require littleboy130491/chatflow-laravel:^0.3
 php artisan chatflow:install
 ```
 

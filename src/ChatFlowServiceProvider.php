@@ -2,6 +2,7 @@
 namespace ChatFlow\Laravel;
 
 use ChatFlow\Laravel\Http\Middleware\AdminApi;
+use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use Illuminate\Auth\AuthenticationException;
@@ -44,6 +45,11 @@ final class ChatFlowServiceProvider extends ServiceProvider {
 		Route::aliasMiddleware( 'chatflow.admin.auth', \ChatFlow\Laravel\Http\Middleware\AuthenticateAdmin::class );
 		$this->registerRoutes();
 		$this->registerApiErrors();
+		// Site-wide emails, only with sunrice/notifications installed.
+		if ( $this->app->bound( \Sunrice\Notifications\Registry::class ) ) {
+			$this->callAfterResolving( \Sunrice\Notifications\Registry::class, Sunrice\SiteEmails::register( ... ) );
+			$this->app->bind( Outbox::SITE_EMAILS, static fn(): \Closure => Sunrice\SiteEmails::dispatch( ... ) );
+		}
 		Blade::componentNamespace( 'ChatFlow\\Laravel\\View\\Components', 'chatflow' );
 		Blade::directive( 'chatflow', static fn( string $expression ): string => "<?php echo \\ChatFlow\\Laravel\\Frontend\\Renderer::render({$expression}); ?>" );
 

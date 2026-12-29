@@ -50,3 +50,56 @@ email, with sample answers.
 For your own monitoring, the admin API answers `GET /chatflow/admin/api/admin/notifications/summary` with
 `{"failed": 2, "retrying": 1, "days": 7}`: submissions with an email given up on in the last seven days, and with one that
 will be tried again.
+
+## Site-wide emails
+
+In a Sunrice panel with [`sunrice/notifications`](https://github.com/Digital-Citra-Kreatif/sunrice-notifications), a new submission
+is also an event in the shared editor, **Settings → Email notifications**. A rule there covers all forms, or those that match its
+conditions. [Set it up](sunrice.md#site-wide-emails). Without the package nothing changes.
+
+| | A form's own emails | Site-wide rules |
+| --- | --- | --- |
+| For | Everything about one form, and every email to the visitor | One alert to the same people for all or several forms |
+| Tags | Every answer by itself, links, buttons | The list below, plain text |
+| When mail fails | Tried again by itself for about a day | [Not tried again by itself](#sending-by-a-rule) |
+
+Important leads belong in a form's own email.
+
+There is no built-in rule: nobody gets a second email until someone makes and activates one. After that, a person who is in both a
+form's own email and a rule gets both. Turn one of them off.
+
+### Tags and conditions
+
+| Tag | |
+| --- | --- |
+| `{form_id}` | The form's number, for conditions. It never changes. |
+| `{form}` | The form's name |
+| `{submission_number}`, `{date}` | The submission's number in the inbox, and when it was started, in the app's time zone |
+| `{name}`, `{email}`, `{phone}` | The first answer of that kind; empty when the form does not ask. `{name}` is a short text question with a key or label such as `name`, `Your name`, `full_name`, `Nama Anda` or `nama_lengkap`. |
+| `{answers}` | All answers, one per line, without hidden questions. Cut after 9,900 bytes. Use it in the message, not in the subject. |
+| `{page}` | The page the chat was on, without its query string |
+| `{source}` | The campaign (`google / cpc / spring`), else the site the visitor came from |
+| `{panel_address}` | The submission's address in the panel, as text. It has no key in it: opening it takes a login. |
+
+`{page}` and `{source}` follow the form's [privacy settings](privacy.md). For one form, use the condition `form_id = 5`. A condition
+on `form` stops matching when the form gets another name.
+
+The email is in the form's language, English or Indonesian, so fill in both.
+
+### Recipients
+
+`submission_viewers` are the panel's users who may view submissions, super admins included, up to 100. Someone with
+`notifications.route` can also choose roles and type addresses. No recipient ever comes from what a visitor typed.
+
+### Sending by a rule
+
+ChatFlow stores the hand-over to the rules with the submission and does it on its own queue. When that fails, because a rule is broken or
+the package's tables are missing, it is tried again like an email, and the visitor and the form's own emails never notice. The
+package then sends each email from the app's default queue, so a worker has to run that one too.
+
+What happens then is under **Delivery history** in the editor. *Pending* and *Failed* emails can be retried there by hand. When the
+mail server gives an error the email is *Unconfirmed*: it may have arrived, so the package never sends it again. The submission is in
+the inbox either way.
+
+Each rule sends one email per submission and address, however often the event is repeated. Spam sends nothing, and a submission that is
+deleted, in the trash or marked as spam before the email goes out is skipped. The package's delivery records hold no answers.

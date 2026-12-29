@@ -24,6 +24,8 @@ final class Outbox {
 	public const SUMMARY_DAYS = 7;
 	/** The channels that are emails; "async" is a custom action. */
 	public const EMAILS = array( 'admin_mail', 'autoresponder' );
+	/** The hand-over to the site-wide rules, and the container's name for who does it, when there is someone. */
+	public const SITE_EMAILS = 'chatflow.site_emails';
 
 	/**
 	 * Plans and stores the deliveries for a lifecycle event, in the caller's transaction. Callers
@@ -43,6 +45,13 @@ final class Outbox {
 				'id'      => 'completed',
 				'delay'   => 0,
 			);
+			if ( app()->bound( self::SITE_EMAILS ) ) {
+				$plans[] = array(
+					'channel' => self::SITE_EMAILS,
+					'id'      => 'rules',
+					'delay'   => 0,
+				);
+			}
 		}
 		$ids = array();
 		foreach ( $plans as $plan ) {

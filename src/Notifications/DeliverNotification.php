@@ -64,6 +64,13 @@ final class DeliverNotification implements ShouldQueue {
 		if ( 'async' === $row['channel'] ) {
 			return Hooks::action( 'submission_completed_async', array( $submission, $form ) ) ? 'sent' : 'hook_exception';
 		}
+		if ( Outbox::SITE_EMAILS === $row['channel'] ) {
+			if ( ! app()->bound( Outbox::SITE_EMAILS ) ) {
+				return 'cancelled'; // The package is gone by now.
+			}
+			app( Outbox::SITE_EMAILS )( $submission, $form );
+			return 'sent';
+		}
 		if ( ! in_array( $row['channel'], Outbox::EMAILS, true ) ) {
 			return 'destination_missing';
 		}

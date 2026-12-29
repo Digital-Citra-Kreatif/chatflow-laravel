@@ -18,12 +18,8 @@ final class Renderer {
 	public function render( array $notification, Submission $submission, Form $form, bool $admin = false ): array {
 		$payload    = Payload::build( $submission, $form );
 		$answers    = self::readable( $submission->answers(), $form );
-		$given      = self::readable( array_column( $payload['fields'], 'value', 'key' ), $form );
-		$fields     = array_map( static fn( array $field ): array => array( 'value' => $given[ $field['key'] ] ) + $field, $payload['fields'] );
-		if ( ! $admin ) {
-			// The visitor never saw the hidden fields; a tag that names one still works.
-			$fields = array_values( array_filter( $fields, static fn( array $field ): bool => 'hidden' !== $field['type'] ) );
-		}
+		// The visitor never saw the hidden fields; a tag that names one still works.
+		$fields     = self::fields( $payload, $form, $admin );
 		$plain_tags = array(
 			'form_title'    => $form->title(),
 			'submission_id' => $submission->uuid(),
@@ -90,6 +86,18 @@ final class Renderer {
 			'html'    => $html,
 			'plain'   => $plain,
 		);
+	}
+
+	/**
+	 * A payload's fields with their answers as the visitor saw them.
+	 *
+	 * @param array<string,mixed> $payload
+	 * @return list<array<string,mixed>>
+	 */
+	public static function fields( array $payload, Form $form, bool $hidden ): array {
+		$given  = self::readable( array_column( $payload['fields'], 'value', 'key' ), $form );
+		$fields = array_filter( $payload['fields'], static fn( array $field ): bool => $hidden || 'hidden' !== $field['type'] );
+		return array_values( array_map( static fn( array $field ): array => array( 'value' => $given[ $field['key'] ] ) + $field, $fields ) );
 	}
 
 	/**

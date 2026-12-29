@@ -31,10 +31,12 @@ interface Props {
   formId: number;
   title: string;
   config: AdminConfig;
+  /** Address of Settings → Email notifications, for who may open it. */
+  siteEmails: string | null;
 }
 
 /** Loads the draft, then opens the editor on it. */
-export default function Builder({ formId, title, config }: Props) {
+export default function Builder({ formId, title, config, siteEmails }: Props) {
   const api = useAdminApi(config);
   const [initial, setInitial] = useState<FormDTO | null>(null);
   const [error, setError] = useState('');
@@ -53,10 +55,10 @@ export default function Builder({ formId, title, config }: Props) {
       </div>
     );
   }
-  return <Editor api={api} initial={initial} />;
+  return <Editor api={api} initial={initial} siteEmails={siteEmails} />;
 }
 
-function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial: FormDTO }) {
+function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminApi>; initial: FormDTO; siteEmails: string | null }) {
   const draft = useDraft(api, initial);
   const { controller, state, form, dirty, edit } = draft;
   const schema = form.schema;
@@ -253,7 +255,7 @@ function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial
         </TabsContent>
 
         <TabsContent value="emails" className="cf:mt-4">
-          <Notifications api={api} form={form} onChange={(next) => edit(() => next)} save={() => controller.save()} />
+          <Notifications api={api} form={form} siteEmails={siteEmails} onChange={(next) => edit(() => next)} save={() => controller.save()} />
         </TabsContent>
 
         <TabsContent value="share" className="cf:mt-4">

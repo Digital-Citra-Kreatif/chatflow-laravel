@@ -2,7 +2,9 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
-## Unreleased
+## 0.3.0 (2026-12-29)
+
+No migrations. Publish the assets again. Your `composer.json` needs `^0.3`: `^0.2` stays on 0.2.
 
 ### Added
 
@@ -11,6 +13,9 @@ What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#
   [AI agents](docs/ai-agents.md).
 - **The same tools without the Sunrice panel**, as a server class for `laravel/mcp`. Off until your app gives it a route.
 - The `chatflow.agent_changed_form` event.
+- **Site-wide emails**, optional: with `sunrice/notifications` in the Sunrice panel, a new submission can also trigger rules under
+  Settings → Email notifications, for all forms or one. Nothing is sent until you make a rule, and every form keeps its own emails.
+  See [Site-wide emails](docs/emails.md#site-wide-emails).
 - A complete user guide in English and Indonesian, and developer docs by topic.
 
 ### Changed

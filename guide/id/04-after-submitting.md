@@ -56,6 +56,28 @@ pertanyaan itu harus ada. Konfirmasi dengan `{{all_answers}}` memberi mereka sal
 
 Dengan **Send only the first autoresponder that matches**, Anda bisa menulis satu email untuk tiap situasi dan menaruh yang umum paling bawah.
 
+## Email untuk seluruh situs
+
+Di sebagian situs ada juga **Pengaturan → Notifikasi email**. Satu aturan di sana bisa mengabari orang yang sama setiap kali ada kiriman
+baru dari formulir mana pun, jadi Anda tidak perlu mengaturnya satu per satu.
+
+- **Email milik formulir** cocok untuk satu formulir, untuk semua email ke pengunjung, dan untuk calon pelanggan yang tidak boleh terlewat.
+  Kalau gagal, pengiriman dicoba lagi otomatis selama kira-kira sehari.
+- **Aturan untuk seluruh situs** cocok untuk satu kabar singkat tentang semua formulir. Emailnya tidak dicoba lagi secara otomatis. Sesekali
+  buka **Riwayat pengiriman**, lalu klik **Coba lagi** pada yang gagal. Yang berstatus *Belum terkonfirmasi* tidak bisa dikirim ulang; cek
+  kirimannya langsung di kotak masuk formulir.
+
+Cara membuat aturan:
+
+1. Klik **Buat notifikasi**, lalu pilih pemicu **ChatFlow · New chat submission / Kiriman chat baru**.
+2. Pilih penerimanya. `submission_viewers` berarti semua orang yang boleh melihat kiriman di panel.
+3. Untuk semua formulir, biarkan kondisinya kosong. Untuk satu formulir, klik **Tambah kondisi**, lalu isi `form_id` `=` nomor formulirnya.
+   Nomor itu ada di bagian atas tab **Emails** dan tidak berubah walau nama formulir diganti.
+4. Periksa pesannya dalam kedua bahasa, nyalakan **Aktif**, lalu simpan.
+
+Orang yang tercantum di email formulir dan juga di aturan akan menerima dua email. Hapus dari salah satunya. Halamannya tidak ada? Minta akses
+ke administrator Anda.
+
 ## Semuanya sekaligus
 
 *Permintaan penawaran: tim sales menerima yang nilainya besar, pengunjung menerima konfirmasi, dan semua lanjut di WhatsApp.*

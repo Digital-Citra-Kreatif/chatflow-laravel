@@ -35,6 +35,39 @@ submission in emails (`{{admin_link}}`) then opens the panel.
 Super admins have them all. Inside the panel only these count: the `viewChatFlow` gate, open to everyone on a local machine,
 is not used.
 
+## Site-wide emails
+
+Optional, with `sunrice/admin` 0.8.22 or later: rules under **Settings → Email notifications** that email your team about submissions of
+[all forms, or of some](emails.md#site-wide-emails).
+
+```bash
+composer require sunrice/notifications
+php artisan migrate
+```
+
+```php
+// app/Providers/AdminPanelProvider.php, once, also when another plugin uses it
+$panel->plugin(\Sunrice\Notifications\NotificationsPlugin::make());
+```
+
+```bash
+php artisan sunrice:assets
+php artisan sunrice:sync-permissions
+```
+
+Restart the queue workers. In the editor choose the event **ChatFlow · New chat submission**. For one form, add the condition `form_id =`
+its number, which its **Emails** tab shows.
+
+| Permission | Allows |
+| --- | --- |
+| `notifications.manage` | The editor: rules, preview, the offered recipients |
+| `notifications.route` | Also rules with roles or typed addresses |
+| `notifications.test` | A test to your own address |
+| `notifications.history`, `notifications.retry` | The latest deliveries, and retrying pending and failed ones |
+
+The default administrator role has none of these; super admins have them all. Whoever makes rules decides who receives visitors' answers,
+so give them to few people.
+
 ## What it adds
 
 - **ChatFlow** in the sidebar: Chat forms and Chat submissions, named apart from Sunrice CMS's own Forms and Submissions.

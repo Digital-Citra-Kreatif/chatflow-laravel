@@ -30,6 +30,14 @@ needs `laravel/mcp`; and `Sunrice`, the panel plugin, which needs `sunrice/admin
 and run `vendor/bin/phpunit --testsuite ChatFlow`; for the tools too, `composer require --dev laravel/mcp`
 and run `Mcp` as well.
 
+The tests of the site-wide emails (`tests/Sunrice/SiteEmailsTest.php`) are skipped without `sunrice/notifications`. It needs a newer panel
+than the one the SDK copy is from, so install both for the run and undo the change to `composer.json` afterwards:
+
+```bash
+composer require --dev -W sunrice/admin:^0.8.22 sunrice/notifications:^0.1.1
+vendor/bin/phpunit tests/Sunrice/SiteEmailsTest.php
+```
+
 To run PHPUnit on a database server, give it an empty database and run one suite at a
 time (`CHATFLOW_TEST_CONNECTION` is `mariadb`, `mysql` or `pgsql`; the tables in that
 database are dropped):
