@@ -136,23 +136,6 @@ final class PluginTest extends SunriceTestCase {
 		$this->assertStringContainsString( 'gagal terkirim', $notice()['text'] );
 	}
 
-	public function test_ai_tools_follow_permissions(): void {
-		$this->form( 'Agent form', true );
-		$call = function ( $user, string $tool, array $arguments = array() ) {
-			[, $token] = app( \Sunrice\Admin\Actions\Ai\CreateAiToken::class )->handle( $user, 'Test agent' );
-			return $this->postJson(
-				'/mcp',
-				array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call', 'params' => array( 'name' => $tool, 'arguments' => (object) $arguments ) ),
-				array( 'Authorization' => "Bearer {$token}" )
-			)->assertOk()->json( 'result' );
-		};
-		$agent  = $this->admin( 'sunrice.ai.connect', 'chatflow.manage-forms' );
-		$result = $call( $agent, 'chatflow_list_forms', array( 'search' => 'Agent' ) );
-		$this->assertStringContainsString( 'Agent form', json_encode( $result ) );
-		$denied = $call( $agent, 'chatflow_list_submissions' );
-		$this->assertTrue( $denied['isError'] ?? false );
-	}
-
 	public function test_standalone_admin_guests_go_to_the_panel_sign_in(): void {
 		$this->get( '/chatflow/admin' )->assertRedirect( route( 'sunrice.admin.login' ) );
 	}

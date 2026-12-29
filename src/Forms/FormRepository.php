@@ -101,23 +101,23 @@ final class FormRepository {
 				foreach ( $this->entities( $schema ) as $entity_id => $entity ) {
 					$key = 'entity:' . $entity_id;
 					if ( isset( $identity[ $key ] ) && $identity[ $key ] !== $entity && ! isset( $old_entities[ $entity_id ] ) ) {
-						return Database::error( 'cff_immutable_id', 'A removed ID cannot be reassigned to another entity.', 422 );
+						return Database::error( 'cff_immutable_id', 'A removed ID cannot be reassigned to another entity.', 422, array( 'id' => (string) $entity_id ) );
 					}
 					if ( isset( $old_entities[ $entity_id ] ) && explode( ':', $old_entities[ $entity_id ] )[0] !== explode( ':', $entity )[0] ) {
-						return Database::error( 'cff_immutable_id', 'An ID cannot change entity kind.', 422 );
+						return Database::error( 'cff_immutable_id', 'An ID cannot change entity kind.', 422, array( 'id' => (string) $entity_id ) );
 					}
 					$identity[ $key ] = $entity;
 				}
 				foreach ( $schema['steps'] as $step ) {
 					$key = 'step:' . $step['key'];
 					if ( isset( $identity[ $key ] ) && $identity[ $key ] !== $step['id'] ) {
-						return Database::error( 'cff_immutable_id', 'Existing field keys must keep their immutable step IDs.', 422 );
+						return Database::error( 'cff_immutable_id', 'Existing field keys must keep their immutable step IDs.', 422, array( 'id' => $identity[ $key ], 'used' => $step['key'] ) );
 					}
 					$identity[ $key ] = $step['id'];
 					foreach ( $step['options'] ?? array() as $option ) {
 						$key = 'option:' . $step['id'] . ':' . $option['value'];
 						if ( isset( $identity[ $key ] ) && $identity[ $key ] !== $option['id'] ) {
-							return Database::error( 'cff_immutable_id', 'Existing options must keep their immutable IDs.', 422 );
+							return Database::error( 'cff_immutable_id', 'Existing options must keep their immutable IDs.', 422, array( 'id' => $identity[ $key ], 'used' => $option['value'] ) );
 						}
 						$identity[ $key ] = $option['id'];
 					}
@@ -145,7 +145,7 @@ final class FormRepository {
 			// Another form with the same title took the slug at the same moment: choose the next one.
 		} while ( $result instanceof Error && 'cff_slug_taken' === $result->code() && ++$tries < 10 );
 		if ( $result instanceof Form ) {
-			Hooks::action( 'form_published', array( $result ) );
+			Database::afterCommit( static fn() => Hooks::action( 'form_published', array( $result ) ) );
 		}
 		return $result;
 	}

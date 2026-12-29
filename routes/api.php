@@ -2,6 +2,7 @@
 // Public visitor API (stateless: no session, no CSRF). Paths are relative to
 // config('chatflow.api.prefix'); route names are prefixed with "chatflow.api.".
 
+use ChatFlow\Laravel\Http\Controllers\Api\ExportController;
 use ChatFlow\Laravel\Http\Controllers\Api\FormController;
 use ChatFlow\Laravel\Http\Controllers\Api\SessionController;
 use ChatFlow\Laravel\Http\Middleware\PublicBoundary;
@@ -26,3 +27,6 @@ Route::middleware( PublicBoundary::class )->group(
 		Route::post( 'sessions/{uuid}/magic-link', array( SessionController::class, 'magicLink' ) )->where( 'uuid', $session )->name( 'sessions.magic-link' );
 	}
 );
+
+// A CSV export made by an AI agent (src/Mcp): the signed address stands in for a sign-in.
+Route::get( 'exports/{token}', ExportController::class )->where( 'token', '[A-Za-z0-9._-]+' )->name( 'exports.download' );

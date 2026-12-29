@@ -22,6 +22,15 @@ final class ChatFlowServiceProvider extends ServiceProvider {
 		'export_submissions' => 'chatflow.export-submissions',
 	);
 
+	/** What an AI agent may read, with the ability that also grants it. A read-only access token keeps these alone. */
+	public const READING = array(
+		'chatflow.forms.view'       => 'chatflow.manage-forms',
+		'chatflow.submissions.view' => 'chatflow.view-submissions',
+	);
+
+	/** Whether the AI agent asking may change things at all, beside what its user may do: false for a read-only access token. */
+	public const AGENT_WRITE = 'chatflow.agent-write';
+
 	public function register(): void {
 		$this->mergeConfigFrom( __DIR__ . '/../config/chatflow.php', 'chatflow' );
 	}
@@ -56,6 +65,14 @@ final class ChatFlowServiceProvider extends ServiceProvider {
 			if ( ! Gate::has( $ability ) ) {
 				Gate::define( $ability, static fn( $user = null ): bool => Gate::forUser( $user )->allows( 'viewChatFlow' ) );
 			}
+		}
+		foreach ( self::READING as $reading => $ability ) {
+			if ( ! Gate::has( $reading ) ) {
+				Gate::define( $reading, static fn( $user = null ): bool => Gate::forUser( $user )->allows( $ability ) );
+			}
+		}
+		if ( ! Gate::has( self::AGENT_WRITE ) ) {
+			Gate::define( self::AGENT_WRITE, static fn( $user = null ): bool => true );
 		}
 	}
 

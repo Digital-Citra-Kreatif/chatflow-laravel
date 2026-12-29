@@ -22,4 +22,15 @@ final class BootTest extends TestCase {
 		$this->assertSame( 409, $result->status() );
 		$this->assertSame( 0, Database::query( 'rate_limits' )->count() );
 	}
+
+	/** laravel/mcp and the Sunrice panel are optional: only the code for them may name them. */
+	public function test_the_package_works_without_its_optional_companions(): void {
+		$source = dirname( __DIR__, 2 ) . '/src/';
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $source, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$name = substr( $file->getPathname(), strlen( $source ) );
+			if ( ! preg_match( '#^(?:Mcp|Sunrice)/#', $name ) ) {
+				$this->assertDoesNotMatchRegularExpression( '/^use (?:Laravel\\\\Mcp|Sunrice|ChatFlow\\\\Laravel\\\\(?:Mcp|Sunrice))\\\\/m', (string) file_get_contents( $file->getPathname() ), $name );
+			}
+		}
+	}
 }

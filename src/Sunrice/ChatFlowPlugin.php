@@ -2,12 +2,16 @@
 namespace ChatFlow\Laravel\Sunrice;
 
 use ChatFlow\Laravel\ChatFlowServiceProvider;
+use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Mcp\ChatFlowServer;
 use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Settings;
 use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Sunrice\Admin\Activity\ActivityLog;
 use Sunrice\Admin\Assets\PluginBundle;
 use Sunrice\Admin\BasePlugin;
 use Sunrice\Admin\Dashboard\Widget;
@@ -80,9 +84,9 @@ final class ChatFlowPlugin extends BasePlugin {
 						->data( static fn( Authorizable $user ): ?array => self::unsentNotice() ),
 				) : array() ),
 			)
-			// Read-only tools for AI agents, used with the token's user's permissions.
-			->tools( Ai\ListForms::class, Ai\ListSubmissions::class, Ai\GetSubmission::class )
-			->aiInstructions( 'ChatFlow (conversational forms): list forms with chatflow_list_forms, submissions with chatflow_list_submissions (filter by formId, status, search, dates) and read one with chatflow_get_submission. Forms are edited in the panel\'s builder, not by agents.' )
+			// The tools for AI agents, used with the token's user's permissions.
+			->tools( ...ChatFlowServer::TOOLS )
+			->aiInstructions( ChatFlowServer::INSTRUCTIONS )
 			->docs( 'ChatFlow', dirname( __DIR__, 2 ) . '/docs/sunrice' )
 			->guide( 'ChatFlow', dirname( __DIR__, 2 ) . '/guide' );
 	}
@@ -96,6 +100,16 @@ final class ChatFlowPlugin extends BasePlugin {
 		foreach ( ChatFlowServiceProvider::ABILITIES as $ability ) {
 			Gate::define( $ability, static fn(): bool => false );
 		}
+		// A read-only access token refuses every ability that doesn't end in ".view", so what an agent
+		// may read is asked of the user's roles here.
+		foreach ( ChatFlowServiceProvider::READING as $reading => $ability ) {
+			Gate::define( $reading, static fn( $user ): bool => $user->checkPermissionTo( $ability ) );
+		}
+		// Agents' changes in the panel's activity log.
+		Event::listen(
+			'chatflow.agent_changed_form',
+			static fn( string $action, Form $form, array $details ) => app( ActivityLog::class )->record( $action, 'chat form', $form->id(), $form->title(), $details )
+		);
 		// Values saved in Settings → ChatFlow override config/chatflow.php's defaults.
 		Settings::resolveUsing( static fn(): array => app( ChatFlowSettings::class )->overrides() );
 	}

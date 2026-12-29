@@ -18,6 +18,7 @@
     "opis/json-schema": "^2.6"
   },
   "suggest": {
+    "laravel/mcp": "Let AI agents work with your forms in an app without the Sunrice panel (ChatFlow\\Laravel\\Mcp\\ChatFlowServer): ^1.0.",
     "sunrice/admin": "Use ChatFlow inside the Sunrice admin panel (ChatFlow\\Laravel\\Sunrice\\ChatFlowPlugin): 0.2 or later; needs PHP 8.4."
   },
   "conflict": {

@@ -7,7 +7,12 @@
   <testsuites>
     <testsuite name="ChatFlow">
       <directory>tests</directory>
+      <exclude>tests/Mcp</exclude>
       <exclude>tests/Sunrice</exclude>
+    </testsuite>
+    <!-- The tools for AI agents on a server of their own: needs laravel/mcp, which the panel brings. -->
+    <testsuite name="Mcp">
+      <directory>tests/Mcp</directory>
     </testsuite>
     <!-- The panel plugin: needs sunrice/admin (PHP 8.4). -->
     <testsuite name="Sunrice">

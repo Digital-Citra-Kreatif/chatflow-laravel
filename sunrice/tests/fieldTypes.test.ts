@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Step } from '@chatflow/shared/contracts';
 import { getPath, paletteGroups, setPath, settingsFor } from '@/lib/fieldTypes';
+import reference from '../../resources/schema/reference.json';
 
 const step = { id: 's1', key: 'name', type: 'short_text', label: 'Name', messages: ['Hi'], required: true } as unknown as Step;
 
@@ -29,6 +30,15 @@ describe('field settings', () => {
     expect(paths('statement', 'content')).toEqual(['helpText', 'settings.buttonLabel', 'settings.autoContinue']);
     expect(paths('statement', 'advanced')).toEqual(['hiddenByDefault']);
     expect(paths('date', 'validation')).toContain('validation.minAge');
+  });
+
+  // resources/schema/reference.json, what AI agents read, names the settings each type takes beside the ones all take.
+  it('is what AI agents are told', () => {
+    const shared = ['helpText', 'hiddenByDefault', 'settings.autocomplete', 'settings.inputMode'];
+    for (const [type, field] of Object.entries(reference.fieldTypes)) {
+      const offered = (['content', 'validation', 'advanced'] as const).flatMap((section) => settingsFor(type, section).map((setting) => setting.path));
+      expect({ type, settings: [...field.settings].sort() }).toEqual({ type, settings: offered.filter((path) => !shared.includes(path)).sort() });
+    }
   });
 
   it('groups the palette by the types the server offers', () => {
