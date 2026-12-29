@@ -5,6 +5,7 @@ use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Support\Settings;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Ramsey\Uuid\Uuid;
 
 /** Cloudflare Turnstile: the widget runs in the visitor's browser, its token is checked here on submit. */
 final class Turnstile {
@@ -25,9 +26,10 @@ final class Turnstile {
 	 * Asks Cloudflare whether the token is good. A service that cannot be reached counts as a no: the
 	 * visitor can try again.
 	 *
-	 * @param string $key The submit request's UUID: a retry of the same request gets the same verdict.
+	 * @param string $request Names the submit request, its session included: a retry of the same request
+	 *                        gets the same verdict, while a used token is refused everywhere else.
 	 */
-	public static function verify( mixed $token, string $key ): bool {
+	public static function verify( mixed $token, string $request ): bool {
 		if ( ! is_string( $token ) || '' === $token || strlen( $token ) > 2048 ) {
 			return false;
 		}
@@ -37,7 +39,7 @@ final class Turnstile {
 				array(
 					'secret'          => (string) Settings::get()['spam']['secretKey'],
 					'response'        => $token,
-					'idempotency_key' => $key,
+					'idempotency_key' => Uuid::uuid5( Uuid::NAMESPACE_URL, $request )->toString(),
 				)
 			)->json();
 		} catch ( \Throwable $e ) {

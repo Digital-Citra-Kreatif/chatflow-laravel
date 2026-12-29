@@ -399,7 +399,7 @@ final class SessionService {
 		if ( ! $row || 'active' !== $row['status'] || strtotime( $row['expires_at'] . ' UTC' ) <= time() || ! $this->verify( $row, $token ) ) {
 			return true; }
 		$form = $this->forms->getPublished( (int) $row['form_id'], (int) $row['form_version'] );
-		return ! $form || ! Turnstile::active( $form ) || Turnstile::verify( $body['captchaToken'] ?? null, $key );
+		return ! $form || ! Turnstile::active( $form ) || Turnstile::verify( $body['captchaToken'] ?? null, $id . ':' . $key );
 	}
 
 	/**

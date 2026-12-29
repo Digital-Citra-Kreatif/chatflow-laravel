@@ -45,7 +45,21 @@ final class TurnstileTest extends TestCase {
 		$this->submit( $session, self::answers(), array( 'captchaToken' => 'token-1' ), $key )->assertOk()->assertJsonPath( 'submission.uuid', $done );
 		$this->assertSame( 'completed', Database::query( 'submissions' )->value( 'status' ) );
 		Http::assertSentCount( 1 );
-		Http::assertSent( static fn( Request $request ) => 'https://challenges.cloudflare.com/turnstile/v0/siteverify' === $request->url() && array( 'secret' => 'private-key', 'response' => 'token-1', 'idempotency_key' => $key ) === $request->data() );
+		Http::assertSent( static fn( Request $request ) => 'https://challenges.cloudflare.com/turnstile/v0/siteverify' === $request->url() && array( 'secret' => 'private-key', 'response' => 'token-1' ) === array_diff_key( $request->data(), array( 'idempotency_key' => 1 ) ) && Str::isUuid( $request['idempotency_key'] ) );
+	}
+
+	public function test_a_solved_check_counts_for_one_session_only(): void {
+		// Like Cloudflare: a used token is good again only when asked with the same key.
+		$used = array();
+		Http::fake( static function ( Request $request ) use ( &$used ) {
+			$first = $used[ $request['response'] ] ??= $request['idempotency_key'];
+			return Http::response( $first === $request['idempotency_key'] ? array( 'success' => true ) : array( 'success' => false, 'error-codes' => array( 'timeout-or-duplicate' ) ) );
+		} );
+		$form = $this->form( self::ON );
+		$key  = (string) Str::uuid();
+		$this->submit( $this->start( $form )->json(), self::answers(), array( 'captchaToken' => 'token-1' ), $key )->assertOk();
+		$this->submit( $this->start( $form )->json(), self::answers(), array( 'captchaToken' => 'token-1' ), $key )->assertStatus( 422 )->assertJsonPath( 'code', 'cff_spam_verification' );
+		$this->assertSame( 1, Database::query( 'submissions' )->where( 'status', 'completed' )->count() );
 	}
 
 	public function test_an_unverified_visitor_can_try_again(): void {
