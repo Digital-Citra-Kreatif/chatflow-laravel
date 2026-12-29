@@ -112,12 +112,20 @@ notifications and autoresponders with preview and test send), Share (link with p
 QR code, embed code) and Preview. The live chat is ChatFlow's own runtime in preview
 mode, so it shows exactly what visitors get.
 
+Publishing lists what would quietly not work, such as a redirect visitors can't be sent to
+(`resources/js/builder/publishChecks.ts`). It is a notice: the form can still be published.
+
 What each field type lets you edit is data, not code: `src/lib/fieldTypes.ts` lists every
 setting with its path in the step (`settings.unit`, `validation.minLength`), a label, a
 control and the types it applies to, and `SettingField` renders them; the form-level
 Design, General, Privacy and Spam settings are listed the same way in
 `src/lib/formSettings.ts` (privacy and spam inherit Settings → ChatFlow while empty). To
 add a setting, add a line there. Messages, choices, field keys and endings have their own editors.
+
+### Languages
+
+Panel text goes through `__()` with the English text as the key. Indonesian is in
+`lang/id.json`; words not in it yet show in English.
 
 ## Development
 

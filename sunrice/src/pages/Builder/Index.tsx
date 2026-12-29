@@ -8,6 +8,7 @@ import {
 import { Copy, ExternalLink, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { FormSchema, Step } from '@chatflow/builder/api';
 import { duplicateStep, makeStep, publishChanges, removeField, renameOptionValue, renameStepKey } from '@chatflow/builder/model';
+import { publishChecks } from '@chatflow/builder/publishChecks';
 import { Endings } from '@/components/builder/Endings';
 import { Inspector } from '@/components/builder/Inspector';
 import { ChatPreview } from '@/components/builder/ChatPreview';
@@ -82,6 +83,7 @@ function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial
   }, [api, form.id, form.version]);
 
   const changes = useMemo(() => publishChanges(live, form), [live, form]);
+  const checks = useMemo(() => publishChecks(form, api.config.siteUrl), [form, api.config.siteUrl]);
   const unpublished = form.version > 0 && live !== null && changes.length > 0;
   const setSchema = (next: FormSchema) => edit((value) => ({ ...value, schema: next }));
   const setStep = (next: Step) => setSchema({ ...schema, steps: schema.steps.map((item) => (item.id === next.id ? next : item)) as FormSchema['steps'] });
@@ -218,7 +220,7 @@ function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial
         </TabsContent>
 
         <TabsContent value="endings" className="cf:mt-4">
-          <Endings form={form} onChange={(next) => edit(() => next)} />
+          <Endings form={form} siteUrl={api.config.siteUrl} onChange={(next) => edit(() => next)} />
         </TabsContent>
 
         <TabsContent value="design" className="cf:mt-4">
@@ -281,6 +283,12 @@ function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial
             changes.length ? (
               <ul className="cf:list-disc cf:pl-5 cf:text-sm">{changes.map((change) => <li key={change}>{change}</li>)}</ul>
             ) : <p className="cf:text-sm cf:text-muted-foreground">{__('Nothing changed since the live version.')}</p>
+          )}
+          {checks.length > 0 && (
+            <div role="status" className="cf:rounded-md cf:border cf:border-amber-500/50 cf:bg-amber-500/5 cf:p-3 cf:text-sm">
+              <p className="cf:font-medium">{__('Check before you publish')}</p>
+              <ul className="cf:mt-1 cf:list-disc cf:pl-5">{checks.map((check) => <li key={check.text}>{check.text}</li>)}</ul>
+            </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setPublishing(false)}>{__('Cancel')}</Button>

@@ -250,6 +250,8 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
       {state.phase === 'done' && state.completion && <section ref={ending} tabIndex={-1} className="ending" aria-label={phrase('complete')}>
         {state.completion.ending.messages.slice(0, endingCount).map((message, index) => <div className="bubble bot" key={index}><Markdown text={message} /></div>)}
         {endingCount < state.completion.ending.messages.length && <div className="typing bubble bot" role="status" aria-label={phrase('typing')}><i /><i /><i /></div>}
+        {/* An ending without a message, and nowhere to go: still say it arrived. */}
+        {!state.completion.ending.messages.length && !state.completion.redirectUrl && <div className="bubble bot">{phrase('complete')}</div>}
         {endingCount >= state.completion.ending.messages.length && <>
           {state.completion.redirectUrl && (controller.options.preview ? <p className="notice">{phrase('previewRedirect')}: {state.completion.redirectUrl}</p> : <p role="status">{phrase('redirecting')}</p>)}
           {state.completion.ending.buttons.map(button => {

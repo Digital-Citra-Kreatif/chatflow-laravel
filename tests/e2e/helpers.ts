@@ -20,3 +20,10 @@ export function watch(page: Page): string[] {
 export async function login(page: Page, to: string) {
   await page.goto(`/workbench/login?to=${encodeURIComponent(to)}`);
 }
+
+/** Publishes a form from a schema and settings, for tests about one behaviour. */
+export async function publishForm(page: Page, form: { title?: string; schema: unknown; settings?: unknown }): Promise<{ id: number; slug: string; version: number; title: string }> {
+  const response = await page.request.post('/workbench/forms', { data: form });
+  if (!response.ok()) throw new Error(await response.text());
+  return response.json();
+}

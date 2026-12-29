@@ -21,11 +21,11 @@ function a(n = "") {
 }
 o({
   lazyPages: {
-    "ChatFlow/Forms/Index": () => (__sunricePreload(["./urls-D9s6uq7k.js","./formIO-CT7l1262.js","./useConfirm-CiydtHQ5.js","./format-D8XrOzw5.js","./rotate-ccw-xmFXByWi.js","./search-BG_nwZJs.js","./trash-DAQtAiiX.js"]), import("./Index-oXh06sd5.js")),
-    "ChatFlow/Forms/Create": () => (__sunricePreload(["./urls-D9s6uq7k.js","./formIO-CT7l1262.js","./model-0TgKc8mT.js"]), import("./Create-BZ2evEmF.js")),
-    "ChatFlow/Builder": () => (__sunricePreload(["./urls-D9s6uq7k.js","./model-0TgKc8mT.js","./trash-DAQtAiiX.js","./rotate-ccw-xmFXByWi.js","./value-BfA2d9_6.js","./download-BsK2augw.js","./useConfirm-CiydtHQ5.js"]), import("./Index-CuGI0m4S.js")),
-    "ChatFlow/Submissions/Index": () => (__sunricePreload(["./urls-D9s6uq7k.js","./model-C-MOyDx9.js","./download-BsK2augw.js","./useConfirm-CiydtHQ5.js","./format-D8XrOzw5.js","./search-BG_nwZJs.js"]), import("./Index-B5J7rbXz.js")),
-    "ChatFlow/Submissions/Show": () => (__sunricePreload(["./urls-D9s6uq7k.js","./value-BfA2d9_6.js","./model-C-MOyDx9.js","./useConfirm-CiydtHQ5.js","./format-D8XrOzw5.js","./trash-DAQtAiiX.js"]), import("./Show-8fVIn9mw.js"))
+    "ChatFlow/Forms/Index": () => (__sunricePreload(["./urls-DV9rYOrS.js","./formIO-CjumAIT5.js","./useConfirm-BnAilIGn.js","./format-DHD1osoS.js","./rotate-ccw-DJExExvU.js","./search-BoLSJsLz.js","./trash-DC2z1rPg.js"]), import("./Index-B_Y0BW_g.js")),
+    "ChatFlow/Forms/Create": () => (__sunricePreload(["./urls-DV9rYOrS.js","./formIO-CjumAIT5.js","./model-DKKdAw5w.js"]), import("./Create-D47GqpdG.js")),
+    "ChatFlow/Builder": () => (__sunricePreload(["./urls-DV9rYOrS.js","./model-DKKdAw5w.js","./trash-DC2z1rPg.js","./rotate-ccw-DJExExvU.js","./value-i7Ki9Xpp.js","./download-_M9Po1DE.js","./useConfirm-BnAilIGn.js"]), import("./Index-YYpBxLTi.js")),
+    "ChatFlow/Submissions/Index": () => (__sunricePreload(["./urls-DV9rYOrS.js","./model-DkoW_02Z.js","./download-_M9Po1DE.js","./useConfirm-BnAilIGn.js","./format-DHD1osoS.js","./search-BoLSJsLz.js"]), import("./Index-XCjvuWnj.js")),
+    "ChatFlow/Submissions/Show": () => (__sunricePreload(["./urls-DV9rYOrS.js","./value-i7Ki9Xpp.js","./model-DkoW_02Z.js","./useConfirm-BnAilIGn.js","./format-DHD1osoS.js","./trash-DC2z1rPg.js"]), import("./Show-DECS2wlL.js"))
   }
 });
 export {

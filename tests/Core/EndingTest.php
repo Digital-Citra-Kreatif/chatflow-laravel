@@ -69,8 +69,8 @@ final class EndingTest extends TestCase {
 
 		ChatFlow::filter( 'redirect_url', fn( $url, $s, $f ) => 'https://evil.example/?u=' . $s->uuid() );
 		$blocked = ( new Ending() )->build( $submission, $form, null );
-		$this->assertSame( 'cff_unsafe_redirect', $blocked->code() );
-		$this->assertSame( 422, $blocked->status() );
+		$this->assertArrayNotHasKey( 'redirectUrl', $blocked );
+		$this->assertSame( array( 'Bye [A B\\*]' ), $blocked['ending']['messages'] );
 
 		$this->assertSame( 'cff_invalid_ending', ( new Ending() )->build( $submission, $form, 'missing' )->code() );
 	}
@@ -118,7 +118,7 @@ final class EndingTest extends TestCase {
 	/** What the form's author wrote, and what a redirect_url hook adds, are still refused them. */
 	public function testEncodedLineBreaksOutsideAnswersAreRefused(): void {
 		$form = $this->form( array(), array( 'id' => 'end_go', 'type' => 'redirect', 'url' => 'https://wa.me/123?a=%0d%0aSet-Cookie:x&text={{name}}', 'messages' => array() ) );
-		$this->assertSame( 'cff_unsafe_redirect', ( new Ending() )->build( $this->submission( $form, array( 'name' => 'A' ) ), $form, null )->code() );
+		$this->assertArrayNotHasKey( 'redirectUrl', ( new Ending() )->build( $this->submission( $form, array( 'name' => 'A' ) ), $form, null ) );
 
 		$form = $this->form(
 			array(),
@@ -130,11 +130,42 @@ final class EndingTest extends TestCase {
 				'buttons'  => array( array( 'id' => 'b1', 'label' => 'Go', 'action' => 'link', 'url' => 'https://wa.me/1?a=%5c' ) ),
 			)
 		);
-		$this->assertSame( 'cff_unsafe_url', ( new Ending() )->build( $this->submission( $form, array( 'name' => 'A' ) ), $form, null )->code() );
+		$this->assertSame( array(), ( new Ending() )->build( $this->submission( $form, array( 'name' => 'A' ) ), $form, null )['ending']['buttons'] );
 
 		$form = $this->form( array(), array( 'id' => 'end_go', 'type' => 'redirect', 'url' => 'https://wa.me/123?text={{name}}', 'messages' => array() ) );
 		ChatFlow::filter( 'redirect_url', fn( $url ) => $url . '&x=%0aSet-Cookie' );
-		$this->assertSame( 'cff_unsafe_redirect', ( new Ending() )->build( $this->submission( $form, array( 'name' => "a\nb" ) ), $form, null )->code() );
+		$this->assertArrayNotHasKey( 'redirectUrl', ( new Ending() )->build( $this->submission( $form, array( 'name' => "a\nb" ) ), $form, null ) );
+	}
+
+	/** The https address the form's author typed is trusted as it stands; the part that comes from answers never picks the host. */
+	public function testAFixedHttpsAddressIsAllowed(): void {
+		$redirect = function ( string $url, array $answers = array( 'name' => 'Ann' ) ): ?string {
+			$button = array( 'id' => 'b1', 'label' => 'Go', 'action' => 'link', 'url' => $url );
+			$form   = $this->form( array(), array( 'id' => 'end_go', 'type' => 'redirect', 'url' => $url, 'messages' => array( 'Thanks', ' ' ), 'buttons' => array( $button ) ) );
+			$result = ( new Ending() )->build( $this->submission( $form, $answers ), $form, null );
+			$this->assertSame( array( 'Thanks' ), $result['ending']['messages'] );
+			$this->assertSame( $result['redirectUrl'] ?? null, $result['ending']['buttons'][0]['url'] ?? null );
+			return $result['redirectUrl'] ?? null;
+		};
+		$this->assertSame( 'https://shop.example.org/thanks', $redirect( 'https://shop.example.org/thanks' ) );
+		$this->assertSame( 'https://Shop.example.org', $redirect( 'https://Shop.example.org' ) );
+		$this->assertSame( 'https://shop.example.org:8443/x', $redirect( 'https://shop.example.org:8443/x' ) );
+		$this->assertSame( 'https://shop.example.org?n=%40evil.example%2F', $redirect( 'https://shop.example.org?n={{name}}', array( 'name' => '@evil.example/' ) ) );
+		$this->assertSame( 'https://wa.me/62?text=Hello%20there%20A%20B', $redirect( 'https://wa.me/62?text=Hello there {{name}}', array( 'name' => 'A B' ) ) );
+		foreach ( array( 'https://shop .example.org/', 'http://shop.example.org/', 'shop.example.org/thanks', '//shop.example.org/', 'https://{{name}}/x', 'https://{{name}}.example.org/', 'https://shop.example.org{{name}}/', 'https://user:pass@shop.example.org/', 'javascript:alert(1)' ) as $url ) {
+			$this->assertNull( $redirect( $url, array( 'name' => 'evil.example' ) ), $url );
+		}
+	}
+
+	/** A redirect_url hook may change the page on the address's own host, not the host. */
+	public function testARedirectHookCannotLeaveTheAllowedHosts(): void {
+		$form       = $this->form( array(), array( 'id' => 'end_go', 'type' => 'redirect', 'url' => 'https://shop.example.org/', 'messages' => array() ) );
+		$submission = $this->submission( $form, array( 'name' => 'A' ) );
+		$to         = 'https://shop.example.org/other?a=1';
+		ChatFlow::filter( 'redirect_url', function () use ( &$to ) { return $to; } );
+		$this->assertSame( $to, ( new Ending() )->build( $submission, $form, null )['redirectUrl'] );
+		$to = 'https://other.example.org/';
+		$this->assertArrayNotHasKey( 'redirectUrl', ( new Ending() )->build( $submission, $form, null ) );
 	}
 
 	public function testAddQueryArgsReplacesExistingKeys(): void {

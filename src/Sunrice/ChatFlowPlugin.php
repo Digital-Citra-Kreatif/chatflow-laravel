@@ -82,6 +82,8 @@ final class ChatFlowPlugin extends BasePlugin {
 	}
 
 	public function boot( Panel $panel ): void {
+		// The panel pages' words in other languages (lang/{code}.json, English text as keys).
+		app( 'translator' )->addJsonPath( dirname( __DIR__, 2 ) . '/lang' );
 		// Inside the panel only its roles grant ChatFlow abilities: the panel's Gate::before
 		// checks (the user's permissions, super admins) run first, so these deny the rest,
 		// including ChatFlow's own "viewChatFlow" fallback that allows everyone locally.
