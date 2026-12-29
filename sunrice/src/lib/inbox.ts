@@ -19,7 +19,11 @@ export function parseInboxQuery(search: string): InboxQuery {
   const params = new URLSearchParams(search);
   const filters: Filters = {};
   const status = params.get('status');
-  filters.status = STATUSES.includes(status as Status) ? (status as Status) : 'completed';
+  const delivery = params.get('delivery');
+  if (delivery === 'failed' || delivery === 'retrying') filters.delivery = delivery;
+  if (STATUSES.includes(status as Status)) filters.status = status as Status;
+  // An unsent email can belong to a submission of any status: list them all until a tab is chosen.
+  else if (!filters.delivery) filters.status = 'completed';
   const formId = Number(params.get('formId'));
   if (Number.isSafeInteger(formId) && formId > 0) filters.formId = formId;
   for (const key of ['from', 'to'] as const) {
@@ -54,7 +58,7 @@ export function inboxQueryString(query: InboxQuery, forApi = false): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query.filters)) {
     if (value === undefined || value === '') continue;
-    if (!forApi && key === 'status' && value === 'completed') continue;
+    if (!forApi && key === 'status' && value === 'completed' && !query.filters.delivery) continue;
     params.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
   }
   if (forApi || query.page > 1) params.set('page', String(query.page));

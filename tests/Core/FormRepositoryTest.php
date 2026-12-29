@@ -302,6 +302,8 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertFalse( $envelope['features']['uploads'] );
 		$this->assertNotContains( 'file_upload', $envelope['features']['fieldTypes'] );
 		$this->assertEquals( new \stdClass(), $envelope['form']['media'] );
+		// A form that still has the removed resume-link setting switched on can be published.
+		$this->assertSame( array(), ( new \ChatFlow\Laravel\Forms\SchemaValidator() )->validateSettings( array( 'sessions' => array( 'magicLinks' => array( 'enabled' => true ) ) ), $form->schema() ) );
 		$this->assertFalse( $envelope['form']['session']['magicLinks']['enabled'] );
 	}
 

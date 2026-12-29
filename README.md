@@ -270,13 +270,18 @@ days; `retrying`: failed and will be tried again). The inbox API lists them with
 `?delivery=failed` or `?delivery=retrying`. **Send a test** sends at once, without the queue,
 and reports whether the mail server took the email.
 
+In the Sunrice panel, the dashboard and the inbox say when emails were not sent and link to
+those submissions; **Retry** on a submission's **Emails** tab sends one right away, also
+while it waits for its next automatic attempt.
+
 ## Email notifications
 
 Forms can send admin notifications and autoresponders. Subjects and bodies support
 merge tags: `{{field_key}}`, `{{form_title}}`, `{{submission_id}}`, `{{site_name}}`,
 `{{date}}`, `{{all_answers}}`, `{{meta_table}}`, `{{admin_link}}` (admin emails only)
-and `[cff_button url="https://…"]Label[/cff_button]`. Bodies are limited to a
-small HTML allowlist. Override the email views by publishing them:
+and `[cff_button url="https://…"]Label[/cff_button]`. Choices show
+the option's label and yes/no answers the form's own words for them; an address in a button keeps
+the stored values. Bodies are limited to a small HTML allowlist. Override the email views by publishing them:
 
 ```bash
 php artisan vendor:publish --tag=chatflow-views

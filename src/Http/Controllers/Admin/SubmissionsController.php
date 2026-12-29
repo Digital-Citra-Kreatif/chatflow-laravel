@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Http\Controllers\Admin;
 
+use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Http\Middleware\AdminApi;
 use ChatFlow\Laravel\Notifications\Notifications;
 use ChatFlow\Laravel\Privacy\Export;
@@ -42,12 +43,7 @@ final class SubmissionsController extends ApiController {
 				if ( is_array( $step ) && isset( $step['key'] ) && '' !== (string) $step['key'] ) {
 					$labels[ (string) $step['key'] ] = '' !== (string) ( $step['label'] ?? '' ) ? (string) $step['label'] : (string) $step['key'];
 					// A choice is stored as its option's value: the inbox shows the label the visitor chose.
-					$choices = array();
-					foreach ( (array) ( $step['options'] ?? array() ) as $option ) {
-						if ( is_array( $option ) && isset( $option['value'], $option['label'] ) && is_scalar( $option['value'] ) && is_scalar( $option['label'] ) ) {
-							$choices[ (string) $option['value'] ] = (string) $option['label'];
-						}
-					}
+					$choices = Form::optionLabels( $step );
 					if ( $choices ) {
 						$options[ (string) $step['key'] ] = (object) $choices;
 					}

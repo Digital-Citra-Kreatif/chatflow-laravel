@@ -8,7 +8,7 @@ import {
 import { Copy, Mail, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
 import type { AnswerMap } from '@chatflow/shared/contracts';
 import { interpolate } from '@chatflow/shared/logic/index';
-import { displayValue, responseLabel, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
+import { displayValue, responseLabel, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
 import { useConfirm } from '@/components/useConfirm';
 import { can, errorMessage, useAdminApi, type AdminConfig } from '@/lib/api';
 import { answerText, formatDateTime, optionLabels } from '@/lib/format';
@@ -357,7 +357,7 @@ function EmailActivity({ api, id, canRetry }: { api: ReturnType<typeof useAdminA
                   <TableCell className="cf:whitespace-nowrap">{formatDateTime(delivery.created_at)}</TableCell>
                   {canRetry && (
                     <TableCell>
-                      <Button variant="outline" size="sm" disabled={busy || !['failed', 'sent'].includes(delivery.status)} onClick={() => void retry(delivery.id)}>
+                      <Button variant="outline" size="sm" disabled={busy || !retryable(delivery)} onClick={() => void retry(delivery.id)}>
                         {delivery.status === 'sent' ? __('Send again') : __('Retry')}
                       </Button>
                     </TableCell>

@@ -35,6 +35,22 @@ final class Form {
 	public function status(): string {
 		return $this->form_status; }
 
+	/**
+	 * A choice question's labels, by the value each option is stored as.
+	 *
+	 * @param array<string,mixed> $step
+	 * @return array<string,string>
+	 */
+	public static function optionLabels( array $step ): array {
+		$labels = array();
+		foreach ( (array) ( $step['options'] ?? array() ) as $option ) {
+			if ( is_array( $option ) && isset( $option['value'], $option['label'] ) && is_scalar( $option['value'] ) && is_scalar( $option['label'] ) ) {
+				$labels[ (string) $option['value'] ] = (string) $option['label'];
+			}
+		}
+		return $labels;
+	}
+
 	/** @return array<string,mixed> */
 	public function toArray(): array {
 		return array(

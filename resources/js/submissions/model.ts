@@ -50,6 +50,12 @@ export interface Filters extends Record<string, string | number | boolean | unde
   fieldKey?: string;
   operator?: string;
   value?: string;
+  /** Submissions with an email that gave up, or that failed and is tried again. */
+  delivery?: 'failed' | 'retrying';
+}
+/** Whether an email can be sent (again) by hand: also one that waits for its next automatic attempt. */
+export function retryable(delivery: { status: string; attempts: number }): boolean {
+  return delivery.status === 'failed' || delivery.status === 'sent' || (delivery.status === 'pending' && delivery.attempts > 0);
 }
 export const answerOperators = [
   'eq',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader,
   DialogTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea, toast,
@@ -163,14 +163,17 @@ function Text({ label, value, placeholder, onChange }: { label: string; value: s
 function TestDialog({ api, form, notification, onClose }: { api: AdminApi; form: FormDTO; notification: Notification | null; onClose: () => void }) {
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => setError(''), [notification]);
   const send = async () => {
     setBusy(true);
+    setError('');
     try {
       await api.request('admin/notifications/test', 'POST', { formId: form.id, notificationId: notification!.id, to });
-      toast.success(sprintf(__('Test email queued to %s.'), to));
+      toast.success(sprintf(__('Test email sent to %s.'), to));
       onClose();
-    } catch (error) {
-      toast.error(errorMessage(error));
+    } catch (failure) {
+      setError(errorMessage(failure));
     } finally {
       setBusy(false);
     }
@@ -183,6 +186,7 @@ function TestDialog({ api, form, notification, onClose }: { api: AdminApi; form:
           <DialogDescription>{__('Uses the published version of this email, with sample answers. Publish first to test your latest changes.')}</DialogDescription>
         </DialogHeader>
         <Input type="email" aria-label={__('Send the test to')} placeholder="you@example.com" value={to} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTo(event.target.value)} />
+        {error && <p className="cf:text-sm cf:text-destructive" role="alert">{error}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{__('Cancel')}</Button>
           <Button disabled={busy || !to.includes('@') || form.version < 1} onClick={() => void send()}>{__('Send test')}</Button>

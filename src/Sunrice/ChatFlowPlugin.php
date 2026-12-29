@@ -2,6 +2,7 @@
 namespace ChatFlow\Laravel\Sunrice;
 
 use ChatFlow\Laravel\ChatFlowServiceProvider;
+use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Settings;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -73,6 +74,11 @@ final class ChatFlowPlugin extends BasePlugin {
 				Widget::list( 'chatflow.latest' )->title( 'Latest chat submissions' )->span( 2 )->icon( 'message-square' )
 					->link( 'chatflow/submissions', 'All submissions' )->empty( 'No submissions yet.' )->permission( 'chatflow.view-submissions' )
 					->data( static fn( Authorizable $user ): array => array( 'rows' => self::latestRows() ) ),
+				// Early Sunrice releases have no notices.
+				...( method_exists( Widget::class, 'notice' ) ? array(
+					Widget::notice( 'chatflow.unsent' )->title( 'Chat form emails not sent' )->permission( 'chatflow.view-submissions' )
+						->data( static fn( Authorizable $user ): ?array => self::unsentNotice() ),
+				) : array() ),
 			)
 			// Read-only tools for AI agents, used with the token's user's permissions.
 			->tools( Ai\ListForms::class, Ai\ListSubmissions::class, Ai\GetSubmission::class )
@@ -92,6 +98,25 @@ final class ChatFlowPlugin extends BasePlugin {
 		}
 		// Values saved in Settings → ChatFlow override config/chatflow.php's defaults.
 		Settings::resolveUsing( static fn(): array => app( ChatFlowSettings::class )->overrides() );
+	}
+
+	/** @return array<string,string>|null */
+	private static function unsentNotice(): ?array {
+		$summary = Outbox::summary();
+		if ( $summary['failed'] ) {
+			return array(
+				'text'  => sprintf( __( 'Submissions with an email that could not be sent in the last %1$d days: %2$d.' ), $summary['days'], $summary['failed'] ),
+				'tone'  => 'danger',
+				'url'   => 'chatflow/submissions?delivery=failed',
+				'label' => __( 'Show the ones not sent' ),
+			);
+		}
+		return $summary['retrying'] ? array(
+			'text'  => sprintf( __( 'Submissions with an email that failed and is being tried again: %d.' ), $summary['retrying'] ),
+			'tone'  => 'warning',
+			'url'   => 'chatflow/submissions?delivery=retrying',
+			'label' => __( 'Show the ones being tried again' ),
+		) : null;
 	}
 
 	/** @return array<string,mixed> */

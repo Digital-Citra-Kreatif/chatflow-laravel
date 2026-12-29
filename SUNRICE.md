@@ -122,6 +122,12 @@ Design, General, Privacy and Spam settings are listed the same way in
 `src/lib/formSettings.ts` (privacy and spam inherit Settings → ChatFlow while empty). To
 add a setting, add a line there. Messages, choices, field keys and endings have their own editors.
 
+### Emails that were not sent
+
+`Outbox::summary()` counts them: the dashboard shows a notice (`chatflow.unsent`), the inbox a
+bar above the tabs. Both open the inbox with `?delivery=failed` or `retrying`, which lists every
+status until a tab is chosen. A test email is sent at once and the dialog shows the result.
+
 ### Languages
 
 Panel text goes through `__()` with the English text as the key. Indonesian is in

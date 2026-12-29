@@ -6,6 +6,7 @@ use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Notifications\DeliverNotification;
 use ChatFlow\Laravel\Notifications\Html;
 use ChatFlow\Laravel\Notifications\Outbox;
+use ChatFlow\Laravel\Notifications\Renderer;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\Admin\AdminTestCase;
@@ -227,6 +228,39 @@ final class NotificationsTest extends AdminTestCase {
 		$this->api( 'GET', 'notifications/templates' )->assertOk()->assertJsonCount( 1, 'items' );
 		$this->api( 'DELETE', 'notifications/templates', array( 'id' => $saved->json( 'items.0.id' ) ) )->assertOk()->assertExactJson( array( 'items' => array() ) );
 		$this->api( 'DELETE', 'notifications/templates', array( 'id' => 'x' ) )->assertStatus( 422 );
+	}
+
+	public function test_emails_show_choices_and_yes_or_no_as_the_visitor_saw_them(): void {
+		$schema = array(
+			'schemaVersion' => 1,
+			'bot'           => array( 'name' => 'Assistant' ),
+			'steps'         => array(
+				self::question( 'plan', 'single_choice', array( array( 'id' => 'o1', 'value' => 'opt_1', 'label' => 'Small & simple' ), array( 'id' => 'o2', 'value' => 'opt_2', 'label' => 'Large' ) ) ),
+				self::question( 'extras', 'multi_choice', array( array( 'id' => 'o3', 'value' => 'opt_3', 'label' => 'Delivery' ), array( 'id' => 'o4', 'value' => 'other', 'label' => 'Something else' ) ) ),
+				self::question( 'member', 'yes_no' ),
+				self::question( 'news', 'yes_no' ),
+			),
+			'endings'       => array( array( 'id' => 'end', 'type' => 'message', 'messages' => array( 'Thanks' ) ) ),
+		);
+		$form    = new Form( 1, 'Order', 'order', $schema, array( 'language' => 'id', 'phrases' => array( 'no' => 'Belum' ) ), 1, 1, 'publish' );
+		$answers = array( 'plan' => 'opt_1', 'extras' => array( 'opt_3', array( 'value' => 'other', 'other' => 'Gift wrap' ) ), 'member' => true, 'news' => false );
+		$row     = array( 'id' => 1, 'uuid' => (string) Str::uuid(), 'form_id' => 1, 'form_version' => 1, 'status' => 'completed', 'answers' => (string) json_encode( $answers ), 'meta' => '{}', 'ending_id' => 'end', 'created_at' => '2026-01-01 00:00:00' );
+		$email   = ( new Renderer() )->render( array( 'subject' => '{{plan}} / {{member}}', 'body' => '{{all_answers}} [cff_button url="https://example.org/?plan={{plan}}"]{{plan}}[/cff_button]' ), new Submission( $row, $form ), $form );
+
+		$this->assertSame( 'Small & simple / Ya', $email['subject'] );
+		foreach ( array( 'plan: Small & simple', 'extras: Delivery, Something else: Gift wrap', 'member: Ya', 'news: Belum' ) as $line ) {
+			$this->assertStringContainsString( $line, $email['plain'] );
+		}
+		$this->assertStringContainsString( '>Small &amp; simple</td>', $email['html'] );
+		$this->assertStringContainsString( '>Belum</td>', $email['html'] );
+		// An address keeps the stored value, which the page behind it expects.
+		$this->assertStringContainsString( 'https://example.org/?plan=opt_1', $email['html'] );
+	}
+
+	/** @param list<array<string,string>> $options
+	 *  @return array<string,mixed> */
+	private static function question( string $key, string $type, array $options = array() ): array {
+		return array_filter( array( 'id' => 'step_' . $key, 'key' => $key, 'type' => $type, 'label' => $key, 'messages' => array( '?' ), 'options' => $options ) );
 	}
 
 	public function test_repeating_an_earlier_resend_leaves_the_newer_one(): void {

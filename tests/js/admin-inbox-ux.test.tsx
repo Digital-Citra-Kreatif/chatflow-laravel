@@ -228,7 +228,7 @@ it('keeps the current activity page while a delivery retry reloads it',async()=>
     if(url.includes('/retry'))return new Promise(resolve=>{releaseRetry=()=>resolve(response({queued:true}));});
     if(!url.includes('/activity?'))return Promise.resolve(response(detail));
     const page=Number(new URL(url,'https://example.test').searchParams.get('page'));
-    return Promise.resolve(response({deliveries:page===1?[delivery]:[{...delivery,id:8}],items:page===1?Array.from({length:100},(_,i)=>note(200-i)):[note(1)],page,perPage:100}));
+    return Promise.resolve(response({deliveries:page===1?[delivery]:[{...delivery,id:8,status:'pending'}],items:page===1?Array.from({length:100},(_,i)=>note(200-i)):[note(1)],page,perPage:100}));
   });
   const host=document.createElement('div');const root=createRoot(host);
   await act(async()=>root.render(h(Detail,{api:new AdminApi(config,transport),id:42,onClose:()=>{},onChanged:()=>{},onNavigate:()=>{}})));

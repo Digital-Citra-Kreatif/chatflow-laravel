@@ -2,8 +2,10 @@
 namespace ChatFlow\Laravel\Notifications;
 
 use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Frontend\Phrases;
 use ChatFlow\Laravel\Integrations\Payload;
 use ChatFlow\Laravel\Logic\Interpolator;
+use ChatFlow\Laravel\Logic\Values;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Settings;
 
@@ -14,50 +16,53 @@ final class Renderer {
 	 */
 	public function render( array $notification, Submission $submission, Form $form, bool $admin = false ): array {
 		$payload    = Payload::build( $submission, $form );
+		$answers    = self::readable( $submission->answers(), $form );
+		$given      = self::readable( array_column( $payload['fields'], 'value', 'key' ), $form );
+		$fields     = array_map( static fn( array $field ): array => array( 'value' => $given[ $field['key'] ] ) + $field, $payload['fields'] );
 		$plain_tags = array(
 			'form_title'    => $form->title(),
 			'submission_id' => $submission->uuid(),
 			'site_name'     => Settings::siteName(),
 			'date'          => $submission->createdAt(),
 			'admin_link'    => $admin ? self::adminLink( $submission->id() ) : '',
-			'all_answers'   => $this->plainAnswers( $payload['fields'] ),
+			'all_answers'   => $this->plainAnswers( $fields ),
 			'meta_table'    => $this->plainMeta( $payload['meta'] ),
 		);
-		$subject    = $this->plain( (string) ( $notification['subject'] ?? '' ), $submission->answers(), $payload['meta'], $plain_tags );
+		$subject    = $this->plain( (string) ( $notification['subject'] ?? '' ), $answers, $payload['meta'], $plain_tags );
 		$subject    = trim( preg_replace( '/[\r\n\x00-\x1f\x7f]+/', ' ', Html::strip( $subject ) ) ?? '' );
 		$source     = (string) ( $notification['body'] ?? '' );
 		$rich       = array(
-			'all_answers' => $this->table( $payload['fields'], 'label' ),
+			'all_answers' => $this->table( $fields, 'label' ),
 			'meta_table'  => $this->metaTable( $payload['meta'] ),
 			'admin_link'  => $admin ? '<a href="' . Html::e( $plain_tags['admin_link'] ) . '">' . Html::e( __( 'View submission' ) ) . '</a>' : '',
 		);
 		$source     = Html::clean( $source );
 		$body       = preg_replace_callback(
 			'/\[cff_button\s+([^\]]+)\]([^\[]*)\[\/cff_button\]/',
-			function ( array $matches ) use ( $submission, $payload, $plain_tags ): string {
+			function ( array $matches ) use ( $submission, $answers, $payload, $plain_tags ): string {
 				$attributes = self::attributes( $matches[1] );
 				$url        = Interpolator::interpolateUrl( html_entity_decode( (string) ( $attributes['url'] ?? '' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), $submission->answers(), $payload['meta'] );
 				if ( 'https' !== parse_url( $url, PHP_URL_SCHEME ) || false === filter_var( $url, FILTER_VALIDATE_URL ) ) {
 					return '';
 				}
-				return '<p><a href="' . Html::e( $url ) . '" style="display:inline-block;padding:12px 20px;background:#262626;color:#fff;text-decoration:none">' . Html::e( html_entity_decode( $this->plain( $matches[2], $submission->answers(), $payload['meta'], $plain_tags ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</a></p>';
+				return '<p><a href="' . Html::e( $url ) . '" style="display:inline-block;padding:12px 20px;background:#262626;color:#fff;text-decoration:none">' . Html::e( html_entity_decode( $this->plain( $matches[2], $answers, $payload['meta'], $plain_tags ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) . '</a></p>';
 			},
 			$source
 		) ?? '';
 		$body       = preg_replace_callback(
 			'/\{\{\s*([^{}]+?)\s*\}\}/',
-			static function ( array $matches ) use ( $submission, $payload, $plain_tags, $rich ): string {
+			static function ( array $matches ) use ( $answers, $payload, $plain_tags, $rich ): string {
 				$key = trim( $matches[1] );
 				if ( isset( $rich[ $key ] ) ) {
 					return $rich[ $key ];
 				}
-				$value = $plain_tags[ $key ] ?? Interpolator::interpolate( $matches[0], $submission->answers(), $payload['meta'] );
+				$value = $plain_tags[ $key ] ?? Interpolator::interpolate( $matches[0], $answers, $payload['meta'] );
 				return Html::e( $value );
 			},
 			$body
 		) ?? '';
 		$body       = Html::clean( Html::autop( $body ) );
-		$plain      = $this->plain( $source, $submission->answers(), $payload['meta'], $plain_tags );
+		$plain      = $this->plain( $source, $answers, $payload['meta'], $plain_tags );
 		$plain      = html_entity_decode( Html::strip( preg_replace( '/\[\/?cff_button[^\]]*\]/', '', $plain ) ?? '' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$branding   = (array) ( Settings::get()['email'] ?? array() );
 		$title      = $form->title();
@@ -80,6 +85,36 @@ final class Renderer {
 			'html'    => $html,
 			'plain'   => $plain,
 		);
+	}
+
+	/**
+	 * Answers as the visitor saw them: a choice's label instead of its stored value, and the chat's
+	 * own words for Yes and No.
+	 *
+	 * @param array<string,mixed> $answers
+	 * @return array<string,mixed>
+	 */
+	private static function readable( array $answers, Form $form ): array {
+		$chat = array( 'form' => $form->settings() );
+		foreach ( $form->schema()['steps'] ?? array() as $step ) {
+			if ( array_key_exists( $step['key'], $answers ) ) {
+				$labels = Form::optionLabels( $step );
+				$read   = static function ( mixed $value ) use ( &$read, $labels, $chat ): mixed {
+					if ( is_bool( $value ) ) {
+						return Phrases::get( $value ? 'yes' : 'no', $chat );
+					}
+					if ( Values::isOtherAnswer( $value ) ) {
+						return array( 'value' => $read( $value['value'] ) ) + $value;
+					}
+					if ( is_array( $value ) && array_is_list( $value ) ) {
+						return array_map( $read, $value );
+					}
+					return is_scalar( $value ) ? $labels[ (string) $value ] ?? $value : $value;
+				};
+				$answers[ $step['key'] ] = $read( $answers[ $step['key'] ] );
+			}
+		}
+		return $answers;
 	}
 
 	/** The admin inbox URL for one submission (the {{admin_link}} merge tag). */

@@ -50,6 +50,8 @@ const email = (v: string): boolean => v.length <= 254 && /^[A-Za-z0-9.!#$%&'*+/=
   v.split('@')[1]!.split('.').every(p => p.length <= 63 && !p.startsWith('-') && !p.endsWith('-'));
 const url = (v: string): boolean => /^(?:https?:\/\/)?[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}(?::[0-9]{1,5})?(?:[/?#][^\s<>]*)?$/.test(v) && !v.includes('..');
 
+/** The first number the answers table cannot store; the server refuses it too. */
+const NUMBER_LIMIT = 1e20;
 export function validateAnswer(step: Step, rawValue: JSONValue, context: ReplayContext = {}): ValidationIssue[] {
   const errors: ValidationIssue[] = [];
   const add = (code: string, message: string): void => { errors.push(issue('/answers/' + pointer(step.key), code, message, step.key)); };
@@ -92,6 +94,10 @@ export function validateAnswer(step: Step, rawValue: JSONValue, context: ReplayC
   if (required && (empty(value) || (step.type === 'consent' && value !== true))) { add('required', 'An answer is required.'); return errors; }
   if (empty(value)) return errors;
   const v = step.validation ?? {};
+  if (numeric(value) && Math.abs(value) >= NUMBER_LIMIT) {
+    if (value > 0) add('max', 'The answer exceeds the maximum.'); else add('min', 'The answer is below the minimum.');
+    return errors;
+  }
   if (typeof value === 'string') {
     const length = [...value].length;
     const max = v.maxLength ?? (step.type === 'long_text' ? 100000 : 10000);

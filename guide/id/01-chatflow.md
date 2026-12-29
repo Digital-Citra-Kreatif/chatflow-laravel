@@ -24,7 +24,8 @@ membaca jawabannya.
   semua aturan dalam kalimat, dan bisa memilih akhir berdasarkan jawaban.
 - **Design**: warna dan gaya, dengan tampilan chat di sebelahnya.
 - **Settings**: tempat formulir tampil, penyimpanan, privasi, perlindungan spam dan teks chat.
-- **Emails**: email ke tim Anda dan ke pengunjung setelah pengiriman.
+- **Emails**: email ke tim Anda dan ke pengunjung setelah pengiriman. **Send a test** langsung
+  menunjukkan apakah emailnya terkirim.
 
 Pengunjung baru melihat perubahan setelah Anda klik **Publish**. Hal yang tidak akan berfungsi
 ditampilkan dulu di sana: pertanyaan yang tidak pernah muncul, `{{tag}}` yang tidak cocok dengan
@@ -39,5 +40,7 @@ Tab **Share** berisi tautan formulir, kode QR dan kode untuk ditempel developer 
 
 **Chat submissions** menampilkan jawaban, terbaru di atas. Yang belum dibaca bertanda titik. Buka
 sebuah kiriman untuk membaca jawaban, menambah catatan pribadi, mengubah status atau mengirim
-ulang email-nya. Tab **Details** menunjukkan asal pengunjung: halaman, kampanye, dan parameter di
+ulang email-nya. Jika ada email yang gagal terkirim, dashboard dan halaman
+ini memberi tahu. Klik **Lihat yang gagal terkirim**, buka kirimannya, lalu pilih **Retry** di tab
+**Emails**. Jawabannya tetap tersimpan meskipun emailnya gagal. Tab **Details** menunjukkan asal pengunjung: halaman, kampanye, dan parameter di
 alamatnya. **Export CSV** mengunduh kiriman satu formulir untuk spreadsheet.

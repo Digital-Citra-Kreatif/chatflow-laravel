@@ -24,7 +24,8 @@ ChatFlow forms ask their questions one at a time, like a chat. You find them und
 - **Design**: colours and style, with the chat beside it as visitors will see it.
 - **Settings**: where the form shows, saving and resuming, privacy, spam protection and
   the chat's built-in texts.
-- **Emails**: emails to your team and to the visitor after a submission.
+- **Emails**: emails to your team and to the visitor after a submission. **Send a test** shows
+  right away whether the email was sent.
 
 Nothing reaches visitors until you click **Publish**. If something would not work, it is listed there first: a question nobody gets, a `{{tag}}` that
 matches no question, a redirect with an incomplete address, or no email to your team. You can
@@ -41,5 +42,7 @@ website.
 **Chat submissions** lists the answers, newest first. Unread ones have a dot. Use the tabs for
 partial and abandoned conversations, and the filters to find someone. Open a submission to
 read the answers or the whole conversation, add a private note, change its status or send
-its emails again. **Details** shows where the visitor came from: the page, the campaign and the
+its emails again. If an email could not be sent, the dashboard and this
+page say so: click **Show the ones not sent**, open a submission and choose **Retry** under
+**Emails**. The answers are always saved, whatever happens to the email. **Details** shows where the visitor came from: the page, the campaign and the
 parameters in the address. **Export CSV** downloads one form's submissions for a spreadsheet.
