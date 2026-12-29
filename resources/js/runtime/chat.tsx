@@ -247,7 +247,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
       </div>}
       {/* With review off the button only appears if the automatic submit could not finish (offline, captcha, server error). */}
       {state.phase === 'ready' && !step && (review !== 'off' || autoSubmitted) && <div ref={active}>{review === 'show' && summary()}<button disabled={state.busy || state.offline || state.conflict} onClick={() => void controller.submit(honeypot)}>{phrase(state.error === 'submissionPending' ? 'retry' : 'submit')}</button></div>}
-      {state.phase === 'submitting' && <p role="status">{phrase('loading')}</p>}
+      {state.phase === 'submitting' && <><p role="status">{phrase('loading')}</p><slot name="cff-captcha" /></>}
       {state.phase === 'done' && state.completion && <section ref={ending} tabIndex={-1} className="ending" aria-label={phrase('complete')}>
         {state.completion.ending.messages.slice(0, endingCount).map((message, index) => <div className="bubble bot" key={index}><Markdown text={message} /></div>)}
         {endingCount < state.completion.ending.messages.length && <div className="typing bubble bot" role="status" aria-label={phrase('typing')}><i /><i /><i /></div>}

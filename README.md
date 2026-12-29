@@ -191,6 +191,20 @@ window.cffTracking = Object.assign(window.cffTracking || {}, { consentGranted: t
 Upgrading: `tracking.enabled` and `tracking.consentRequired` are gone. A config file that has both on
 keeps waiting for consent.
 
+## Cloudflare Turnstile
+
+Off by default. Create a widget in the Cloudflare dashboard, then enter its site key and secret key
+under Settings → ChatFlow in the Sunrice panel (stored encrypted), or as
+`CHATFLOW_TURNSTILE_SITE_KEY` and `CHATFLOW_TURNSTILE_SECRET_KEY` in `.env`. Turn it on per form under
+Settings → Spam, or for every form that doesn't decide for itself with `'captcha' => 'turnstile'` in
+`defaults.spam`.
+
+The check runs when the visitor submits, and the server confirms it with Cloudflare before anything is
+completed. If it fails or can't load, the visitor keeps their answers, reads why, and can try again; if
+Cloudflare can't be reached or refuses the secret key, the log gets a warning. A form without site keys
+works as if Turnstile were off, and the panel says so before publishing. With a Content Security
+Policy, allow `https://challenges.cloudflare.com` for scripts and frames.
+
 ## Conditional questions
 
 A step's `showIf` holds a condition on earlier answers, for example
@@ -324,7 +338,7 @@ ChatFlow::filter('email_args', function (array $args, $submission, $form) {
 ## Not in this version
 
 File uploads, magic links, analytics dashboards and event storage, AI assist,
-the MCP server, captcha/Akismet, connectors and webhooks, purge tools, XLSX export,
+the MCP server, captchas other than Cloudflare Turnstile, Akismet, connectors and webhooks, purge tools, XLSX export,
 media library images (bot avatar, option images, email attachments), page targeting
 for launchers, a global settings screen (use the config file), and translations
 of the admin screens.

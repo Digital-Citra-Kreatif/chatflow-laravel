@@ -88,4 +88,5 @@ return [
 	'opensNewTab'        => 'opens in a new tab',
 	'select'             => 'Select…',
 	'captchaFailed'      => 'The spam check did not complete. Try again to submit.',
+	'captchaUnavailable' => 'The spam check could not load. Check your connection or turn off your ad blocker, then try again.',
 ];

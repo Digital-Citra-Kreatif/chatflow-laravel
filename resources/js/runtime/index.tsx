@@ -81,7 +81,11 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   if (themeStyle && /^https?:/.test(themeStyle)) { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = themeStyle; shadow.insertBefore(link, root); }
   const config: RuntimeOptions = { ...options, formId: id, locale: options.locale ?? host.dataset.locale ?? document.documentElement.lang ?? 'en', mode: options.mode ?? (['fullpage', 'launcher', 'popup'].includes(host.dataset.mode ?? '') ? host.dataset.mode as 'fullpage' | 'launcher' | 'popup' : 'inline') };
   const captchaRoot = document.createElement('div'); captchaRoot.className = 'captcha';
-  config.captcha ??= config => captchaToken(config, captchaRoot);
+  // The widget lives in the page itself, where its script can find it. The conversation shows it through a slot
+  // while submitting; this one, below the chat, serves a theme's own frontend.
+  const captchaSlot = document.createElement('slot'); captchaSlot.name = 'cff-captcha'; captchaRoot.append(captchaSlot);
+  const captchaWidget = document.createElement('div'); captchaWidget.slot = captchaSlot.name; host.append(captchaWidget);
+  config.captcha ??= config => captchaToken(config, captchaWidget);
   const api = options.preview ? null : new ApiClient(restUrl!);
   const controller = new RuntimeController(config, api, undefined, (name, detail) => host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true })));
   let selectedFont: GoogleFont | undefined;
@@ -206,6 +210,16 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     root.append(wrapper);
     chatRoot = document.createElement('div');
     panel.append(chatRoot, captchaRoot);
+    // The spam check is not ours to focus (Cloudflare's frame), so it counts as its slot, once it has something in it.
+    const focusable = () => [...panel!.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href],slot')].filter(item => (item instanceof HTMLSlotElement ? item.assignedElements()[0]?.hasChildNodes() : item.tabIndex >= 0) && !item.closest('.honeypot,[hidden],[aria-hidden="true"]'));
+    // Catches the focus leaving a check at the end of the pop-up: its frame sends no key events.
+    const guard = document.createElement('span');
+    let steppingBack = false;
+    if (isPopup) {
+      guard.tabIndex = 0;
+      guard.addEventListener('focus', () => { if (!steppingBack) focusable()[0]?.focus(); });
+      panel.append(guard);
+    }
     toggle.addEventListener('click', () => setOpen(panel!.hidden));
     if (placeholderFocused) toggle.focus();
     // Listen on the document so Escape and the popup's Tab trap still work after the focused
@@ -217,12 +231,17 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
         event.preventDefault();
         setOpen(false);
       }
-      if (isPopup && event.key === 'Tab') {
-        const items = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href]')].filter(item => item.tabIndex >= 0 && !item.closest('.honeypot,[hidden],[aria-hidden="true"]'));
+      // Inside the spam check the browser moves the focus itself.
+      if (isPopup && event.key === 'Tab' && !event.composedPath().includes(captchaWidget)) {
+        const items = focusable();
         const first = items[0], last = items.at(-1);
         const active = shadow.activeElement;
         if (!first || !last) { event.preventDefault(); panel.focus(); }
-        else if (event.shiftKey && (panel.contains(active) ? active === first || active === panel : true)) { event.preventDefault(); last.focus(); }
+        else if (event.shiftKey && (panel.contains(active) ? active === first || active === panel : true)) {
+          // Only the browser can step back into the check, so start from just behind it.
+          if (last instanceof HTMLSlotElement) { steppingBack = true; guard.focus(); steppingBack = false; }
+          else { event.preventDefault(); last.focus(); }
+        }
         else if (!event.shiftKey && (active === last || !panel.contains(active))) { event.preventDefault(); first.focus(); }
       }
     };
@@ -245,7 +264,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     }
   } else render(<Chat controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
   const handle: RuntimeHandle = {
-    unmount: () => { if (autoTimer) clearTimeout(autoTimer); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
+    unmount: () => { if (autoTimer) clearTimeout(autoTimer); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
     prefill: answers => controller.prefillAnswers(answers),
     getState: () => previewState(controller),
     jumpToStep: id => controller.jumpToStep(id),

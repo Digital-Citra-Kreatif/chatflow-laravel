@@ -88,4 +88,5 @@ return [
 	'opensNewTab'        => 'terbuka di tab baru',
 	'select'             => 'Pilih…',
 	'captchaFailed'      => 'Pemeriksaan spam belum selesai. Coba lagi untuk mengirim.',
+	'captchaUnavailable' => 'Pemeriksaan spam tidak bisa dimuat. Periksa koneksi Anda atau matikan pemblokir iklan, lalu coba lagi.',
 ];

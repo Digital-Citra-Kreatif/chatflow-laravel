@@ -44,8 +44,8 @@ Inside the panel only these permissions grant access: ChatFlow's `viewChatFlow` 
 (open in the local environment) is not used.
 
 **Settings → ChatFlow** (permission `chatflow.settings.chatflow`) holds the site-wide
-defaults forms start from: chat theme, privacy, retention, spam protection and email
-sender and look. Every field starts empty and follows `config/chatflow.php` (its placeholder
+defaults forms start from: chat theme, privacy, retention, spam protection (with the
+Cloudflare Turnstile keys; the secret is stored encrypted) and email sender and look. Every field starts empty and follows `config/chatflow.php` (its placeholder
 shows the value); a value saved here overrides the config file, and choosing the empty
 option again goes back to it. `ChatFlow\Laravel\Support\Settings::get()` gives the result;
 `fromConfig()` the config file alone.

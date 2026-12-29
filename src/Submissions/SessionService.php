@@ -12,6 +12,7 @@ use ChatFlow\Laravel\Security\CookieSources;
 use ChatFlow\Laravel\Security\TokenSigner;
 use ChatFlow\Laravel\Spam\Protection;
 use ChatFlow\Laravel\Spam\RateLimiter;
+use ChatFlow\Laravel\Spam\Turnstile;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Hooks;
@@ -255,6 +256,9 @@ final class SessionService {
 	 * @param array<string,mixed> $body
 	 * @return array<string,mixed>|Error */
 	public function mutate( string $operation, string $id, array $body, string $token, string $key ): array|Error {
+		$refused = 'submit' === $operation ? $this->unverified( $id, $body, $token, $key ) : null;
+		if ( $refused ) {
+			return $refused; }
 		$result = Database::transaction(
 			function () use ( $operation, $id, $body, $token, $key ) {
 				$this->reset(); // Also when the transaction is run again after a deadlock.
@@ -350,8 +354,6 @@ final class SessionService {
 						$started = (int) strtotime( $row['started_at'] . ' UTC' );
 						$shown   = $context['_shownAt'] ?? null;
 						$reasons = ( new Protection() )->reasons( $form, $body, is_int( $shown ) ? min( $shown, $started ) : $started );
-						if ( in_array( 'captcha_failed', $reasons, true ) || in_array( 'akismet_unavailable', $reasons, true ) ) {
-							return Database::error( 'cff_spam_verification', 'Spam verification failed. Please try again.', 422 ); }
 						$data['status']              = $reasons ? 'spam' : 'completed';
 						$data['spam_reasons']        = $reasons;
 						$data['completed_at']        = Database::now();
@@ -393,6 +395,25 @@ final class SessionService {
 		);
 		$this->after( $result );
 		return $result;
+	}
+
+	/**
+	 * The Turnstile check, outside the submit's transaction: no lock is held while Cloudflare answers.
+	 * Requests the submit itself refuses, and repeats of a completed one, are left to it.
+	 *
+	 * @param array<string,mixed> $body */
+	private function unverified( string $id, array $body, string $token, string $key ): ?Error {
+		$row = $this->row( Database::query( 'sessions' )->where( 'public_id', $id )->first() );
+		if ( ! $row || 'active' !== $row['status'] || strtotime( $row['expires_at'] . ' UTC' ) <= time() || ! $this->verify( $row, $token ) ) {
+			return null; }
+		$form = $this->forms->getPublished( (int) $row['form_id'], (int) $row['form_version'] );
+		if ( ! $form || ! Turnstile::active( $form ) ) {
+			return null; }
+		// Each try is a request to Cloudflare. Per session: how many of those an address gets is limited already.
+		$limiter = new RateLimiter();
+		if ( ! $limiter->consume( 'captcha:' . $id, 10, 600 ) ) {
+			return Database::error( 'cff_submit_rate_limit', 'Too many attempts. Please wait before submitting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
+		return Turnstile::verify( $body['captchaToken'] ?? null, $id . ':' . $key ) ? null : Database::error( 'cff_spam_verification', 'Spam verification failed. Please try again.', 422 );
 	}
 
 	/**

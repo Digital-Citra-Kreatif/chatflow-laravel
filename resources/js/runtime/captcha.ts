@@ -11,6 +11,7 @@ function load(url: string): Promise<void> {
     script.src = url; script.async = true; script.onload = () => { clearTimeout(timer); resolve(); }; script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error('captchaUnavailable')); }; document.head.append(script);
   }); loads.set(url, promise); void promise.catch(() => loads.delete(url)); return promise;
 }
+/** Rejects with 'captchaUnavailable' when the check cannot load, 'captchaFailed' when it ran without a result. */
 export async function captchaToken(config: EngagementConfig['captcha'], container: HTMLElement): Promise<string> {
   if (config.provider === 'none') return '';
   if (!config.siteKey) throw new Error('captchaUnavailable');
@@ -25,12 +26,13 @@ export async function captchaToken(config: EngagementConfig['captcha'], containe
   await load(provider === 'turnstile' ? 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit' : 'https://js.hcaptcha.com/1/api.js?render=explicit');
   const widget = provider === 'turnstile' ? window.turnstile : window.hcaptcha;
   if (!widget) throw new Error('captchaUnavailable');
+  const show = () => container.scrollIntoView?.({ block: 'nearest' });
   return new Promise((resolve, reject) => {
     let id: string | number | undefined;
     let finished = false;
-    const done = (token?: string) => { if (finished) return; finished = true; clearTimeout(timer); if (id !== undefined) widget.remove(id); if (token) resolve(token); else reject(new Error('captchaUnavailable')); };
+    const done = (token?: string) => { if (finished) return; finished = true; clearTimeout(timer); if (id !== undefined) widget.remove(id); if (token) resolve(token); else reject(new Error('captchaFailed')); };
     const timer = setTimeout(() => done(), 120000);
-    try { id = widget.render(container, { sitekey: config.siteKey, action: 'cff_submit', callback: (token: string) => done(token), 'error-callback': () => done(), 'expired-callback': () => done() }); }
+    try { id = widget.render(container, { sitekey: config.siteKey, action: 'cff_submit', callback: (token: string) => done(token), 'error-callback': () => done(), 'expired-callback': () => done(), 'before-interactive-callback': show }); show(); }
     catch { done(); }
   });
 }

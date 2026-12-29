@@ -417,10 +417,11 @@ export class RuntimeController {
         await this.loadEngagement();
         if (this.disposed) return;
         if (this.engagement && this.engagement.captcha.provider !== 'none') {
-          try { captchaToken = await this.options.captcha?.(this.engagement.captcha) ?? ''; } catch { captchaToken = ''; }
+          let problem = 'captchaFailed';
+          try { captchaToken = await this.options.captcha?.(this.engagement.captcha) ?? ''; } catch (error) { if (error instanceof Error && error.message === 'captchaUnavailable') problem = error.message; }
           if (this.disposed) return;
           // A failed or expired challenge is retryable: keep the visitor on the review step with a clear message.
-          if (!captchaToken) { this.state.phase = 'ready'; this.state.error = 'captchaFailed'; return; }
+          if (!captchaToken) { this.engagementVersion = 0; this.state.phase = 'ready'; this.state.error = problem; return; }
         }
         if (this.disposed) return;
         this.pending = { method: 'POST', key: uuid(), body: { version: this.session!.version, revision: this.session!.revision, answers: this.inputAnswers(), honeypot, ...(captchaToken ? { captchaToken } : {}) } };
@@ -490,7 +491,7 @@ export class RuntimeController {
     this.state.retryAt = null;
     if (this.pending?.method === 'POST') await this.submit();
     else if (this.pending?.method === 'DELETE') await this.restart();
-    else if (this.state.error === 'captchaFailed') await this.submit();
+    else if (this.state.error?.startsWith('captcha')) await this.submit();
     else if (!this.session) { if (this.saved) await this.reconnect(); else if (this.state.form) { await this.start(); if (this.session) await this.sendUnsent(); } else await this.initialize(); }
     else await this.flush();
   }
@@ -501,7 +502,11 @@ export class RuntimeController {
     // The server's messages are English; show the visitor's own phrase for the problem instead.
     const issue = api.issues.find(issue => typeof issue?.code === 'string');
     const validationMessage = issue?.code === 'required' || issue?.code === 'cff_required' ? 'required' : issue?.code === 'invalid_email' ? 'invalidEmail' : 'invalid';
-    this.state.validation = api.status === 422;
+    // The answers are fine, only the spam check is not: a new try gets a new check, with the site's
+    // current keys (they may have changed since the form was opened).
+    const unverified = api.code === 'cff_spam_verification';
+    if (unverified) { this.pending = null; this.engagementVersion = 0; }
+    this.state.validation = api.status === 422 && !unverified;
     // Too many chats or submissions from this network: a retry only helps after the wait.
     this.state.retryAt = api.status === 429 && api.retryAfter > 0 ? Date.now() + api.retryAfter * 1000 : null;
     this.state.error = api.status === 429
@@ -512,13 +517,15 @@ export class RuntimeController {
           ? 'expired'
           : api.status === 409
             ? 'conflict'
+            : unverified
+              ? 'captchaFailed'
             : api.status === 422
               ? validationMessage
               : 'error';
     // The server refused the submission for good: "Start over" is the way on.
     if (['expired', 'versionConflict'].includes(this.state.error)) this.pending = null;
     if (api.status === 409 && api.code !== 'cff_version_conflict' && !api.code.includes('pending') && !api.code.includes('idempotency')) this.state.conflict = true;
-    if (api.status === 422) {
+    if (this.state.validation) {
       this.pending = null; this.submittedOnce = false; this.state.fieldError = 'invalid';
       const field = this.state.form?.form.schema.steps.find(step => api.issues.some(issue => issue?.fieldKey === step.key));
       if (field && this.state.path?.visited.includes(field.id)) { this.editing = field.id; this.compute(); }

@@ -86,7 +86,10 @@ return [
 			// New chats per form and IP address per 10 minutes. Many visitors can share one
 			// address (mobile carriers, offices), so keep this well above one person's use.
 			'startLimit'        => 300,
+			// Cloudflare Turnstile: 'turnstile' asks for it on every form that does not decide for itself.
 			'captcha'           => 'none',
+			'siteKey'           => env( 'CHATFLOW_TURNSTILE_SITE_KEY', '' ),
+			'secretKey'         => env( 'CHATFLOW_TURNSTILE_SECRET_KEY', '' ),
 		],
 		'proxy'        => [
 			// automatic: the visitor's address behind a proxy on a private network, Cloudflare, or a

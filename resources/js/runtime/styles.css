@@ -20,7 +20,7 @@
 .launcher-panel .chat{width:100%;max-width:none;border-radius:14px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .launcher-panel .chat>*{flex:none}/* The panel opens at its full height and the conversation fills it, so arriving messages never resize it. */
 .launcher-panel .chat>.conversation{flex:1 1 auto;min-height:96px;max-height:none}
-.launcher-panel footer{max-height:30dvh;overflow-y:auto}.launcher-panel .captcha{flex:none;max-height:40dvh;overflow-y:auto}.launcher-panel .captcha:empty{display:none}
+.launcher-panel footer{max-height:30dvh;overflow-y:auto}.captcha{text-align:center}.launcher-panel .captcha{flex:none;max-height:40dvh;overflow-y:auto}
 
 @media(max-width:480px){:host([data-mode="launcher"]){right:12px;bottom:calc(12px + var(--cff-bottom-offset,0px));width:calc(100vw - 24px)}:host([data-mode="launcher"][data-position="left"]){left:12px}}
 

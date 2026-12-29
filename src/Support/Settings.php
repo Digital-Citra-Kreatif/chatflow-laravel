@@ -17,10 +17,7 @@ final class Settings {
 
 	/** @return array<string,mixed> */
 	public static function get(): array {
-		$settings = array_replace_recursive( self::fromConfig(), self::withoutNulls( self::$resolver ? ( self::$resolver )() : array() ) );
-		// Captcha providers are not available in this version.
-		$settings['spam']['captcha'] = 'none';
-		return $settings;
+		return array_replace_recursive( self::fromConfig(), self::withoutNulls( self::$resolver ? ( self::$resolver )() : array() ) );
 	}
 
 	/**

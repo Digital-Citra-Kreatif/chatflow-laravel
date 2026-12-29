@@ -83,7 +83,7 @@ function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial
   }, [api, form.id, form.version]);
 
   const changes = useMemo(() => publishChanges(live, form), [live, form]);
-  const checks = useMemo(() => publishChecks(form, api.config.siteUrl), [form, api.config.siteUrl]);
+  const checks = useMemo(() => publishChecks(form, api.config.siteUrl, api.config.features.turnstile, api.config.defaults?.spam?.captcha), [form, api.config]);
   const unpublished = form.version > 0 && live !== null && changes.length > 0;
   const setSchema = (next: FormSchema) => edit((value) => ({ ...value, schema: next }));
   const setStep = (next: Step) => setSchema({ ...schema, steps: schema.steps.map((item) => (item.id === next.id ? next : item)) as FormSchema['steps'] });

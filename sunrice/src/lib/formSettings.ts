@@ -112,6 +112,11 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
     { path: 'settings.privacy.retentionDays', label: __('Keep submissions for (days)'), kind: 'number', group: 'privacy', heading: privacy, min: 1, max: 36500, inherited: () => p.retentionDays },
     { path: 'settings.privacy.partialRetentionDays', label: __('Keep partial and abandoned ones for (days)'), kind: 'number', group: 'privacy', heading: privacy, min: 1, max: 36500, inherited: () => p.partialRetentionDays ?? undefined },
 
+    {
+      path: 'settings.spam.captcha', label: __('Cloudflare Turnstile'), kind: 'select', group: 'spam', heading: spam, inherited: () => onOff(s.captcha === 'turnstile'),
+      options: () => [{ value: 'turnstile', label: __('On') }, { value: 'none', label: __('Off') }],
+      help: () => __('Checks on submit that the visitor is a person, usually without a puzzle. Needs the site’s keys in Settings → ChatFlow.'),
+    },
     { path: 'settings.spam.honeypotEnabled', label: __('Hidden honeypot field'), kind: 'toggle', group: 'spam', heading: spam, inherited: () => onOff(s.honeypotEnabled) },
     { path: 'settings.spam.minSeconds', label: __('Minimum seconds to answer'), kind: 'number', group: 'spam', heading: spam, min: 0, max: 3600, inherited: () => s.minSeconds },
     { path: 'settings.spam.rateLimit', label: __('Submissions per visitor IP per window'), kind: 'number', group: 'spam', heading: spam, min: 1, max: 10000, inherited: () => s.rateLimit },
