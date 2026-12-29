@@ -449,11 +449,11 @@ describe('replay-driven visitor controller', () => {
     expect(controller.state).toMatchObject({ phase: 'ready', error: null, answers: {}, activeId: 'intro' });
   });
   describe('a form with Turnstile', () => {
-    const protectedForm = async (captcha: () => Promise<string>) => {
+    const protectedForm = async (captcha: (config: { siteKey: string }) => Promise<string>, siteKey = () => 'public-key') => {
       const network = server(); const base = network.fetcher.getMockImplementation()!; const envelope = form(); envelope.features.engagement = true;
       let refuse = false;
       network.fetcher.mockImplementation(async (input, init) => String(input).includes('/engagement')
-        ? response({ captcha: { provider: 'turnstile', siteKey: 'public-key' }, analytics: { enabled: false, consentRequired: false, respectDnt: true } })
+        ? response({ captcha: { provider: 'turnstile', siteKey: siteKey() }, analytics: { enabled: false, consentRequired: false, respectDnt: true } })
         : refuse && String(input).endsWith('/submit') ? response({ code: 'cff_spam_verification', data: { status: 422 } }, 422) : base(input, init));
       const controller = new RuntimeController({ form: envelope, captcha }, network.api);
       await controller.initialize(); await controller.answer(null); await controller.answer('Ada'); await controller.answer(null);
@@ -466,6 +466,13 @@ describe('replay-driven visitor controller', () => {
       expect(controller.state).toMatchObject({ phase: 'ready', error: 'captchaFailed', validation: false, fieldError: null, answers: { name: 'Ada' } });
       refuse(false); await controller.retry();
       expect(controller.state.phase).toBe('done'); expect(tokens()).toEqual(['token-1', 'token-2']);
+    });
+    it('asks for the current keys again when they changed while the form was open', async () => {
+      const seen: string[] = []; let current = 'old-key';
+      const { controller, refuse } = await protectedForm(async config => { seen.push(config.siteKey); return 'token'; }, () => current);
+      refuse(true); await controller.submit('');
+      current = 'new-key'; refuse(false); await controller.retry();
+      expect(controller.state.phase).toBe('done'); expect(seen).toEqual(['old-key', 'new-key']);
     });
     it('says that the check could not load, and tries again', async () => {
       const captcha = vi.fn<() => Promise<string>>().mockRejectedValueOnce(new Error('captchaUnavailable')).mockResolvedValue('token');
