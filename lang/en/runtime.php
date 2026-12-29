@@ -51,7 +51,7 @@ return [
 	'useServer'          => 'Use saved answers',
 	'useLocal'           => 'Keep this tab’s answers',
 	'expired'            => 'Your session expired. Start over to continue.',
-	'versionConflict'    => 'Your saved version is unavailable. Your partial is intact; start over to use the latest form.',
+	'versionConflict'    => 'This form has changed since you started. Start over to use the latest version.',
 	'complete'           => 'Thank you. Your response was submitted.',
 	'redirecting'        => 'Taking you there…',
 	'close'              => 'Close',

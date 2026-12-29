@@ -1,10 +1,10 @@
-import { c as ie, i as bn, s as L, _ as n, f as Wt, j as e, u as l, b as P, e as ee, a as xn, d as se, r as Qt } from "./urls-DOum49Rv.js";
-import { e as H, r as vn, u as Qe, n as Xt, c as yn, w as jn, a as wn, m as ht, d as gt, f as kn, g as Cn, D as Sn, p as Nn, h as Tn, i as En, j as Bn, k as In, l as _n } from "./model-DBfMAeGK.js";
-import { i as Zt, n as te, r as mt, C as Xe } from "./value-XguYlwBH.js";
-import { T as O } from "./trash-DM-Tyk8q.js";
-import { P as q, R as An } from "./rotate-ccw-Qjo8hS3X.js";
-import { C as Mn, D as Pn } from "./download-BQjPf1-u.js";
-import { u as Rn } from "./useConfirm-pMZfTDaA.js";
+import { c as ie, i as bn, s as L, _ as n, f as Wt, j as e, u as l, b as P, e as ee, a as xn, d as se, r as Qt } from "./urls-C59AIlpL.js";
+import { e as H, r as vn, u as Qe, n as Xt, c as yn, w as jn, a as wn, m as ht, d as gt, f as kn, g as Cn, D as Sn, p as Nn, h as Tn, i as En, j as Bn, k as In, l as _n } from "./model-YXkIpR6X.js";
+import { i as Zt, n as te, r as mt, C as Xe } from "./value-B3hzkYOV.js";
+import { T as O } from "./trash-CWqWsWoe.js";
+import { P as q, R as An } from "./rotate-ccw-CjTQmhE7.js";
+import { C as Mn, D as Pn } from "./download-C3x6Gisc.js";
+import { u as Rn } from "./useConfirm-CDIwXhww.js";
 const en = {
   name: "external-link",
   size: 24,
@@ -3456,7 +3456,7 @@ const de = {
   useServer: "Use saved answers",
   useLocal: "Keep this tab’s answers",
   expired: "Your session expired. Start over to continue.",
-  versionConflict: "Your saved version is unavailable. Your partial is intact; start over to use the latest form.",
+  versionConflict: "This form has changed since you started. Start over to use the latest version.",
   complete: "Thank you. Your response was submitted.",
   redirecting: "Taking you there…",
   close: "Close",
@@ -3541,7 +3541,7 @@ const de = {
   useServer: "Gunakan jawaban tersimpan",
   useLocal: "Pertahankan jawaban tab ini",
   expired: "Sesi Anda kedaluwarsa. Mulai ulang untuk melanjutkan.",
-  versionConflict: "Versi tersimpan tidak tersedia. Jawaban parsial tetap tersimpan; mulai ulang untuk versi terbaru.",
+  versionConflict: "Formulir ini sudah berubah sejak Anda mulai. Mulai ulang untuk memakai versi terbaru.",
   complete: "Terima kasih. Jawaban Anda sudah terkirim.",
   redirecting: "Mengalihkan halaman…",
   close: "Tutup",

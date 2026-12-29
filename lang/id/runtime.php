@@ -51,7 +51,7 @@ return [
 	'useServer'          => 'Gunakan jawaban tersimpan',
 	'useLocal'           => 'Pertahankan jawaban tab ini',
 	'expired'            => 'Sesi Anda kedaluwarsa. Mulai ulang untuk melanjutkan.',
-	'versionConflict'    => 'Versi tersimpan tidak tersedia. Jawaban parsial tetap tersimpan; mulai ulang untuk versi terbaru.',
+	'versionConflict'    => 'Formulir ini sudah berubah sejak Anda mulai. Mulai ulang untuk memakai versi terbaru.',
 	'complete'           => 'Terima kasih. Jawaban Anda sudah terkirim.',
 	'redirecting'        => 'Mengalihkan halaman…',
 	'close'              => 'Tutup',

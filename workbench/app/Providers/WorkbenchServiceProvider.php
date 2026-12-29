@@ -54,11 +54,14 @@ final class WorkbenchServiceProvider extends ServiceProvider {
 		)->where( 'template', '[a-z0-9-]+' );
 
 		// Test-only: publishes a form from the schema and settings posted as JSON (?draft=1 only saves it).
+		// With an "id" it publishes a new version of that form.
 		Route::post(
 			'/workbench/forms',
 			static function () {
 				$forms = new FormRepository();
-				$form  = $forms->create( (string) request()->json( 'title', 'Test form' ), request()->json( 'schema' ), array_replace_recursive( array( 'spam' => array( 'minSeconds' => 0 ) ), request()->json( 'settings', array() ) ) );
+				$settings = array_replace_recursive( array( 'spam' => array( 'minSeconds' => 0 ) ), request()->json( 'settings', array() ) );
+				$id    = (int) request()->json( 'id', 0 );
+				$form  = $id ? $forms->saveDraft( $id, request()->json( 'schema' ), $settings, $forms->getDraft( $id )->draftRevision() ) : $forms->create( (string) request()->json( 'title', 'Test form' ), request()->json( 'schema' ), $settings );
 				$form  = $form instanceof Form && ! request()->boolean( 'draft' ) ? $forms->publish( $form->id(), $form->draftRevision() ) : $form;
 				abort_unless( $form instanceof Form, 422, $form instanceof Form ? '' : (string) json_encode( $form->data() ) );
 				return response()->json( array( 'id' => $form->id(), 'version' => $form->version(), 'title' => $form->title(), 'slug' => $form->slug() ) );

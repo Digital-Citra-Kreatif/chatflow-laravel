@@ -206,6 +206,17 @@ final class VisitorJourneyTest extends TestCase {
 		$this->assertSame( array( 'time_trap' ), json_decode( $row->spam_reasons, true ) );
 	}
 
+	public function test_the_time_trap_counts_from_a_cached_page_with_an_older_version(): void {
+		$old   = $this->form( array( 'spam' => array( 'minSeconds' => 5 ) ) );
+		$shown = $this->shownToken( $old, 10 );
+		$forms = new FormRepository();
+		$draft = $forms->saveDraft( $old->id(), $old->schema(), $old->settings(), $old->draftRevision() );
+		$form  = $forms->publish( $old->id(), $draft->draftRevision() );
+		$this->assertSame( 2, $form->version() );
+		$this->submit( $this->startShown( $form, $shown ), self::answers() )->assertOk();
+		$this->assertSame( 'completed', Database::query( 'submissions' )->value( 'status' ) );
+	}
+
 	public function test_spam_is_stored_but_answered_like_success(): void {
 		$form      = $this->form( array( 'spam' => array( 'minSeconds' => 60 ) ) );
 		$completed = 0;

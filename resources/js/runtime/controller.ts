@@ -33,6 +33,8 @@ export class RuntimeController {
   // Forms the server marks lazyStart begin their session on the visitor's first interaction.
   private lazy = false;
   private starting: Promise<void> | null = null;
+  // A newer version was published since this page was cached. The visitor may be typing: switch with their answer.
+  private outdated = false;
   private latest: PublicForm | null = null;
   private stepStarted = Date.now();
   private timings: Record<string, number> = {};
@@ -43,6 +45,10 @@ export class RuntimeController {
   private engagement: EngagementConfig | null = null;
   private analytics: RuntimeAnalytics | null = null;
   private engagementVersion = 0;
+  // The form was shown when the page opened, whichever version it carries on with.
+  private shownToken: string | undefined;
+  // An answer that waits for its question: the session could not start, or another question now comes first.
+  private unsent: { key: string; type: string; value: unknown; resend: boolean } | null = null;
   private async loadEngagement(): Promise<void> {
     if (!this.state.form || this.options.preview || this.engagementVersion === this.state.form.form.version) return;
     this.engagement = null; this.analytics = null;
@@ -51,6 +57,7 @@ export class RuntimeController {
       // visitor continue; it is retried before submit, where the server enforces captcha.
       try { this.engagement = await this.api!.request<EngagementConfig>(`forms/${this.state.form.form.id}/engagement`, 'GET', undefined, {}, 'no-store', this.state.form.form.version); }
       catch { return; }
+      this.shownToken ??= this.engagement.shownToken;
       this.analytics = new RuntimeAnalytics(this.api!, this.engagement.analytics, () => !!(this.options.tracking ?? globalThis.window?.cffTracking)?.consentGranted, () => { try { return this.options.analyticsOptOut === true || localStorage.getItem('cff_analytics_optout') === '1'; } catch { return this.options.analyticsOptOut === true; } });
     }
     this.engagementVersion = this.state.form.form.version;
@@ -105,7 +112,7 @@ export class RuntimeController {
         }
         this.state.acknowledged = this.saved?.acknowledged ?? this.displayBeforeCurrent();
         this.compute();
-        this.state.newerVersion = this.latest.form.version !== this.session?.version;
+        this.state.newerVersion = this.latest.form.version > this.session!.version;
         this.state.phase = form.session.resumePrompt || this.state.newerVersion ? 'resume' : 'ready';
         if (this.state.phase === 'ready' && this.state.dirty && !this.state.conflict) await this.flush();
         return;
@@ -156,16 +163,18 @@ export class RuntimeController {
     if (this.state.busy || this.disposed) return;
     this.state.busy = !quiet; this.state.error = null; this.notify();
     try {
-      const form = this.state.form!.form;
       if (!this.options.preview) {
-        if (!this.pendingStart) {
-          const token = await this.api!.startToken(form.id, form.version);
-          if (this.disposed) return;
-          if (token.version !== form.version) throw new ApiError('cff_version_conflict', 409);
-          this.pendingStart = { token: token.startToken, key: uuid(), meta: collectMeta(this.options.tracking ?? globalThis.window?.cffTracking, urlSourceKeys(form.schema)), prefill: {}, version: form.version, ...(this.engagement?.shownToken ? { shownToken: this.engagement.shownToken } : {}) };
+        try { await this.openSession(); }
+        catch (error) {
+          // The page came from a cache and the form was published again since: go on with the current version.
+          if (!(error instanceof ApiError) || error.code !== 'cff_version_conflict') throw error;
+          this.pendingStart = null;
+          this.outdated = quiet; if (quiet) return;
+          this.state.form = this.latest = await this.api!.form(this.state.form!.form.id, error.version);
+          allowFieldTypes(this.state.form.features?.fieldTypes ?? []);
+          this.prefill = { ...readPrefill(globalThis.location?.search ?? '', this.state.form.form.schema), ...this.prefill };
+          await this.openSession();
         }
-        const operation = this.pendingStart;
-        await this.adopt(await this.api!.start(form.id, operation.version, operation.meta, operation.prefill, operation.token, operation.key, operation.shownToken));
         if (this.disposed) return;
         this.pendingStart = null; this.lazy = false;
       } else { this.compute(); }
@@ -173,12 +182,27 @@ export class RuntimeController {
     } catch (error) { this.handle(error); }
     finally { this.state.busy = false; this.notify(); }
   }
+  private async openSession(): Promise<void> {
+    const form = this.state.form!.form;
+    if (!this.pendingStart) {
+      const token = await this.api!.startToken(form.id, form.version);
+      if (this.disposed) return;
+      if (token.version !== form.version) throw new ApiError('cff_version_conflict', 409, 0, [], token.version);
+      this.pendingStart = { token: token.startToken, key: uuid(), meta: collectMeta(this.options.tracking ?? globalThis.window?.cffTracking, urlSourceKeys(form.schema)), prefill: {}, version: form.version, ...(this.shownToken ? { shownToken: this.shownToken } : {}) };
+    }
+    const operation = this.pendingStart;
+    await this.adopt(await this.api!.start(form.id, operation.version, operation.meta, operation.prefill, operation.token, operation.key, operation.shownToken));
+  }
   /** The visitor typed in or touched the chat: start a lazy session now, ahead of the first answer. */
   engage(): void {
-    if (this.lazy && !this.session && !this.starting && !this.state.error && !this.state.busy) void this.ensureSession();
+    if (this.lazy && !this.session && !this.starting && !this.outdated && !this.state.error && !this.state.busy) void this.startQuietly();
   }
-  private ensureSession(): Promise<void> {
+  private startQuietly(): Promise<void> {
     return this.starting ??= this.start(true).finally(() => { this.starting = null; });
+  }
+  private async ensureSession(): Promise<void> {
+    if (!this.outdated) await this.startQuietly();
+    if (this.outdated) await this.start();
   }
   async continueSaved(): Promise<void> {
     this.state.phase = this.state.path?.errors.length ? 'error' : 'ready'; this.notify(); this.event('cff:start', { resumed: true });
@@ -228,7 +252,10 @@ export class RuntimeController {
     }
     if (this.lazy && !this.session) {
       await this.ensureSession();
-      if (!this.session || this.disposed || this.activeStep?.id !== step.id) return;
+      if (this.disposed) return;
+      this.unsent = { key: step.key, type: step.type, value, resend: true };
+      if (this.session) await this.sendUnsent(); else this.notify();
+      return;
     }
     if (this.state.busy) return;
     const candidate = { ...this.state.answers, [step.key]: value } as AnswerMap;
@@ -239,10 +266,19 @@ export class RuntimeController {
     if (issue || test.currentStepId === step.id) { this.state.fieldError = onlyMarkup ? 'plainText' : issue?.code === 'required' || issue?.code === 'cff_required' ? (step.type === 'consent' ? 'consentRequired' : 'required') : issue?.code === 'invalid_email' ? 'invalidEmail' : 'invalid'; this.notify(); return; }
     this.timings[step.id] = (this.timings[step.id] ?? 0) + Math.max(0, Date.now() - this.stepStarted);
     this.state.answers = candidate; this.editing = null; this.state.dirty = true;
+    if (this.unsent?.key === step.key) this.unsent = null;
     this.compute(); this.persist();
     if (this.state.form!.form.session.savePartial !== false) await this.flush();
     if (this.session && !this.state.dirty) { this.analytics?.add({ event: 'answer', stepId: step.id }); void this.analytics?.flush(this.session); }
   }
+  /** Sends the waiting answer once its question is asked; until then the question shows it. */
+  private async sendUnsent(): Promise<void> {
+    if (this.unsent?.resend && this.waiting(this.activeStep)) await this.answer(this.unsent.value);
+    else this.notify();
+  }
+  private waiting(step: Step | undefined): boolean { return !!step && this.unsent?.key === step.key && this.unsent.type === step.type; }
+  /** The visitor is typing: "Try again" must not send what was there before. */
+  changed(): void { if (this.unsent) this.unsent.resend = false; }
   edit(id: string): void {
     if (this.state.busy || this.state.phase !== 'ready' || this.pending?.method === 'POST') return;
     const path = this.state.path; const step = this.state.form?.form.schema.steps.find(step => step.id === id);
@@ -273,7 +309,7 @@ export class RuntimeController {
     this.state.error = null; this.state.fieldError = null; this.notify(); return true;
   }
   // Page-script prefill never answers consent, uploads or non-input steps on the visitor's behalf.
-  inputValue(step: Step): unknown { return this.state.answers[step.key] ?? (['hidden', 'calculated', 'file_upload', 'consent', 'statement', 'summary', 'media'].includes(step.type) ? undefined : this.prefill[step.key]) ?? step.defaultValue; }
+  inputValue(step: Step): unknown { return this.state.answers[step.key] ?? (this.waiting(step) ? this.unsent!.value : undefined) ?? (['hidden', 'calculated', 'file_upload', 'consent', 'statement', 'summary', 'media'].includes(step.type) ? undefined : this.prefill[step.key]) ?? step.defaultValue; }
   private inputAnswers(): AnswerMap {
     const keys = new Set(this.state.form!.form.schema.steps.filter(step => !display(step) && step.type !== 'hidden' && step.type !== 'calculated').map(step => step.key));
     return Object.fromEntries(Object.entries(this.state.answers).filter(([key]) => keys.has(key))) as AnswerMap;
@@ -403,7 +439,7 @@ export class RuntimeController {
     if (this.saving) { await this.saving; if (this.disposed || this.state.busy || this.state.offline || this.state.conflict) return; }
     this.state.busy = true; this.notify();
     try {
-      if (this.session && this.state.phase !== 'done' && this.state.error !== 'expired' && !this.options.preview) {
+      if (this.session && this.state.phase !== 'done' && !['expired', 'versionConflict'].includes(this.state.error ?? '') && !this.options.preview) {
         if (this.pending?.method === 'PATCH') { this.state.busy = false; await this.flush(); this.state.busy = true; if (this.pending) return; }
         this.pending ??= { method: 'DELETE', key: uuid(), body: { version: this.session.version, revision: this.session.revision } };
         await this.mutate(this.pending);
@@ -411,7 +447,7 @@ export class RuntimeController {
       }
       if (!this.options.preview) this.storage.clear(this.state.form!.form.id);
       this.session = null; this.saved = null; this.pending = null; this.pendingStart = null; this.submittedOnce = false;
-      this.state.answers = {}; this.state.acknowledged = []; this.state.completion = null; this.state.conflict = false; this.state.error = null; this.state.fieldError = null; this.state.dirty = false; this.editing = null; this.timings = {}; this.prefill = {};
+      this.state.answers = {}; this.state.acknowledged = []; this.state.completion = null; this.state.conflict = false; this.state.error = null; this.state.fieldError = null; this.state.dirty = false; this.editing = null; this.unsent = null; this.timings = {}; this.prefill = {};
       if (!this.options.preview) this.state.form = await this.api!.form(this.state.form!.form.id);
       this.latest = this.state.form; this.state.newerVersion = false; this.state.busy = false;
       await this.start();
@@ -455,7 +491,7 @@ export class RuntimeController {
     if (this.pending?.method === 'POST') await this.submit();
     else if (this.pending?.method === 'DELETE') await this.restart();
     else if (this.state.error === 'captchaFailed') await this.submit();
-    else if (!this.session) { if (this.saved) await this.reconnect(); else if (this.state.form) await this.start(); else await this.initialize(); }
+    else if (!this.session) { if (this.saved) await this.reconnect(); else if (this.state.form) { await this.start(); if (this.session) await this.sendUnsent(); } else await this.initialize(); }
     else await this.flush();
   }
   private handle(error: unknown): void {
@@ -479,13 +515,16 @@ export class RuntimeController {
             : api.status === 422
               ? validationMessage
               : 'error';
+    // The server refused the submission for good: "Start over" is the way on.
+    if (['expired', 'versionConflict'].includes(this.state.error)) this.pending = null;
     if (api.status === 409 && api.code !== 'cff_version_conflict' && !api.code.includes('pending') && !api.code.includes('idempotency')) this.state.conflict = true;
     if (api.status === 422) {
       this.pending = null; this.submittedOnce = false; this.state.fieldError = 'invalid';
       const field = this.state.form?.form.schema.steps.find(step => api.issues.some(issue => issue?.fieldKey === step.key));
       if (field && this.state.path?.visited.includes(field.id)) { this.editing = field.id; this.compute(); }
     }
-    if (!this.session) this.state.phase = 'error';
+    // A chat that waits for the visitor to start it keeps its question, with what was typed, on screen.
+    if (!this.session && !this.lazy) this.state.phase = 'error';
     if (this.pending?.method === 'POST' && (api.status === 0 || api.status >= 500 || api.code.includes('pending'))) this.state.error = 'submissionPending';
     if (this.state.error !== 'expired') this.persist(); this.notify();
   }
