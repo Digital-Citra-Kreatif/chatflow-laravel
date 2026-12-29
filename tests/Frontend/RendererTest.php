@@ -22,11 +22,11 @@ final class RendererTest extends TestCase {
 		// Interpolation markers in messages stay literal and the JSON cannot close the script element.
 		$this->assertStringContainsString( 'Thanks {{name}}', $first );
 		// The small loader brings in the runtime, whose versioned address it carries.
-		$this->assertMatchesRegularExpression( '#</cff-chat><script type="module" [^>]*src="http://localhost/vendor/chatflow/runtime/loader\.js\?v=[a-f0-9]{12}" id="cff-runtime-js" data-runtime="http://localhost/vendor/chatflow/runtime/runtime\.js\?v=[a-f0-9]{12}"></script>$#', $first );
-		$this->assertStringNotContainsString( 'cffTracking', $first );
+		$this->assertMatchesRegularExpression( '#</cff-chat><script>window\.cffTracking=[^<]*</script><script type="module" [^>]*tracking\.js[^>]*></script><script type="module" [^>]*src="http://localhost/vendor/chatflow/runtime/loader\.js\?v=[a-f0-9]{12}" id="cff-runtime-js" data-runtime="http://localhost/vendor/chatflow/runtime/runtime\.js\?v=[a-f0-9]{12}"></script>$#', $first );
 
 		$second = Renderer::render( $form->id(), array( 'mode' => 'launcher', 'position' => 'right', 'height' => 99999, 'auto_open' => 99999, 'scroll_percent' => 150 ) );
 		$this->assertStringNotContainsString( 'runtime.js', $second );
+		$this->assertStringNotContainsString( 'cffTracking', $second );
 		$this->assertStringContainsString( 'data-mode="launcher" data-position="right" data-auto-open="3600" data-scroll-percent="100"', $second );
 		// Fixed from the start, with a button to press before the runtime arrives: nothing shifts.
 		$this->assertStringContainsString( 'style="display:block;position:fixed;bottom:0;right:0;width:0;height:0;z-index:2147480000"><button type="button" data-cff-placeholder aria-label="Open chat" style="position:fixed;bottom:calc(calc(12px + clamp(0px, (100vw - 480.5px) * 1000, 4px)) + 0px);right:calc(12px + clamp(0px, (100vw - 480.5px) * 1000, 4px));', $second );
@@ -53,10 +53,13 @@ final class RendererTest extends TestCase {
 	}
 
 	public function test_tracking_config_precedes_the_modules(): void {
-		config()->set( 'chatflow.defaults.tracking.enabled', true );
-		$form = $this->form();
+		$off  = $this->form( array( 'privacy' => array( 'storeMeta' => false ) ) );
+		$form = $this->form( array( 'privacy' => array( 'respectDnt' => false ) ) );
+		// The first form on the page that stores visitor details brings the script, whichever came before it.
+		$this->assertStringNotContainsString( 'cffTracking', Renderer::render( $off->id() ) );
 		$html = Renderer::render( $form->id() );
-		$this->assertMatchesRegularExpression( '#</cff-chat><script>window\.cffTracking=\{"enabled":true,"consentRequired":true,"days":30,"consentGranted":false,"respectDnt":true\};</script><script type="module" [^>]*tracking\.js\?v=[a-f0-9]{12}"[^>]*></script><script type="module" [^>]*runtime\.js#', $html );
+		// A consent the site's own script already gave is kept.
+		$this->assertMatchesRegularExpression( '#</cff-chat><script>window\.cffTracking=Object\.assign\(\{"enabled":true,"consentRequired":false,"respectDnt":false,"days":30\},window\.cffTracking\);</script><script type="module" [^>]*tracking\.js\?v=[a-f0-9]{12}"[^>]*></script>$#', $html );
 	}
 
 	public function test_launcher_placeholder_matches_the_accent(): void {

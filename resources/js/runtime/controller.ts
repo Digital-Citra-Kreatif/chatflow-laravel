@@ -1,6 +1,6 @@
 import { allowFieldTypes, replay } from '../shared/logic';
 import { readPrefill } from '../shared/prefill';
-import { collectMeta, urlSourceKeys } from '../tracking';
+import { collectMeta } from '../tracking';
 import { ApiClient, ApiError, uuid } from './api';
 import { SessionStorage, type SavedSession } from './persistence';
 import type { AnswerMap, Completion, PublicForm, ReplayContext, ReplayResult, RuntimeOptions, Session, Step } from './types';
@@ -188,7 +188,7 @@ export class RuntimeController {
       const token = await this.api!.startToken(form.id, form.version);
       if (this.disposed) return;
       if (token.version !== form.version) throw new ApiError('cff_version_conflict', 409, 0, [], token.version);
-      this.pendingStart = { token: token.startToken, key: uuid(), meta: collectMeta(this.options.tracking ?? globalThis.window?.cffTracking, urlSourceKeys(form.schema)), prefill: {}, version: form.version, ...(this.shownToken ? { shownToken: this.shownToken } : {}) };
+      this.pendingStart = { token: token.startToken, key: uuid(), meta: collectMeta({ ...form.tracking, consentGranted: globalThis.window?.cffTracking?.consentGranted === true, ...this.options.tracking }, form.schema), prefill: {}, version: form.version, ...(this.shownToken ? { shownToken: this.shownToken } : {}) };
     }
     const operation = this.pendingStart;
     await this.adopt(await this.api!.start(form.id, operation.version, operation.meta, operation.prefill, operation.token, operation.key, operation.shownToken));

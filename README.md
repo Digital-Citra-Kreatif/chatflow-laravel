@@ -162,6 +162,30 @@ the page cache when a form is published:
 Event::listen('chatflow.form_published', fn ($form) => /* clear your page cache */);
 ```
 
+## Visitor details
+
+A submission keeps where the visitor came from: page, referrer, the first page and campaign of their
+visit, UTM, ad click IDs and the page's query string. It shows under Details and in the CSV export.
+`defaults.privacy.storeMeta` switches it off for the site, "Store tracking details" for one form.
+
+- Query parameters that look like a login, a signed link or a person (token, password, code,
+  signature, email and the like) are never stored, and the rest is capped at 2,000 characters.
+- `privacy.ip` is `anonymized` (default), `full` or `none`.
+- Nothing is stored for a visitor who sends Do Not Track (`privacy.respectDnt`) or Global Privacy Control.
+- Hidden fields and conditions that read the page address always get their value: they are part of the form.
+- `defaults.tracking.days` (default 30) is how long the browser remembers the first page and campaign.
+
+To store details only with consent, turn on `privacy.waitForConsent` (Settings → ChatFlow in the
+Sunrice panel) and let your cookie banner run this on every page once the visitor agrees, before the
+chat starts:
+
+```js
+window.cffTracking = Object.assign(window.cffTracking || {}, { consentGranted: true });
+```
+
+Upgrading: `tracking.enabled` and `tracking.consentRequired` are gone. A config file that has both on
+keeps waiting for consent.
+
 ## Conditional questions
 
 A step's `showIf` holds a condition on earlier answers, for example

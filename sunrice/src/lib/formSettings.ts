@@ -101,7 +101,7 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
     { path: 'settings.limits.total', label: __('Close after this many submissions'), kind: 'number', group: 'general', heading: limits, min: 1 },
     { path: 'settings.limits.closesAt', label: __('Close on'), kind: 'date', group: 'general', heading: limits },
 
-    { path: 'settings.privacy.storeMeta', label: __('Store tracking details (page, referrer, UTM)'), kind: 'toggle', group: 'privacy', heading: privacy, inherited: () => onOff(p.storeMeta) },
+    { path: 'settings.privacy.storeMeta', label: __('Store tracking details'), kind: 'toggle', group: 'privacy', heading: privacy, inherited: () => onOff(p.storeMeta), help: () => __('Page, referrer, landing page, UTM, ad click IDs and the query string. Values that look like a password, code or token are left out.') },
     {
       path: 'settings.privacy.ipMode', label: __('IP addresses'), kind: 'select', group: 'privacy', heading: privacy, inherited: () => p.ipMode,
       options: () => [{ value: 'full', label: __('Store in full') }, { value: 'anonymized', label: __('Store anonymized') }, { value: 'none', label: __('Do not store') }],

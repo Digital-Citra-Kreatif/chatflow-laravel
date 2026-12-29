@@ -23,14 +23,20 @@ export interface ClientMeta {
   pageUrl?: string; pageTitle?: string; referrer?: string; landingPage?: string; landingReferrer?: string;
   utm?: { source?: string; medium?: string; campaign?: string; term?: string; content?: string };
   clickIds?: { gclid?: string; fbclid?: string; msclkid?: string; ttclid?: string };
-  /** Only query parameters the form references (never the full URL). */
+  /** The query parameters the form's hidden fields and conditions read. */
   urlParams?: Record<string, string>;
+  /** The page's query string; the server drops sensitive-looking parameters before storing it. */
+  query?: string;
+  /** The visitor agreed, on a site that waits for consent. */
+  consentGranted?: boolean;
   locale?: string; timezone?: string; screen?: string; stepTimings?: Record<string, number>;
 }
 export interface PublicSchemaEnvelope {
   form: { id: number; title: string; slug: string; version: number; schema: FormSchema;
     appearance: NonNullable<FormSettings['appearance']>; phrases: NonNullable<FormSettings['phrases']>;
     media?: Record<string, { url: string; alt?: string }>;
+    /** Whether and how visitor details may be collected for this form. */
+    tracking?: { enabled: boolean; consentRequired: boolean; respectDnt: boolean; days: number };
     session: { resumeEnabled: boolean; resumePrompt: boolean; resumeDays: number; savePartial: boolean; magicLinks?: { enabled: boolean; whatsapp: boolean };
       /** The session may wait for the visitor's first interaction (nothing shown depends on it). */
       lazyStart?: boolean;

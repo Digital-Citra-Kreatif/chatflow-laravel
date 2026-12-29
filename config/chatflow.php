@@ -64,8 +64,11 @@ return [
 		'privacy'      => [
 			'ip'             => 'anonymized', // full | anonymized | none
 			'storeUserAgent' => false,
+			// Page, referrer, landing page, UTM, ad click IDs and query string. Forms can override it.
 			'storeMeta'      => true,
 			'respectDnt'     => true,
+			// Store visitor details only once your site reports consent (README, "Visitor details").
+			'waitForConsent' => false,
 		],
 		// Automatic deletion by chatflow:sweep. Forms can override these in their
 		// privacy settings. partialDays (int|null) deletes partial and abandoned
@@ -99,11 +102,8 @@ return [
 			'brandColor' => '#262626',
 			'footerText' => '',
 		],
-		'tracking'     => [
-			'enabled'         => false,
-			'consentRequired' => true,
-			'days'            => 30,
-		],
+		// How long the browser remembers the first page and campaign a visitor came from (1-90 days).
+		'tracking'     => [ 'days' => 30 ],
 	],
 
 	/*

@@ -63,13 +63,13 @@ tokens stay in memory. Completion/restart/expiry clear local resume data. Storag
 failures and insecure production HTTP are warned. Offline cached answers can be
 edited, but reconnect must authenticate before saving; submit is never auto-queued.
 
-Attribution is OFF by default. The tracking entry reads
-`window.cffTracking={enabled,consentRequired,consentGranted,days}`; runtime
-`tracking` overrides it. Consent is required when configured; Do Not Track is
-respected by default (`respectDnt:false` explicitly disables that preference). First-touch
-`cff_ft` localStorage lasts 30 days by default (max90), preserving the first
-landing/referrer/UTM/click IDs. URLs lose query/fragment/credentials and individual
-campaign/click values are capped. Disable/revoke clears this entry. No telemetry.
+Visitor details follow the form's `tracking` options in the public envelope
+(`{enabled,consentRequired,respectDnt,days}`); the runtime's `tracking` option overrides them. The page
+reports consent with `window.cffTracking.consentGranted`. First-touch `cff_ft` localStorage lasts 30
+days by default (max 90), preserving the first landing/referrer/UTM/click IDs. URLs lose
+query/fragment/credentials; the page's query string is sent apart and cleaned by the server. When
+details may not be collected, the entry is cleared and only the values the form's own hidden fields and
+conditions read are sent. No telemetry.
 Events `cff:start`, `cff:step`, `cff:complete` contain public identifiers only,
 never answers or credentials.
 

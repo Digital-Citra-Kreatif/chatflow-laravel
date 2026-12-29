@@ -34,7 +34,7 @@ panel's roles (super admins have them all):
 | Permission | Allows |
 | --- | --- |
 | `chatflow.manage-forms` | Forms list, builder, templates, publishing |
-| `chatflow.view-submissions` | The inbox and submission details |
+| `chatflow.view-submissions` | The inbox and submission details, with where the visitor came from |
 | `chatflow.edit-submissions` | Status, read/star, notes, resending emails |
 | `chatflow.delete-submissions` | Trashing and deleting submissions (privileged) |
 | `chatflow.export-submissions` | CSV export (privileged) |

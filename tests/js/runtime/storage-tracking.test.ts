@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionStorage, type SavedSession } from '../../../resources/js/runtime/persistence';
+import { form } from './helpers';
+import type { FormSchema } from '../../../resources/js/shared/contracts';
 import { captureFirstTouch, clearFirstTouch, collectMeta, firstTouchKey, safePageUrl } from '../../../resources/js/tracking';
 
 const now = Date.parse('2026-10-13T00:00:00Z');
@@ -60,5 +62,35 @@ describe('consent-aware first-touch attribution', () => {
   it('reprojects stored attribution instead of forwarding injected/private metadata', () => {
     localStorage.setItem(firstTouchKey, JSON.stringify({ expiresAt: now + 86400000, landingPage: 'https://localhost/start?token=secret', ip: 'private', requestToken: 'private', utm: { source: 'a'.repeat(300), extra: 'private' }, clickIds: { gclid: 'click', secret: 'private' } }));
     const meta = captureFirstTouch({ enabled: true }, localStorage, landing, now); expect(meta.landingPage).toBe('https://localhost/start'); expect(meta.utm?.source?.length).toBe(255); expect(meta).not.toHaveProperty('ip'); expect(meta).not.toHaveProperty('requestToken'); expect(meta.utm).not.toHaveProperty('extra'); expect(meta.clickIds).not.toHaveProperty('secret');
+  });
+  describe('what is sent when a chat starts', () => {
+    const allowed = { enabled: true, consentRequired: false, respectDnt: true, days: 30 };
+    const schema = { ...form().form.schema, steps: [
+      { id: 'h1', key: 'ref', type: 'hidden', label: 'Ref', messages: [], settings: { source: 'url' } },
+      { id: 'h2', key: 'campaign', type: 'hidden', label: 'Campaign', messages: [], settings: { source: 'meta', sourceKey: 'utm_source' } },
+      { id: 'h3', key: 'page_url', type: 'hidden', label: 'Page', messages: [], settings: { source: 'meta' } },
+    ] } as FormSchema;
+    const own = { urlParams: { ref: 'abc' }, utm: { source: 'news' }, pageUrl: 'http://localhost:3000/offer' };
+    beforeEach(() => { history.replaceState(null, '', '/offer?ref=abc&utm_source=news&gclid=click&x-y=1'); });
+    it('has the details and the query string when the form stores them', () => {
+      expect(collectMeta(allowed, schema)).toMatchObject({ ...own, landingPage: own.pageUrl, clickIds: { gclid: 'click' }, query: 'ref=abc&utm_source=news&gclid=click&x-y=1' });
+      expect(collectMeta(allowed, schema)).not.toHaveProperty('consentGranted');
+    });
+    it('has only what the form itself reads when they may not be stored', () => {
+      expect(collectMeta({ ...allowed, enabled: false }, schema)).toEqual(own);
+      expect(collectMeta({ ...allowed, consentRequired: true }, schema)).toEqual(own);
+      vi.stubGlobal('navigator', { doNotTrack: '1' });
+      expect(collectMeta(allowed, schema)).toEqual(own);
+      vi.unstubAllGlobals();
+      expect(localStorage.length).toBe(0);
+      expect(collectMeta({ ...allowed, enabled: false }, form().form.schema)).toEqual({});
+    });
+    it('says so when the visitor agreed on a site that waits for consent', () => {
+      expect(collectMeta({ ...allowed, consentRequired: true, consentGranted: true }, schema)).toMatchObject({ consentGranted: true, landingPage: own.pageUrl });
+    });
+    it('cuts a very long query string between parameters', () => {
+      history.replaceState(null, '', `/offer?a=1&b=${'x'.repeat(2000)}&c=3`);
+      expect(collectMeta(allowed).query).toBe('a=1');
+    });
   });
 });

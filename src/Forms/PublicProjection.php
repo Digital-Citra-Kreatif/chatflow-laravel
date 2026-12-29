@@ -5,6 +5,7 @@ use ChatFlow\Laravel\Fields\Registry;
 use ChatFlow\Laravel\Frontend\Phrases;
 use ChatFlow\Laravel\Security\CookieSources;
 use ChatFlow\Laravel\Support\Hooks;
+use ChatFlow\Laravel\Tracking\Metadata;
 
 final class PublicProjection {
 	/**
@@ -35,6 +36,7 @@ final class PublicProjection {
 				'completion' => array(
 					'review' => in_array( $settings['completion']['review'] ?? 'off', array( 'off', 'button', 'show' ), true ) ? $settings['completion']['review'] ?? 'off' : 'off',
 				),
+				'tracking'   => Metadata::options( $form ),
 				'session'    => array(
 					'resumeEnabled' => ( $session['resumeEnabled'] ?? true ) && ( $session['savePartial'] ?? true ),
 					'resumePrompt'  => $session['resumePrompt'] ?? true,

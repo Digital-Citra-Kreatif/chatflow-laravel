@@ -41,4 +41,5 @@ website.
 **Chat submissions** lists the answers, newest first. Unread ones have a dot. Use the tabs for
 partial and abandoned conversations, and the filters to find someone. Open a submission to
 read the answers or the whole conversation, add a private note, change its status or send
-its emails again. **Export CSV** downloads one form's submissions for a spreadsheet.
+its emails again. **Details** shows where the visitor came from: the page, the campaign and the
+parameters in the address. **Export CSV** downloads one form's submissions for a spreadsheet.
