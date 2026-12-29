@@ -87,7 +87,7 @@ final class ChatFlowPlugin extends BasePlugin {
 			// The tools for AI agents, used with the token's user's permissions.
 			->tools( ...ChatFlowServer::TOOLS )
 			->aiInstructions( ChatFlowServer::INSTRUCTIONS )
-			->docs( 'ChatFlow', dirname( __DIR__, 2 ) . '/docs/sunrice' )
+			->docs( 'ChatFlow', dirname( __DIR__, 2 ) . '/docs' )
 			->guide( 'ChatFlow', dirname( __DIR__, 2 ) . '/guide' );
 	}
 

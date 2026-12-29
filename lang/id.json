@@ -77,7 +77,7 @@
     "This link can’t be used. Start it with https://, tel: or mailto:, or with / for a page on this site.": "Tautan ini tidak bisa dipakai. Awali dengan https://, tel:, atau mailto:, atau dengan / untuk halaman di situs ini.",
     "TikTok click": "Klik TikTok",
     "Time zone": "Zona waktu",
-    "Tracking details, IP address and device are stored only after your cookie banner reports the visitor’s consent. The README shows how to connect it.": "Detail pelacakan, alamat IP, dan perangkat baru disimpan setelah banner cookie Anda melaporkan bahwa pengunjung memberi izin. Cara menghubungkannya ada di README.",
+    "Tracking details, IP address and device are stored only after your cookie banner reports the visitor’s consent. The developer docs show how to connect it (Privacy).": "Detail pelacakan, alamat IP, dan perangkat baru disimpan setelah banner cookie Anda melaporkan bahwa pengunjung memberi izin. Cara menghubungkannya ada di dokumentasi developer (Privacy).",
     "Type the website’s address in full: an answer can only fill in what comes after it.": "Tulis alamat situsnya secara lengkap. Jawaban pengunjung hanya bisa mengisi bagian setelahnya.",
     "Use an https:// address: visitors are not sent to an insecure one.": "Gunakan alamat https://. Pengunjung tidak dialihkan ke alamat yang tidak aman.",
     "Values rules can set and add to (a score, a tag), usable in conditions, and in formulas as variable.key.": "Nilai yang bisa diisi atau ditambah oleh aturan (misalnya skor atau label). Bisa dipakai di kondisi, dan di rumus sebagai variable.key.",

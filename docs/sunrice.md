@@ -1,0 +1,47 @@
+# ChatFlow in the Sunrice panel
+
+With [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) 0.2 or later (PHP 8.4) ChatFlow's admin lives in your panel: the
+forms, the builder, the submissions, the settings, and tools for AI agents.
+
+## Set up
+
+```php
+// app/Providers/AdminPanelProvider.php
+use ChatFlow\Laravel\Sunrice\ChatFlowPlugin;
+
+$panel->plugin(ChatFlowPlugin::make());
+```
+
+```bash
+php artisan sunrice:assets   # publishes the panel's and ChatFlow's built assets
+```
+
+`sunrice:install` finds the plugin and offers to add it for you.
+
+The standalone admin at `/chatflow/admin` keeps working beside it. Turn it off with `CHATFLOW_ADMIN_ENABLED=false`; the link to a
+submission in emails (`{{admin_link}}`) then opens the panel.
+
+## Permissions
+
+| Permission | Allows |
+| --- | --- |
+| `chatflow.manage-forms` | Forms, the builder, templates, publishing |
+| `chatflow.view-submissions` | The inbox, submission details, the dashboard tiles |
+| `chatflow.edit-submissions` | Status, read, star, notes, sending emails again |
+| `chatflow.delete-submissions` | Trashing and deleting submissions (privileged) |
+| `chatflow.export-submissions` | CSV export (privileged) |
+| `chatflow.settings.chatflow` | Settings → ChatFlow (privileged) |
+
+Super admins have them all. Inside the panel only these count: the `viewChatFlow` gate, open to everyone on a local machine,
+is not used.
+
+## What it adds
+
+- **ChatFlow** in the sidebar: Chat forms and Chat submissions, named apart from Sunrice CMS's own Forms and Submissions.
+- **Settings → ChatFlow**: the [defaults](configuration.md#defaults-for-every-form) forms start from: theme, privacy, retention, spam
+  protection with the Turnstile keys, and the emails' sender and look. An empty field follows `config/chatflow.php` and shows its value.
+- **Dashboard**: unread submissions, the latest ones, and a notice when emails could not be sent.
+- **AI access**: [tools for agents](ai-agents.md).
+- **Help → Guide**: a user guide in English and Indonesian. **Help → Developer docs**: these pages.
+
+The panel's words for ChatFlow are English; a part is translated to Indonesian (`lang/id.json`).
