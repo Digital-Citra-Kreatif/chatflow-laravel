@@ -30,6 +30,34 @@ for (const mode of ['inline', 'popup']) {
   });
 }
 
+test('popup: the check can be reached and left with the keyboard alone', async ({ page }) => {
+  const form = await publishForm(page, { schema, settings: { spam: { captcha: 'turnstile' } } });
+  // Like Cloudflare's, this check sits in a frame, which keeps its key presses to itself.
+  await page.route('https://challenges.cloudflare.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: `window.turnstile = {
+    render(container, options) { window.passed = () => options.callback('good-token'); const frame = document.createElement('iframe'); frame.srcdoc = '<button onclick="parent.passed()">I am a person</button>'; container.append(frame); return 'w'; },
+    remove() { document.querySelector('[slot] iframe').remove(); },
+  };` }));
+  await page.goto(`/workbench/embed/${form.id}?mode=popup`);
+  await page.getByRole('button', { name: 'Open chat' }).click();
+  await answer(page);
+  const check = page.frameLocator('[slot] iframe').getByRole('button', { name: 'I am a person' });
+  // The only control of the chat itself while it submits.
+  const close = page.getByRole('button', { name: 'Close chat' });
+  await expect(check).toBeVisible();
+  await close.focus();
+  await page.keyboard.press('Tab');
+  await expect(check).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(check).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ending .bubble')).toHaveText('Bye Ann');
+});
+
 test('a blocked check says so and keeps the answers', async ({ page }) => {
   const form = await publishForm(page, { schema, settings: { spam: { captcha: 'turnstile' } } });
   let blocked = true;

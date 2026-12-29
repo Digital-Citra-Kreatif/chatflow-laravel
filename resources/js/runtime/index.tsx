@@ -210,6 +210,16 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     root.append(wrapper);
     chatRoot = document.createElement('div');
     panel.append(chatRoot, captchaRoot);
+    // The spam check is not ours to focus (Cloudflare's frame), so it counts as its slot, once it has something in it.
+    const focusable = () => [...panel!.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href],slot')].filter(item => (item instanceof HTMLSlotElement ? item.assignedElements()[0]?.hasChildNodes() : item.tabIndex >= 0) && !item.closest('.honeypot,[hidden],[aria-hidden="true"]'));
+    // Catches the focus leaving a check at the end of the pop-up: its frame sends no key events.
+    const guard = document.createElement('span');
+    let steppingBack = false;
+    if (isPopup) {
+      guard.tabIndex = 0;
+      guard.addEventListener('focus', () => { if (!steppingBack) focusable()[0]?.focus(); });
+      panel.append(guard);
+    }
     toggle.addEventListener('click', () => setOpen(panel!.hidden));
     if (placeholderFocused) toggle.focus();
     // Listen on the document so Escape and the popup's Tab trap still work after the focused
@@ -221,12 +231,17 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
         event.preventDefault();
         setOpen(false);
       }
-      if (isPopup && event.key === 'Tab') {
-        const items = [...panel.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href]')].filter(item => item.tabIndex >= 0 && !item.closest('.honeypot,[hidden],[aria-hidden="true"]'));
+      // Inside the spam check the browser moves the focus itself.
+      if (isPopup && event.key === 'Tab' && !event.composedPath().includes(captchaWidget)) {
+        const items = focusable();
         const first = items[0], last = items.at(-1);
         const active = shadow.activeElement;
         if (!first || !last) { event.preventDefault(); panel.focus(); }
-        else if (event.shiftKey && (panel.contains(active) ? active === first || active === panel : true)) { event.preventDefault(); last.focus(); }
+        else if (event.shiftKey && (panel.contains(active) ? active === first || active === panel : true)) {
+          // Only the browser can step back into the check, so start from just behind it.
+          if (last instanceof HTMLSlotElement) { steppingBack = true; guard.focus(); steppingBack = false; }
+          else { event.preventDefault(); last.focus(); }
+        }
         else if (!event.shiftKey && (active === last || !panel.contains(active))) { event.preventDefault(); first.focus(); }
       }
     };
