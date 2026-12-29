@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Mcp\Tools;
 
+use ChatFlow\Laravel\Forms\EditLock;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Mcp\FormTool;
 use ChatFlow\Laravel\Support\Error;
@@ -20,12 +21,12 @@ final class PublishForm extends FormTool {
 	protected function run( Request $request ): Response {
 		$id       = self::whole( $request, 'id' );
 		$revision = self::whole( $request, 'draftRevision' );
-		$blocked  = $this->blocked( $id );
-		if ( $blocked ) {
-			return $blocked;
+		$missing  = $this->missing( $id );
+		if ( $missing ) {
+			return $missing;
 		}
 		$forms = new FormRepository();
-		$form  = $forms->publish( $id, $revision );
+		$form  = EditLock::whileClosed( $id, static fn() => $forms->publish( $id, $revision ) );
 		if ( $form instanceof Error ) {
 			return $this->failed( $form, $forms->getDraft( $id )?->schema() ?? array() );
 		}

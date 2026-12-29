@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Mcp\Tools;
 
+use ChatFlow\Laravel\Forms\EditLock;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Mcp\FormTool;
 use ChatFlow\Laravel\Support\Error;
@@ -19,12 +20,12 @@ final class DeleteForm extends FormTool {
 
 	protected function run( Request $request ): Response {
 		$id      = self::whole( $request, 'id' );
-		$blocked = $this->blocked( $id );
-		if ( $blocked ) {
-			return $blocked;
+		$missing = $this->missing( $id );
+		if ( $missing ) {
+			return $missing;
 		}
 		$forms  = new FormRepository();
-		$result = $forms->trash( $id );
+		$result = EditLock::whileClosed( $id, static fn() => $forms->trash( $id ) );
 		if ( $result instanceof Error ) {
 			return $this->failed( $result );
 		}

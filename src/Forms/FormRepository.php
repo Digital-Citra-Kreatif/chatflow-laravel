@@ -145,7 +145,7 @@ final class FormRepository {
 			// Another form with the same title took the slug at the same moment: choose the next one.
 		} while ( $result instanceof Error && 'cff_slug_taken' === $result->code() && ++$tries < 10 );
 		if ( $result instanceof Form ) {
-			Hooks::action( 'form_published', array( $result ) );
+			Database::afterCommit( static fn() => Hooks::action( 'form_published', array( $result ) ) );
 		}
 		return $result;
 	}

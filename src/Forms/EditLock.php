@@ -9,13 +9,22 @@ final class EditLock {
 	public const WINDOW = 150;
 
 	/**
-	 * Refuses while the form is open in someone's builder, whoever that is, without taking the lock:
-	 * for a change made outside the builder, which would pull the draft from under them.
+	 * Makes a change from outside the builder, which would pull the draft from under whoever has the
+	 * form open there: refused while anyone does. The form's row stays locked until the change is
+	 * stored, so nobody can open the builder in between.
+	 *
+	 * @template T
+	 * @param callable():T $change
+	 * @return T|Error
 	 */
-	public static function free( int $id ): true|Error {
-		$until = Database::query( 'forms' )->where( 'id', $id )->whereNotNull( 'locked_by' )->value( 'locked_until' );
-		$wait  = null === $until ? 0 : (int) strtotime( $until . ' UTC' ) - time();
-		return $wait <= 0 ? true : Database::error( 'cff_form_locked', 'The form is open in the builder.', 409, array( 'retryAfter' => $wait ) );
+	public static function whileClosed( int $id, callable $change ): mixed {
+		return Database::transaction(
+			static function () use ( $id, $change ): mixed {
+				$row  = Database::query( 'forms' )->where( 'id', $id )->lockForUpdate()->first( array( 'locked_by', 'locked_until' ) );
+				$wait = isset( $row->locked_by, $row->locked_until ) ? (int) strtotime( $row->locked_until . ' UTC' ) - time() : 0;
+				return $wait <= 0 ? $change() : Database::error( 'cff_form_locked', 'The form is open in the builder.', 409, array( 'retryAfter' => $wait ) );
+			}
+		);
 	}
 
 	public static function acquire( int $id ): true|Error {

@@ -2,7 +2,6 @@
 namespace ChatFlow\Laravel\Mcp;
 
 use ChatFlow\Laravel\Admin\FormsList;
-use ChatFlow\Laravel\Forms\EditLock;
 use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Support\Error;
@@ -56,8 +55,8 @@ abstract class FormTool extends Tool {
 		) );
 	}
 
-	/** Why an agent may not change this form now, or null when it may. */
-	protected function blocked( int $id ): ?Response {
+	/** Why there is no form to change, or null when there is. */
+	protected function missing( int $id ): ?Response {
 		$form = ( new FormRepository() )->getDraft( $id, true );
 		if ( ! $form ) {
 			return Response::error( "There is no form {$id}. chatflow_list_forms lists them." );
@@ -65,8 +64,7 @@ abstract class FormTool extends Tool {
 		if ( 'trash' === $form->status() ) {
 			return Response::error( "Form {$id} is in the trash. Restore it first with chatflow_restore_form." );
 		}
-		$lock = EditLock::free( $id );
-		return $lock instanceof Error ? $this->failed( $lock ) : null;
+		return null;
 	}
 
 	/**

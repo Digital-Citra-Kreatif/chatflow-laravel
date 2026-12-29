@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Mcp\Tools;
 
+use ChatFlow\Laravel\Forms\EditLock;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Forms\Patch;
 use ChatFlow\Laravel\Mcp\FormTool;
@@ -29,16 +30,17 @@ final class UpdateForm extends FormTool {
 			return Response::error( 'title must not be empty.' );
 		}
 		$revision = self::whole( $request, 'draftRevision' );
-		$blocked  = $this->blocked( $id );
-		if ( $blocked ) {
-			return $blocked;
+		$missing  = $this->missing( $id );
+		if ( $missing ) {
+			return $missing;
 		}
 		$forms = new FormRepository();
 		$draft = $forms->getDraft( $id );
 		// Changes for another revision may name items that are not there any more: the conflict comes first.
-		$current = $draft->draftRevision() === $revision;
-		$schema  = $current ? Patch::apply( $draft->schema(), $changes['schema'], 'schema' ) : $draft->schema();
-		$form    = $forms->saveDraft( $id, $schema, $current ? Patch::apply( $draft->settings(), $changes['settings'], 'settings' ) : $draft->settings(), $revision, null === $title ? null : (string) $title );
+		$current  = $draft->draftRevision() === $revision;
+		$schema   = $current ? Patch::apply( $draft->schema(), $changes['schema'], 'schema' ) : $draft->schema();
+		$settings = $current ? Patch::apply( $draft->settings(), $changes['settings'], 'settings' ) : $draft->settings();
+		$form     = EditLock::whileClosed( $id, static fn() => $forms->saveDraft( $id, $schema, $settings, $revision, null === $title ? null : (string) $title ) );
 		if ( $form instanceof Error ) {
 			return $this->failed( $form, $schema );
 		}

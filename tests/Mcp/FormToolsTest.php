@@ -15,6 +15,7 @@ use ChatFlow\Laravel\Mcp\Tools\RestoreForm;
 use ChatFlow\Laravel\Mcp\Tools\UpdateForm;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Templates\Templates;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -160,6 +161,21 @@ final class FormToolsTest extends McpTestCase {
 		$this->travel( EditLock::WINDOW + 1 )->seconds();
 		Database::query( 'forms' )->where( 'id', $form->id() )->update( array( 'locked_until' => gmdate( 'Y-m-d H:i:s', time() - 1 ) ) );
 		$this->ok( UpdateForm::class, $about + array( 'title' => 'Mine' ) );
+	}
+
+	/** Nobody can open the builder between the check and the change, and the app hears of a new version once it is stored. */
+	public function test_the_builder_lock_is_checked_in_the_transaction_of_the_change(): void {
+		$form   = $this->form();
+		$level  = DB::transactionLevel();
+		$during = EditLock::whileClosed( $form->id(), static fn(): int => DB::transactionLevel() );
+		$this->assertSame( $level + 1, $during );
+		$told = null;
+		Event::listen( 'chatflow.form_published', static function () use ( &$told ): void {
+			$told = DB::transactionLevel();
+		} );
+		$this->allow( 'chatflow.manage-forms' );
+		$this->ok( PublishForm::class, array( 'id' => $form->id(), 'draftRevision' => $form->draftRevision() ) );
+		$this->assertSame( $level, $told );
 	}
 
 	public function test_permissions_and_read_only_tokens(): void {
