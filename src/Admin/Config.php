@@ -8,6 +8,7 @@ use ChatFlow\Laravel\Frontend\Phrases;
 use ChatFlow\Laravel\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 
 /** Builds window.cffAdmin for the admin React apps (the plugin's AdminModule::config()). */
 final class Config {
@@ -55,7 +56,8 @@ final class Config {
 			// Languages a form can be set to (lang/vendor/chatflow/{locale} adds more).
 			'languages'     => Phrases::languages(),
 			'capabilities'  => $caps,
-			'adminUrl'      => route( 'chatflow.admin.index' ),
+			// The Sunrice panel, which also works with the standalone admin off, sets its own.
+			'adminUrl'      => Route::has( 'chatflow.admin.index' ) ? route( 'chatflow.admin.index' ) : '',
 			'siteUrl'       => url( '/' ) . '/',
 			'timezone'      => (string) config( 'app.timezone', 'UTC' ),
 			'themeFrontend' => (object) array(),
