@@ -224,6 +224,17 @@ describe('replay-driven visitor controller', () => {
       expect(controller.state).toMatchObject({ phase: 'ready', error: null, answers: { name: 'Ada' }, activeId: 'review' });
       expect(controller.state.form?.form.version).toBe(2);
     });
+    it('does not change the question while the visitor is typing', async () => {
+      const [intro, name, review] = form().form.schema.steps;
+      const network = republished([intro!, { id: 'city', key: 'city', type: 'short_text', label: 'City', messages: ['Which city?'] }, name!, review!]);
+      const controller = new RuntimeController({ form: cached() }, network.api);
+      await controller.initialize(); await controller.answer(null);
+      controller.engage(); await new Promise(resolve => setTimeout(resolve, 20)); controller.engage();
+      expect(controller.state).toMatchObject({ phase: 'ready', error: null, activeId: 'name' });
+      expect(network.fetcher).toHaveBeenCalledTimes(1);
+      await controller.answer('Ada');
+      expect(controller.activeStep?.key).toBe('city');
+    });
     it('starts at once with the current version when the form does not wait for the visitor', async () => {
       const controller = new RuntimeController({ form: form() }, republished().api);
       await controller.initialize();
@@ -427,6 +438,15 @@ describe('replay-driven visitor controller', () => {
     await controller.restart(); controller.prefillAnswers({ name: 'Changed' }); controller.edit('name');
     network.deny('none'); await controller.retry(); const successful = network.fetcher.mock.calls.filter(([url]) => String(url).endsWith('/submit')).at(-1);
     expect(successful?.[1]?.body).toBe(failed[0]?.[1]?.body); expect(successful?.[1]?.headers).toEqual(failed[0]?.[1]?.headers); expect(controller.state.phase).toBe('done');
+  });
+  it('starts over after a submission is refused because the session expired', async () => {
+    const network = server(); const base = network.fetcher.getMockImplementation()!;
+    const controller = new RuntimeController({ form: form() }, network.api);
+    await controller.initialize(); await controller.answer(null); await controller.answer('Ada'); await controller.answer(null);
+    network.fetcher.mockImplementation(async (input, init) => String(input).endsWith('/submit') ? response({ code: 'cff_session_expired', data: { status: 410 } }, 410) : base(input, init));
+    await controller.submit(''); expect(controller.state.error).toBe('expired');
+    await controller.restart();
+    expect(controller.state).toMatchObject({ phase: 'ready', error: null, answers: {}, activeId: 'intro' });
   });
   it('start-over closes the old session and obtains a fresh start token/session', async () => {
     const network = server(); const controller = new RuntimeController({ form: form() }, network.api);

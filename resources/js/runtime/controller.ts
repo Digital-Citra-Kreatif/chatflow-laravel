@@ -33,6 +33,8 @@ export class RuntimeController {
   // Forms the server marks lazyStart begin their session on the visitor's first interaction.
   private lazy = false;
   private starting: Promise<void> | null = null;
+  // A newer version was published since this page was cached. The visitor may be typing: switch with their answer.
+  private outdated = false;
   private latest: PublicForm | null = null;
   private stepStarted = Date.now();
   private timings: Record<string, number> = {};
@@ -167,6 +169,7 @@ export class RuntimeController {
           // The page came from a cache and the form was published again since: go on with the current version.
           if (!(error instanceof ApiError) || error.code !== 'cff_version_conflict') throw error;
           this.pendingStart = null;
+          this.outdated = quiet; if (quiet) return;
           this.state.form = this.latest = await this.api!.form(this.state.form!.form.id, error.version);
           allowFieldTypes(this.state.form.features?.fieldTypes ?? []);
           this.prefill = { ...readPrefill(globalThis.location?.search ?? '', this.state.form.form.schema), ...this.prefill };
@@ -192,10 +195,14 @@ export class RuntimeController {
   }
   /** The visitor typed in or touched the chat: start a lazy session now, ahead of the first answer. */
   engage(): void {
-    if (this.lazy && !this.session && !this.starting && !this.state.error && !this.state.busy) void this.ensureSession();
+    if (this.lazy && !this.session && !this.starting && !this.outdated && !this.state.error && !this.state.busy) void this.startQuietly();
   }
-  private ensureSession(): Promise<void> {
+  private startQuietly(): Promise<void> {
     return this.starting ??= this.start(true).finally(() => { this.starting = null; });
+  }
+  private async ensureSession(): Promise<void> {
+    if (!this.outdated) await this.startQuietly();
+    if (this.outdated) await this.start();
   }
   async continueSaved(): Promise<void> {
     this.state.phase = this.state.path?.errors.length ? 'error' : 'ready'; this.notify(); this.event('cff:start', { resumed: true });
@@ -508,6 +515,8 @@ export class RuntimeController {
             : api.status === 422
               ? validationMessage
               : 'error';
+    // The server refused the submission for good: "Start over" is the way on.
+    if (['expired', 'versionConflict'].includes(this.state.error)) this.pending = null;
     if (api.status === 409 && api.code !== 'cff_version_conflict' && !api.code.includes('pending') && !api.code.includes('idempotency')) this.state.conflict = true;
     if (api.status === 422) {
       this.pending = null; this.submittedOnce = false; this.state.fieldError = 'invalid';
