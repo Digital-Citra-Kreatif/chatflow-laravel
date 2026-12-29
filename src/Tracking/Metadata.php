@@ -167,8 +167,8 @@ final class Metadata {
 				$result[ $key ] = self::sanitizeText( $input[ $key ] );
 			}
 		}
-		// Browsers also report older names (Asia/Calcutta) and "Etc/Unknown": never a reason to refuse the chat.
-		if ( isset( $result['timezone'] ) && ! in_array( $result['timezone'], timezone_identifiers_list( \DateTimeZone::ALL_WITH_BC ), true ) ) {
+		// Browsers also report names this server may not know (Asia/Calcutta): only the shape is checked.
+		if ( isset( $result['timezone'] ) && ( 'Etc/Unknown' === $result['timezone'] || ! preg_match( '#^[A-Za-z][\w+-]*(/[\w+-]+)*$#D', $result['timezone'] ) ) ) {
 			unset( $result['timezone'] );
 		}
 		return $result;
