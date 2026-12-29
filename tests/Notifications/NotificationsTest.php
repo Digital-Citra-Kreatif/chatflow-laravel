@@ -258,6 +258,26 @@ final class NotificationsTest extends AdminTestCase {
 	}
 
 	/** A custom queued action that fails is tried again on the same schedule as an email. */
+	public function test_previews_and_test_sends_use_the_filtered_payload(): void {
+		$this->signIn();
+		$form       = $this->published( self::notifications() );
+		$submission = $this->submission( $form );
+		$name       = $submission->answers()['name'];
+		ChatFlow::filter(
+			'submission_payload',
+			static function ( array $payload ): array {
+				$payload['answers']['name'] = 'Hidden';
+				return $payload;
+			}
+		);
+		$body    = array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'submissionId' => $submission->id() );
+		$preview = $this->api( 'POST', 'notifications/preview', $body )->assertOk();
+		$this->assertSame( 'New entry from Hidden on Contact form', $preview->json( 'subject' ) );
+		$this->api( 'POST', 'notifications/test', $body + array( 'to' => 'tester@example.org' ) )->assertOk();
+		$this->assertSame( 'New entry from Hidden on Contact form', $this->sent()[0]->getSubject() );
+		$this->assertStringNotContainsString( $name, (string) $this->sent()[0]->getHtmlBody() );
+	}
+
 	public function test_an_outdated_cookie_field_is_never_in_a_test_send(): void {
 		$this->signIn();
 		$form              = $this->published( self::notifications() );

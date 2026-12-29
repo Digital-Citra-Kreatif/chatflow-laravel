@@ -163,7 +163,7 @@ final class Notifications {
 				$answers[ $step['key'] ] = Payload::jsonValue( $given[ $step['key'] ] ?? $value );
 			}
 		}
-		return new Submission(
+		$sample = new Submission(
 			array(
 				'id'           => 0,
 				'uuid'         => (string) Str::uuid(),
@@ -180,6 +180,7 @@ final class Notifications {
 			),
 			$form
 		);
+		return Payload::freeze( Payload::build( $sample, $form ), $sample->storage(), $form );
 	}
 
 	/** @return array{channel:string,notification:array<string,mixed>}|null */

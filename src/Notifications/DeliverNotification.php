@@ -2,10 +2,9 @@
 namespace ChatFlow\Laravel\Notifications;
 
 use ChatFlow\Laravel\Forms\FormRepository;
+use ChatFlow\Laravel\Integrations\Payload;
 use ChatFlow\Laravel\Security\CookieSources;
 use ChatFlow\Laravel\Submissions\Repository;
-use ChatFlow\Laravel\Submissions\Submission;
-use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Hooks;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -61,23 +60,7 @@ final class DeliverNotification implements ShouldQueue {
 		if ( ! $stored || in_array( $stored->status(), array( 'trash', 'spam' ), true ) ) {
 			return 'cancelled';
 		}
-		$data       = array_merge(
-			$stored->storage(),
-			array(
-				'_cff_payload_frozen' => true,
-				'id'                  => (int) $row['submission_id'],
-				'uuid'                => $payload['submission']['uuid'],
-				'form_id'             => $form->id(),
-				'form_version'        => $form->version(),
-				'status'              => $payload['submission']['status'],
-				'answers'             => Database::json( (object) ( $payload['answers'] ?? array() ) ),
-				'meta'                => Database::json( (object) ( $payload['meta'] ?? array() ) ),
-				'ending_id'           => $payload['submission']['ending'] ?? '',
-				'created_at'          => ( new \DateTimeImmutable( $payload['submission']['created_at'] ) )->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
-				'duration_ms'         => $payload['submission']['duration_ms'],
-			)
-		);
-		$submission = new Submission( $data, $form );
+		$submission = Payload::freeze( $payload, $stored->storage(), $form );
 		if ( 'async' === $row['channel'] ) {
 			return Hooks::action( 'submission_completed_async', array( $submission, $form ) ) ? 'sent' : 'hook_exception';
 		}
