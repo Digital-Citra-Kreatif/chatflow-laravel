@@ -34,11 +34,10 @@ final class IpResolver {
 			return $remote;
 		}
 		$request = new Request( array(), array(), array(), array(), array(), $server );
-		if ( $request->isFromTrustedProxy() ) {
-			$hops = $request->getClientIps(); // Nearest first, without the trusted proxies.
-		} else {
-			$forwarded = self::inRanges( $remote, self::PRIVATE_RANGES ) && empty( $server['HTTP_X_FORWARDED_FOR'] ) ? ( $server['HTTP_X_REAL_IP'] ?? '' ) : ( $server['HTTP_X_FORWARDED_FOR'] ?? '' );
-			$hops      = array( $remote, ...self::chain( $forwarded ) );
+		// Nearest first; Laravel leaves out the proxies it trusts.
+		$hops = $request->isFromTrustedProxy() ? $request->getClientIps() : array( $remote, ...self::chain( $server['HTTP_X_FORWARDED_FOR'] ?? '' ) );
+		if ( empty( $server['HTTP_X_FORWARDED_FOR'] ) && array( $remote ) === array_map( self::normalize( ... ), $hops ) && self::inRanges( $remote, self::PRIVATE_RANGES ) ) {
+			$hops[] = $server['HTTP_X_REAL_IP'] ?? '';
 		}
 		foreach ( $hops as $hop ) {
 			$ip = self::normalize( $hop );

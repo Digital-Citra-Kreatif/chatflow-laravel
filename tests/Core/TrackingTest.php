@@ -105,6 +105,7 @@ final class TrackingTest extends TestCase {
 			'local nginx'                             => array( $server( '127.0.0.1', "1.1.1.1, $visitor" ), $visitor ),
 			'local nginx, forged Cloudflare header'   => array( $server( '127.0.0.1', "$cloudflare, $visitor", '1.1.1.1' ), $visitor ),
 			'local nginx with X-Real-IP'              => array( array( 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_REAL_IP' => $visitor ), $visitor ),
+			'trusted local nginx with X-Real-IP'      => array( array( 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_REAL_IP' => $visitor ), $visitor, array( '127.0.0.1' ) ),
 			'Cloudflare'                              => array( $server( $cloudflare, $visitor, $visitor ), $visitor ),
 			'Cloudflare, then local nginx'            => array( $server( '127.0.0.1', "$visitor, $cloudflare", $visitor ), $visitor ),
 			'Cloudflare, nginx keeps only its client' => array( $server( '127.0.0.1', $cloudflare, $visitor ), $visitor ),
