@@ -289,7 +289,7 @@ CHATFLOW_TEST_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5432 DB_DATABASE=chatfl
   DB_USERNAME=... DB_PASSWORD=... vendor/bin/phpunit --testsuite ChatFlow
 ```
 
-CI (`.github/workflows/tests.yml`) runs all of this on every pull request: PHPUnit on
+CI (`.github/workflows/tests.yml`) runs on every pull request: PHPUnit with SQLite, on
 PHP 8.3 without the panel and on 8.4 with it, the typecheck, Vitest and both builds
 (failing when the committed `dist/` isn't what the sources build), and Playwright.
 
