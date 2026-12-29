@@ -150,30 +150,6 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertSame( 'contact-form-3', $this->forms->publish( $third->id(), 1 )->slug() );
 	}
 
-	public function testPublishTakesTheNextSlugWhenAnotherFormGetsItFirst(): void {
-		$form  = $this->forms->create( 'Contact form', self::schema() );
-		$other = $this->forms->create( 'Contact form', self::schema() );
-		$raced = false;
-		// The other form gets the slug after this one saw it free (and gives it back when this try is rolled back).
-		Database::query( 'forms' )->getConnection()->beforeExecuting(
-			static function ( string $query ) use ( &$raced, $other ): void {
-				if ( ! $raced && preg_match( '/^insert into \S*form_versions/', $query ) ) {
-					$raced = true;
-					Database::query( 'forms' )->where( 'id', $other->id() )->update( array( 'slug' => 'contact-form' ) );
-				}
-			}
-		);
-		$published = array();
-		Event::listen( 'chatflow.form_published', static function ( Form $form ) use ( &$published ): void {
-			$published[] = $form->slug();
-		} );
-		$result = $this->forms->publish( $form->id(), 1 );
-		$this->assertTrue( $raced );
-		$this->assertInstanceOf( Form::class, $result );
-		$this->assertSame( 1, $result->version() );
-		$this->assertSame( array( $result->slug() ), $published );
-	}
-
 	public function testPublishRejectsDisabledFieldTypes(): void {
 		$schema             = self::schema();
 		$schema['steps'][1] = array(
@@ -273,6 +249,30 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertSame( '', $hook['secret'] );
 		$this->assertArrayNotHasKey( 'headers', $hook );
 		$this->assertSame( 'cff_form_not_found', $this->forms->duplicate( 999 )->code() );
+	}
+
+	public function testPublishTakesTheNextSlugWhenAnotherFormGetsItFirst(): void {
+		$form  = $this->forms->create( 'Contact form', self::schema() );
+		$other = $this->forms->create( 'Contact form', self::schema() );
+		$raced = false;
+		// The other form gets the slug after this one saw it free (and gives it back when this try is rolled back).
+		Database::query( 'forms' )->getConnection()->beforeExecuting(
+			static function ( string $query ) use ( &$raced, $other ): void {
+				if ( ! $raced && preg_match( '/^insert into \S*form_versions/', $query ) ) {
+					$raced = true;
+					Database::query( 'forms' )->where( 'id', $other->id() )->update( array( 'slug' => 'contact-form' ) );
+				}
+			}
+		);
+		$published = array();
+		Event::listen( 'chatflow.form_published', static function ( Form $form ) use ( &$published ): void {
+			$published[] = $form->slug();
+		} );
+		$result = $this->forms->publish( $form->id(), 1 );
+		$this->assertTrue( $raced );
+		$this->assertInstanceOf( Form::class, $result );
+		$this->assertSame( 1, $result->version() );
+		$this->assertSame( array( $result->slug() ), $published );
 	}
 
 	public function testPaginateFilters(): void {
