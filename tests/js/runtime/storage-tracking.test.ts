@@ -85,6 +85,13 @@ describe('consent-aware first-touch attribution', () => {
       expect(localStorage.length).toBe(0);
       expect(collectMeta({ ...allowed, enabled: false }, form().form.schema)).toEqual({});
     });
+    it('keeps the first visit for other forms when one form stores nothing, and forgets it when the visitor refuses', () => {
+      collectMeta(allowed, schema);
+      expect(collectMeta({ ...allowed, enabled: false }, schema)).toEqual(own);
+      expect(localStorage.getItem(firstTouchKey)).not.toBeNull();
+      collectMeta({ ...allowed, consentRequired: true }, schema);
+      expect(localStorage.getItem(firstTouchKey)).toBeNull();
+    });
     it('says so when the visitor agreed on a site that waits for consent', () => {
       expect(collectMeta({ ...allowed, consentRequired: true, consentGranted: true }, schema)).toMatchObject({ consentGranted: true, landingPage: own.pageUrl });
     });

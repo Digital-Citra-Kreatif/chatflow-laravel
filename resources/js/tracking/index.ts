@@ -64,7 +64,8 @@ export function safePageUrl(raw: string): string {
   try { const url = new URL(raw); if (!['http:', 'https:'].includes(url.protocol)) return ''; return `${url.origin}${url.pathname}`.slice(0, 2000); } catch { return ''; }
 }
 export function captureFirstTouch(options: TrackingOptions = {}, storage = safeLocalStorage(), environment = { href: globalThis.location?.href ?? '', referrer: globalThis.document?.referrer ?? '' }, now = Date.now()): ClientMeta {
-  if (!permitted(options)) { clearFirstTouch(storage); return {}; }
+  // The visitor's refusal clears what the browser remembers. One form's switch does not: other forms use it too.
+  if (!permitted(options)) { if (options.enabled) clearFirstTouch(storage); return {}; }
   try {
     const saved: unknown = JSON.parse(storage?.getItem(firstTouchKey) ?? 'null');
     if (saved && typeof saved === 'object' && Number((saved as FirstTouch).expiresAt) > now && Number((saved as FirstTouch).expiresAt) <= now + 90 * 86400000) return project(saved as FirstTouch);
@@ -97,10 +98,9 @@ function pageQuery(): string {
 }
 export function collectMeta(options: TrackingOptions = {}, schema?: FormSchema): ClientMeta {
   const allowed = permitted(options);
-  if (!allowed) clearFirstTouch();
   const environment = { href: globalThis.location?.href ?? '', referrer: globalThis.document?.referrer ?? '' };
   const meta: ClientMeta = {
-    ...(allowed ? captureFirstTouch(options) : currentTouch(environment)),
+    ...currentTouch(environment), ...captureFirstTouch(options),
     pageTitle: globalThis.document?.title?.slice(0, 500) ?? '', pageUrl: safePageUrl(environment.href), referrer: safePageUrl(environment.referrer),
     locale: globalThis.navigator?.language?.slice(0, 32) ?? '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   };
