@@ -150,6 +150,15 @@ final class FormRepositoryTest extends TestCase {
 		$this->assertSame( 'contact-form-3', $this->forms->publish( $third->id(), 1 )->slug() );
 	}
 
+	public function testAVersionFollowsDraftChangesAndDeletion(): void {
+		$form = $this->publishedForm();
+		$this->assertSame( $form->draftRevision(), $this->forms->getVersion( $form->id(), 1 )->draftRevision() );
+		$draft = $this->forms->saveDraft( $form->id(), self::schema(), array(), $form->draftRevision() );
+		$this->assertSame( $draft->draftRevision(), $this->forms->getVersion( $form->id(), 1 )->draftRevision() );
+		$this->assertTrue( $this->forms->deleteForever( $form->id() ) );
+		$this->assertNull( $this->forms->getVersion( $form->id(), 1 ) );
+	}
+
 	public function testPublishRejectsDisabledFieldTypes(): void {
 		$schema             = self::schema();
 		$schema['steps'][1] = array(
