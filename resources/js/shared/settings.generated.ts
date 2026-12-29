@@ -852,6 +852,27 @@ export interface ChatFlowPrivateFormSettingsV1 {
        * Extra space below the launcher button and pop-up toggle, in pixels (to clear cookie bars).
        */
       bottomOffset?: number | null;
+      /**
+       * The pages a launcher or pop-up shows on: all, only those in pages, or all except those in pages.
+       */
+      showOn?: "all" | "only" | "except";
+      /**
+       * Page paths for showOn, /blog/* for a whole section. ShowOn.php checks the format and the limits.
+       */
+      pages?: string[];
+      /**
+       * What visitors see in the launcher's place on the pages showOn leaves out.
+       */
+      elsewhere?: {
+        show?: "nothing" | "button";
+        label?: string;
+        /**
+         * A path on the site, or an https:, mailto: or tel: link (ShowOn.php).
+         */
+        url?: string;
+        icon?: "whatsapp" | "phone" | "email" | "chat" | "none";
+        newTab?: boolean;
+      };
       enabled?: boolean;
       /**
        * @maxItems 500

@@ -54,4 +54,13 @@ describe('form settings', () => {
     expect(value('settings.privacy.storeMeta')).toBe(false);
     expect(value('settings.privacy.respectDnt')).toBeUndefined();
   });
+
+  it('offers the page list and the button for other pages only when they apply', () => {
+    const shown = (launcher: object) => formSettingSections('general')[0]!.settings
+      .filter((setting) => setting.when && setting.when({ settings: { display: { launcher } } })).map((setting) => setting.path.replace('settings.display.launcher.', ''));
+    expect(shown({})).toEqual([]);
+    expect(shown({ showOn: 'all', elsewhere: { show: 'button' } })).toEqual([]);
+    expect(shown({ showOn: 'only' })).toEqual(['pages', 'elsewhere.show']);
+    expect(shown({ showOn: 'except', elsewhere: { show: 'button' } })).toEqual(['pages', 'elsewhere.show', 'elsewhere.label', 'elsewhere.url', 'elsewhere.icon', 'elsewhere.newTab']);
+  });
 });

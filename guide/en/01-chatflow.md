@@ -37,6 +37,41 @@ until you publish again; the badge says **Unpublished changes** meanwhile.
 The **Share** tab has the form's link, a QR code and the code a developer pastes into the
 website.
 
+## Choosing the pages the chat shows on
+
+A chat button or pop-up normally shows on every page of the website. To limit it, open
+**Settings → General** and find **Show on**:
+
+- **All pages**: everywhere.
+- **Only these pages**: just the pages you list.
+- **All pages except these**: everywhere but the pages you list.
+
+Write one page address per line. You can also paste the full link from your browser.
+
+| You write | The page |
+| --- | --- |
+| `/` | the homepage |
+| `/pricing` | the page yoursite.com/pricing |
+| `/blog/*` | yoursite.com/blog and everything under it |
+
+If your site has two languages, each has its own address: add both `/pricing` and `/en/pricing`.
+
+**On other pages** decides what visitors see where the chat isn't shown: **Nothing**, or a
+**Custom button** in the same corner. For a WhatsApp button:
+
+1. **Button label**: `Ask us on WhatsApp`.
+2. **Button link**: `https://wa.me/` followed by your number with the country code, such as
+   `https://wa.me/6281234567890`. An email (`mailto:`), phone (`tel:`) or page link works too.
+3. **Button icon**: WhatsApp. Choose **No icon, show the label** to show the text instead.
+4. Switch on **Open the link in a new tab** if visitors should keep your page open.
+
+Then click **Publish**. Good to know:
+
+- A developer places the chat in the website's layout once; after that you choose the pages here.
+- A visitor who leaves for a page without the chat keeps their answers and can carry on later.
+- A form placed inside a page, and the form's own link, always show.
+- A button on your site made to open the chat works on every page.
+
 ## Reading submissions
 
 **Chat submissions** lists the answers, newest first. Unread ones have a dot. Use the tabs for

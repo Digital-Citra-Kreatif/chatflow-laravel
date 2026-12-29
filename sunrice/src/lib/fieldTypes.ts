@@ -39,7 +39,7 @@ export function acceptsInput(type: string): boolean {
   return !['statement', 'summary', 'media', 'hidden', 'calculated'].includes(type);
 }
 
-export type SettingKind = 'text' | 'textarea' | 'number' | 'date' | 'toggle' | 'select' | 'checklist' | 'list' | 'color';
+export type SettingKind = 'text' | 'textarea' | 'number' | 'date' | 'toggle' | 'select' | 'checklist' | 'list' | 'color' | 'pages' | 'link';
 
 export interface SettingDescriptor {
   /** Dotted path into the step: "placeholder", "settings.unit", "validation.minLength", "settings.media.url". */
@@ -61,7 +61,11 @@ export interface SettingDescriptor {
    * offer "Site default" as a third choice, and other controls show it as a placeholder.
    */
   inherited?: () => string | number | boolean | undefined;
-  /** For number inputs: bounds. */
+  /** Whether the setting is offered for the step or form as it is; always when left out. */
+  when?: (target: unknown) => boolean;
+  /** For links, applied when the field is left: what is wrong with one, or ''. */
+  validate?: (value: string) => string;
+  /** For number inputs: bounds; for text, max is the longest it may be. */
   min?: number;
   max?: number;
 }

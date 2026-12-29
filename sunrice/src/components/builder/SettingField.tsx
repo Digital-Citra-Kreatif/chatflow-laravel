@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@imajiner/admin-sdk/ui';
+import { CommitInput } from '@/components/builder/CommitInput';
+import { readPages } from '@chatflow/builder/showOn';
 import { getPath, setPath, type SettingDescriptor } from '@/lib/fieldTypes';
 import { __, sprintf } from '@/lib/i18n';
 
@@ -66,6 +68,10 @@ export function SettingField<T>({ target, setting, onChange }: { target: T; sett
     );
   }
 
+  if (setting.kind === 'link') {
+    return <CommitInput label={setting.label} value={String(raw ?? '')} validate={(next) => setting.validate?.(next.trim()) ?? ''} onCommit={(next) => set(next.trim())} {...(help ? { help } : {})} />;
+  }
+
   const placeholder = setting.inherited ? siteDefault
     : setting.fallback !== undefined && typeof setting.fallback !== 'object' ? String(setting.fallback) : undefined;
 
@@ -81,6 +87,8 @@ export function SettingField<T>({ target, setting, onChange }: { target: T; sett
         </Select>
       ) : setting.kind === 'textarea' ? (
         <Textarea id={id} rows={3} value={String(raw ?? '')} placeholder={placeholder} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => set(event.target.value)} />
+      ) : setting.kind === 'pages' ? (
+        <PagesInput id={id} pages={Array.isArray(raw) ? raw : []} onChange={set} />
       ) : setting.kind === 'number' ? (
         <NumberInput id={id} value={typeof raw === 'number' ? raw : undefined} placeholder={placeholder} min={setting.min} max={setting.max} onChange={set} />
       ) : setting.kind === 'list' ? (
@@ -95,7 +103,7 @@ export function SettingField<T>({ target, setting, onChange }: { target: T; sett
           <Input id={id} value={String(raw ?? '')} placeholder={placeholder ?? __('Default')} onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(event.target.value)} />
         </div>
       ) : (
-        <Input id={id} type={setting.kind === 'date' ? 'date' : 'text'} value={String(raw ?? '')} placeholder={placeholder}
+        <Input id={id} type={setting.kind === 'date' ? 'date' : 'text'} value={String(raw ?? '')} placeholder={placeholder} maxLength={setting.max}
           onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(setting.upper ? event.target.value.toUpperCase() : event.target.value)} />
       )}
     </Field>
@@ -109,6 +117,29 @@ function Field({ id, label, help, children }: { id: string; label: string; help?
       {children}
       {help && <p className="cf:text-xs cf:text-muted-foreground">{help}</p>}
     </div>
+  );
+}
+
+/** Page addresses, one per line: applied when the box is left, so a half-typed one is never saved. */
+function PagesInput({ id, pages, onChange }: { id: string; pages: string[]; onChange: (pages: string[] | undefined) => void }) {
+  const saved = pages.join('\n');
+  const [text, setText] = useState(saved);
+  const [problem, setProblem] = useState('');
+  useEffect(() => { setText(saved); setProblem(''); }, [saved]);
+  const commit = () => {
+    const next = readPages(text);
+    setProblem(next.problem);
+    if (next.problem) return;
+    setText(next.pages.join('\n'));
+    if (next.pages.join('\n') !== saved) onChange(next.pages.length ? next.pages : undefined);
+  };
+  return (
+    <>
+      <Textarea id={id} rows={4} value={text} placeholder={'/\n/pricing\n/blog/*'} spellCheck={false} autoCapitalize="none"
+        aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${id}-problem` : undefined}
+        onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value)} onBlur={commit} />
+      {problem && <p id={`${id}-problem`} role="alert" className="cf:text-xs cf:text-destructive">{problem}</p>}
+    </>
   );
 }
 

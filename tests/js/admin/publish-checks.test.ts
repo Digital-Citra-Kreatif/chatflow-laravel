@@ -92,4 +92,12 @@ describe('checks before publishing', () => {
     expect(publishChecks(off, '', false, 'turnstile')).toEqual([]);
     expect(publishChecks(form, '', true)).toEqual([]);
   });
+  it('says when “Show on” has no page yet, or its button is not complete', () => {
+    const launcher = (value: object) => checked([step('name')], { ...TEAM, display: { launcher: value } });
+    expect(launcher({ showOn: 'only', pages: [] })[0]).toContain('the list is empty');
+    const button = { show: 'button', label: 'WhatsApp', url: 'https://wa.me/6281234567890' };
+    expect(launcher({ showOn: 'except', elsewhere: { ...button, label: ' ' } })[0]).toContain('needs a label and a link');
+    expect(launcher({ showOn: 'only', pages: ['/'], elsewhere: button })).toEqual([]);
+    expect(launcher({ pages: [], elsewhere: { show: 'button' } })).toEqual([]);
+  });
 });

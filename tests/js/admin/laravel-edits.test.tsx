@@ -53,6 +53,45 @@ describe('Laravel admin edits', () => {
     await render(createElement(DisplaySettings, { form, api: enabled, onChange: vi.fn() }));
     expect(container.textContent).toContain('Only show on these pages');
     expect(container.textContent).toContain('Never show on these pages');
+    expect(container.textContent).toContain('Show automatically on matching pages');
+  });
+  it('edits "Show on", its addresses and the button for other pages', async () => {
+    const onChange = vi.fn();
+    const show = (launcher: object) => render(createElement(DisplaySettings, { form: { ...blankForm(), id: 4, settings: { display: { mode: 'launcher', launcher } } }, api: new AdminApi(config), onChange }));
+    const field = (label: string) => container.querySelector<HTMLInputElement>(`#${[...container.querySelectorAll('label')].find(item => item.textContent === label)!.htmlFor}`)!;
+    const set = (element: HTMLElement, value: string, event: string) => act(async () => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value')!.set!.call(element, value);
+      element.dispatchEvent(new Event(event, { bubbles: true }));
+    });
+    const leave = (element: HTMLElement) => act(async () => { element.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+    const launcher = () => onChange.mock.lastCall![0].display.launcher;
+    await show({});
+    expect(labels()).not.toContain('Page addresses, one per line');
+    expect(labels()).not.toContain('On other pages');
+    expect(container.textContent).not.toContain('Automatic placement');
+    await set(field('Show on'), 'only', 'change');
+    expect(launcher()).toEqual({ showOn: 'only' });
+
+    await show({ showOn: 'only' });
+    const pages = field('Page addresses, one per line');
+    onChange.mockClear();
+    await set(pages, 'pricing', 'input'); await leave(pages);
+    expect(container.querySelector('[role=alert]')!.textContent).toContain('“pricing” is not a page address');
+    expect(onChange).not.toHaveBeenCalled();
+    await set(pages, '/\nhttps://example.org/pricing/?a=1', 'input'); await leave(pages);
+    expect(launcher()).toEqual({ showOn: 'only', pages: ['/', '/pricing'] });
+    expect(labels()).not.toContain('Button label');
+    await set(field('On other pages'), 'button', 'change');
+    expect(launcher().elsewhere).toEqual({ show: 'button' });
+
+    await show({ showOn: 'only', elsewhere: { show: 'button', label: 'WhatsApp us' } });
+    const link = field('Button link');
+    onChange.mockClear();
+    await set(link, 'javascript:alert(1)', 'input'); await leave(link);
+    expect(container.querySelector('[role=alert]')!.textContent).toContain('This link can’t be used');
+    expect(onChange).not.toHaveBeenCalled();
+    await set(link, ' https://wa.me/6281234567890 ', 'input'); await leave(link);
+    expect(launcher().elsewhere).toEqual({ show: 'button', label: 'WhatsApp us', url: 'https://wa.me/6281234567890' });
   });
   it('falls back to a plain textarea for the HTML email body', async () => {
     const onChange = vi.fn();

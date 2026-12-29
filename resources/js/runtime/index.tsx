@@ -13,6 +13,7 @@ import type { AnswerMap, FieldProps, PublicForm, RuntimeOptions } from './types'
 import { captchaToken } from './captcha';
 import { frontendApi, type Frontend } from './frontend';
 import { safeLink } from './content';
+import { onPageChange, showsHere } from '../shared/pages';
 export type { RuntimeOptions, FieldProps, PublicForm } from './types';
 export { registerField } from './registry';
 export type { Frontend, FrontendApi, FrontendContext, FrontendState } from './frontend';
@@ -128,6 +129,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   const overlayId = `cff-overlay-${++overlayCounter}`;
   let autoOpened = false;
   let autoTimer: ReturnType<typeof setTimeout> | null = null;
+  let stopFollowing: (() => void) | null = null;
   let scrollHandler: (() => void) | null = null;
   let viewportHandler: (() => void) | null = null;
   let openTrigger: ((event: MouseEvent) => void) | null = null;
@@ -153,6 +155,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   };
   const label = phrases(config.locale, { ...config.phrases, ...(config.form?.form.phrases as Record<string, string> | undefined) });
   let returnFocus: HTMLElement | null = null;
+  const showsNow = () => Boolean(options.preview) || showsHere(host);
   // Auto-open (timer/scroll) shows the panel without taking focus from what the visitor is doing.
   const setOpen = (value: boolean, moveFocus = true) => {
     if (!toggle || !panel || value === !panel.hidden) return;
@@ -161,7 +164,8 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
       returnFocus = focused instanceof HTMLElement && focused !== document.body && focused !== host ? focused : null;
     }
     if (!value && !panel.hidden) controller.close();
-    host.hidden = false;
+    // Opened from the site's own button, a chat also shows on a page its "Show on" list leaves out, until it closes.
+    host.hidden = !value && !showsNow();
     panel.hidden = !value;
     if (isPopup) {
       const backdrop = root.querySelector<HTMLElement>('.popup-backdrop');
@@ -264,7 +268,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     }
   } else render(<Chat controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
   const handle: RuntimeHandle = {
-    unmount: () => { if (autoTimer) clearTimeout(autoTimer); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
+    unmount: () => { if (autoTimer) clearTimeout(autoTimer); stopFollowing?.(); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
     prefill: answers => controller.prefillAnswers(answers),
     getState: () => previewState(controller),
     jumpToStep: id => controller.jumpToStep(id),
@@ -293,11 +297,25 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     };
     document.addEventListener('click', openTrigger);
     const seconds = host.dataset.autoOpen;
-    if (seconds !== undefined && seconds !== '' && /^\d+$/.test(seconds)) {
-      // Counted from page load: the runtime itself may load later (see loader.js).
-      const since = globalThis.performance?.now() ?? 0;
+    const startTimer = () => {
+      if (seconds === undefined || !/^\d+$/.test(seconds)) return;
+      // Counted from page load, or from when the visitor came to a page the chat shows on: the
+      // runtime itself may load later (see loader.js).
+      const since = (globalThis.performance?.now() ?? 0) - Number(host.dataset.shownAt ?? 0);
+      if (autoTimer) clearTimeout(autoTimer);
       autoTimer = setTimeout(() => { if (!autoOpened && !host.hidden) setOpen(true, false); }, Math.max(0, Math.min(3600, Number(seconds)) * 1000 - since));
+    };
+    if (host.dataset.showOn) {
+      host.hidden = !showsNow();
+      stopFollowing = onPageChange(() => {
+        const shows = showsNow();
+        if (!shows) setOpen(false);
+        if (host.hidden === !shows) return;
+        host.hidden = !shows;
+        if (shows) { host.dataset.shownAt = String(performance.now()); startTimer(); }
+      });
     }
+    startTimer();
     const percent = host.dataset.scrollPercent;
     if (percent !== undefined && percent !== '' && /^\d+$/.test(percent)) {
       scrollHandler = () => {

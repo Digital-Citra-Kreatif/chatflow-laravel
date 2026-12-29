@@ -82,6 +82,12 @@ scoped ESLint and Vite with isolated output. This branch never commits shared
 source or packaged builds. Integrator: pin jsdom as a direct dev dependency and
 regenerate packaged assets after composing lanes.
 
+`data-show-on="only|except"` with `data-pages` (paths separated by spaces, `/blog/*` for a section) and
+`data-base` (the app's subfolder) limit the pages a launcher or popup shows on by itself; the server prints them
+from the form's "Show on" setting. `../shared/pages.ts` decides from the address, in the loader until the runtime
+has loaded and in the runtime from then on, and sets the element's `hidden`. `ChatFlow.open()` and
+`data-cff-open` still open it on any page.
+
 Popup mode uses `[chatflow id="42" mode="popup"]`, and supports programmatic
 `ChatFlow.open(42)`, Escape, a scrim close action, and an opt-in timed or scroll
 trigger. `auto_open="10"` (seconds) and `scroll_percent="60"` are also

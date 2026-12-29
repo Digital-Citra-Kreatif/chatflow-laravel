@@ -14,6 +14,7 @@ import {
 import type { ComponentProps } from 'react';
 import { __ } from '@wordpress/i18n';
 import type { Step } from './api';
+import { readPages } from './showOn';
 
 export { Button, TextControl, TextareaControl, ToggleControl, SelectControl, Notice };
 export function Field({
@@ -80,6 +81,25 @@ export function CommitField({
     >
       <Field label={label} value={draft} onChange={setDraft} {...(help ? { help } : {})} />
       {error && <p className="cff-field-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+/** Page addresses, one per line: applied when the field is left, so a half-typed one is never saved. */
+export function PagesField({ label, value, help, onChange }: { label: string; value: readonly string[]; help: string; onChange: (pages: string[]) => void }) {
+  const [text, setText] = useState(value.join('\n')),
+    [problem, setProblem] = useState('');
+  useEffect(() => { setText(value.join('\n')); setProblem(''); }, [value.join('\n')]);
+  const commit = () => {
+    const next = readPages(text);
+    setProblem(next.problem);
+    if (next.problem) return;
+    setText(next.pages.join('\n'));
+    if (next.pages.join('\n') !== value.join('\n')) onChange(next.pages);
+  };
+  return (
+    <div className={problem ? 'cff-commit-field has-error' : 'cff-commit-field'} onBlur={commit}>
+      <TextareaControl label={label} value={text} help={help} placeholder={'/\n/pricing\n/blog/*'} onChange={setText} />
+      {problem && <p className="cff-field-error" role="alert">{problem}</p>}
     </div>
   );
 }
