@@ -2,7 +2,9 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
-## Unreleased
+## 0.3.0 (2026-12-29)
+
+No migrations. Publish the assets again. Your `composer.json` needs `^0.3`: `^0.2` stays on 0.2.
 
 ### Added
 
