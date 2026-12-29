@@ -12,9 +12,6 @@ use Sunrice\Admin\Actions\Permissions\SyncPermissions;
 use Sunrice\Admin\AdminServiceProvider;
 use Sunrice\Admin\Panel;
 
-use function Orchestra\Testbench\default_migration_path;
-use function Orchestra\Testbench\load_migration_paths;
-
 /** ChatFlow as a plugin of a Sunrice admin panel. */
 abstract class SunriceTestCase extends TestCase {
 	protected function getPackageProviders( $app ): array {
@@ -33,7 +30,6 @@ abstract class SunriceTestCase extends TestCase {
 		$app['config']->set( 'auth.providers.users.model', User::class );
 		// Like a local app: ChatFlow's own fallback would let everyone in here.
 		$app['env'] = 'local';
-		load_migration_paths( $app, default_migration_path() );
 	}
 
 	/** A panel user with these permissions (Panel::ACCESS is added). */
