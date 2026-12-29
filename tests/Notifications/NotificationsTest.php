@@ -3,6 +3,7 @@ namespace ChatFlow\Laravel\Tests\Notifications;
 
 use ChatFlow\Laravel\ChatFlow;
 use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Notifications\DeliverNotification;
 use ChatFlow\Laravel\Notifications\Html;
 use ChatFlow\Laravel\Notifications\Outbox;
@@ -255,6 +256,42 @@ final class NotificationsTest extends AdminTestCase {
 		$this->assertStringContainsString( '>Belum</td>', $email['html'] );
 		// An address keeps the stored value, which the page behind it expects.
 		$this->assertStringContainsString( 'https://example.org/?plan=opt_1', $email['html'] );
+	}
+
+	public function test_only_the_team_gets_hidden_fields_in_all_answers(): void {
+		$this->signIn();
+		$schema            = self::emailSchema();
+		$schema['steps'][] = self::question( 'campaign', 'hidden' );
+		$settings          = self::notifications();
+		$settings['notifications']['autoresponders'][0]['body'] = '{{all_answers}}';
+		$repository = new FormRepository();
+		$form       = $repository->create( 'Contact form', $schema, $settings );
+		$form       = $repository->publish( $form->id(), $form->draftRevision() );
+		$submission = $this->submission( $form, array( 'campaign' => 'spring-sale' ) );
+		$both       = static fn( string $html, string $plain ): string => $html . $plain;
+		$mails      = fn(): array => array_map( static fn( Email $mail ): string => $both( (string) $mail->getHtmlBody(), (string) $mail->getTextBody() ), $this->sent() );
+		$body       = array( 'formId' => $form->id(), 'submissionId' => $submission->id() );
+
+		self::notify( $submission, $form );
+		$this->api( 'POST', 'submissions/' . $submission->id() . '/resend', array( 'requestId' => (string) Str::uuid() ) )->assertStatus( 202 );
+		foreach ( array( 'admin_1', 'auto_1' ) as $id ) {
+			$this->api( 'POST', 'notifications/test', $body + array( 'notificationId' => $id, 'to' => 'tester@example.org' ) )->assertOk();
+		}
+		// Delivered, resent and tested: each time the team's email has it in both parts, the visitor's in neither.
+		$this->assertSame( array( 2, 0, 2, 0, 2, 0 ), array_map( static fn( string $mail ): int => substr_count( $mail, 'spring-sale' ), $mails() ) );
+		foreach ( $mails() as $mail ) {
+			$this->assertStringContainsString( 'ada@example.org', $mail );
+		}
+		foreach ( array( 'admin_1' => 2, 'auto_1' => 0 ) as $id => $count ) {
+			$preview = $this->api( 'POST', 'notifications/preview', $body + array( 'notificationId' => $id ) )->assertOk();
+			$this->assertSame( $count, substr_count( $both( $preview->json( 'html' ), $preview->json( 'plain' ) ), 'spring-sale' ) );
+		}
+
+		// Named by its own tag it is shown to everyone.
+		$settings['notifications']['autoresponders'][0]['body'] = 'From {{campaign}}';
+		$named = ( new Renderer() )->render( $settings['notifications']['autoresponders'][0], $submission, $form );
+		$this->assertStringContainsString( 'From spring-sale', $named['html'] );
+		$this->assertStringContainsString( 'From spring-sale', $named['plain'] );
 	}
 
 	/** @param list<array<string,string>> $options

@@ -19,6 +19,10 @@ final class Renderer {
 		$answers    = self::readable( $submission->answers(), $form );
 		$given      = self::readable( array_column( $payload['fields'], 'value', 'key' ), $form );
 		$fields     = array_map( static fn( array $field ): array => array( 'value' => $given[ $field['key'] ] ) + $field, $payload['fields'] );
+		if ( ! $admin ) {
+			// The visitor never saw the hidden fields; a tag that names one still works.
+			$fields = array_values( array_filter( $fields, static fn( array $field ): bool => 'hidden' !== $field['type'] ) );
+		}
 		$plain_tags = array(
 			'form_title'    => $form->title(),
 			'submission_id' => $submission->uuid(),

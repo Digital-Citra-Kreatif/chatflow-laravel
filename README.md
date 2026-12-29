@@ -279,7 +279,8 @@ while it waits for its next automatic attempt.
 Forms can send admin notifications and autoresponders. Subjects and bodies support
 merge tags: `{{field_key}}`, `{{form_title}}`, `{{submission_id}}`, `{{site_name}}`,
 `{{date}}`, `{{all_answers}}`, `{{meta_table}}`, `{{admin_link}}` (admin emails only)
-and `[cff_button url="https://…"]Label[/cff_button]`. Choices show
+and `[cff_button url="https://…"]Label[/cff_button]`. In an autoresponder `{{all_answers}}` leaves
+out hidden fields; name one by its own tag to show it. Choices show
 the option's label and yes/no answers the form's own words for them; an address in a button keeps
 the stored values. Bodies are limited to a small HTML allowlist. Override the email views by publishing them:
 
