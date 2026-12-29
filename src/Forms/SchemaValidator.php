@@ -102,14 +102,6 @@ final class SchemaValidator {
 	public function validateSettings( array $settings, ?array $schema = null ): array {
 		$errors  = $this->validateDocument( (object) $settings, 'settings' );
 		$default = $settings['completion']['defaultEndingId'] ?? null;
-		$magic   = $settings['sessions']['magicLinks'] ?? array();
-		if ( $schema && ( $magic['enabled'] ?? false ) ) {
-			$fields = array_column( $schema['steps'], 'type', 'key' );
-			if ( 'email' !== ( $fields[ $magic['emailField'] ?? '' ] ?? null ) ) {
-				$errors[] = $this->error( '/sessions/magicLinks/emailField', 'invalid_email_field', 'Magic links require a configured email field.' ); }
-			if ( ! ( $settings['sessions']['savePartial'] ?? true ) || ! ( $settings['sessions']['resumeEnabled'] ?? true ) ) {
-				$errors[] = $this->error( '/sessions/magicLinks/enabled', 'resume_disabled', 'Cross-device resume requires partial saving and resume to be enabled.' ); }
-		}
 		if ( $schema && $default && ! in_array( $default, array_column( $schema['endings'], 'id' ), true ) ) {
 			$errors[] = $this->error( '/completion/defaultEndingId', 'unknown_ending', 'Unknown default ending.' );
 		}

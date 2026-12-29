@@ -64,7 +64,7 @@ final class DeliverNotification implements ShouldQueue {
 		if ( 'async' === $row['channel'] ) {
 			return Hooks::action( 'submission_completed_async', array( $submission, $form ) ) ? 'sent' : 'hook_exception';
 		}
-		if ( ! in_array( $row['channel'], array( 'admin_mail', 'autoresponder' ), true ) ) {
+		if ( ! in_array( $row['channel'], Outbox::EMAILS, true ) ) {
 			return 'destination_missing';
 		}
 		$group = $form->settings()['notifications'][ 'admin_mail' === $row['channel'] ? 'admin' : 'autoresponders' ] ?? array();

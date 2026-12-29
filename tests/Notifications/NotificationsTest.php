@@ -3,9 +3,11 @@ namespace ChatFlow\Laravel\Tests\Notifications;
 
 use ChatFlow\Laravel\ChatFlow;
 use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Notifications\DeliverNotification;
 use ChatFlow\Laravel\Notifications\Html;
 use ChatFlow\Laravel\Notifications\Outbox;
+use ChatFlow\Laravel\Notifications\Renderer;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\Admin\AdminTestCase;
@@ -229,6 +231,75 @@ final class NotificationsTest extends AdminTestCase {
 		$this->api( 'DELETE', 'notifications/templates', array( 'id' => 'x' ) )->assertStatus( 422 );
 	}
 
+	public function test_emails_show_choices_and_yes_or_no_as_the_visitor_saw_them(): void {
+		$schema = array(
+			'schemaVersion' => 1,
+			'bot'           => array( 'name' => 'Assistant' ),
+			'steps'         => array(
+				self::question( 'plan', 'single_choice', array( array( 'id' => 'o1', 'value' => 'opt_1', 'label' => 'Small & simple' ), array( 'id' => 'o2', 'value' => 'opt_2', 'label' => 'Large' ) ) ),
+				self::question( 'extras', 'multi_choice', array( array( 'id' => 'o3', 'value' => 'opt_3', 'label' => 'Delivery' ), array( 'id' => 'o4', 'value' => 'other', 'label' => 'Something else' ) ) ),
+				self::question( 'member', 'yes_no' ),
+				self::question( 'news', 'yes_no' ),
+			),
+			'endings'       => array( array( 'id' => 'end', 'type' => 'message', 'messages' => array( 'Thanks' ) ) ),
+		);
+		$form    = new Form( 1, 'Order', 'order', $schema, array( 'language' => 'id', 'phrases' => array( 'no' => 'Belum' ) ), 1, 1, 'publish' );
+		$answers = array( 'plan' => 'opt_1', 'extras' => array( 'opt_3', array( 'value' => 'other', 'other' => 'Gift wrap' ) ), 'member' => true, 'news' => false );
+		$row     = array( 'id' => 1, 'uuid' => (string) Str::uuid(), 'form_id' => 1, 'form_version' => 1, 'status' => 'completed', 'answers' => (string) json_encode( $answers ), 'meta' => '{}', 'ending_id' => 'end', 'created_at' => '2026-01-01 00:00:00' );
+		$email   = ( new Renderer() )->render( array( 'subject' => '{{plan}} / {{member}}', 'body' => '{{all_answers}} [cff_button url="https://example.org/?plan={{plan}}"]{{plan}}[/cff_button]' ), new Submission( $row, $form ), $form );
+
+		$this->assertSame( 'Small & simple / Ya', $email['subject'] );
+		foreach ( array( 'plan: Small & simple', 'extras: Delivery, Something else: Gift wrap', 'member: Ya', 'news: Belum' ) as $line ) {
+			$this->assertStringContainsString( $line, $email['plain'] );
+		}
+		$this->assertStringContainsString( '>Small &amp; simple</td>', $email['html'] );
+		$this->assertStringContainsString( '>Belum</td>', $email['html'] );
+		// An address keeps the stored value, which the page behind it expects.
+		$this->assertStringContainsString( 'https://example.org/?plan=opt_1', $email['html'] );
+	}
+
+	public function test_only_the_team_gets_hidden_fields_in_all_answers(): void {
+		$this->signIn();
+		$schema            = self::emailSchema();
+		$schema['steps'][] = self::question( 'campaign', 'hidden' );
+		$settings          = self::notifications();
+		$settings['notifications']['autoresponders'][0]['body'] = '{{all_answers}}';
+		$repository = new FormRepository();
+		$form       = $repository->create( 'Contact form', $schema, $settings );
+		$form       = $repository->publish( $form->id(), $form->draftRevision() );
+		$submission = $this->submission( $form, array( 'campaign' => 'spring-sale' ) );
+		$both       = static fn( string $html, string $plain ): string => $html . $plain;
+		$mails      = fn(): array => array_map( static fn( Email $mail ): string => $both( (string) $mail->getHtmlBody(), (string) $mail->getTextBody() ), $this->sent() );
+		$body       = array( 'formId' => $form->id(), 'submissionId' => $submission->id() );
+
+		self::notify( $submission, $form );
+		$this->api( 'POST', 'submissions/' . $submission->id() . '/resend', array( 'requestId' => (string) Str::uuid() ) )->assertStatus( 202 );
+		foreach ( array( 'admin_1', 'auto_1' ) as $id ) {
+			$this->api( 'POST', 'notifications/test', $body + array( 'notificationId' => $id, 'to' => 'tester@example.org' ) )->assertOk();
+		}
+		// Delivered, resent and tested: each time the team's email has it in both parts, the visitor's in neither.
+		$this->assertSame( array( 2, 0, 2, 0, 2, 0 ), array_map( static fn( string $mail ): int => substr_count( $mail, 'spring-sale' ), $mails() ) );
+		foreach ( $mails() as $mail ) {
+			$this->assertStringContainsString( 'ada@example.org', $mail );
+		}
+		foreach ( array( 'admin_1' => 2, 'auto_1' => 0 ) as $id => $count ) {
+			$preview = $this->api( 'POST', 'notifications/preview', $body + array( 'notificationId' => $id ) )->assertOk();
+			$this->assertSame( $count, substr_count( $both( $preview->json( 'html' ), $preview->json( 'plain' ) ), 'spring-sale' ) );
+		}
+
+		// Named by its own tag it is shown to everyone.
+		$settings['notifications']['autoresponders'][0]['body'] = 'From {{campaign}}';
+		$named = ( new Renderer() )->render( $settings['notifications']['autoresponders'][0], $submission, $form );
+		$this->assertStringContainsString( 'From spring-sale', $named['html'] );
+		$this->assertStringContainsString( 'From spring-sale', $named['plain'] );
+	}
+
+	/** @param list<array<string,string>> $options
+	 *  @return array<string,mixed> */
+	private static function question( string $key, string $type, array $options = array() ): array {
+		return array_filter( array( 'id' => 'step_' . $key, 'key' => $key, 'type' => $type, 'label' => $key, 'messages' => array( '?' ), 'options' => $options ) );
+	}
+
 	public function test_repeating_an_earlier_resend_leaves_the_newer_one(): void {
 		$this->signIn();
 		Queue::fake();
@@ -328,6 +399,13 @@ final class NotificationsTest extends AdminTestCase {
 		$this->assertSame( array( $ids[3], $ids[0] ), array_column( $this->api( 'GET', 'submissions?delivery=failed&sort=id' )->json( 'items' ), 'id' ) );
 		$this->assertSame( array( $ids[1] ), array_column( $this->api( 'GET', 'submissions?delivery=retrying' )->json( 'items' ), 'id' ) );
 		$this->api( 'GET', 'submissions?delivery=x' )->assertStatus( 422 );
+
+		// A custom action that failed is not an email.
+		$custom = $this->submission( $form );
+		self::notify( $custom, $form );
+		Database::query( 'deliveries' )->where( 'submission_id', $custom->id() )->where( 'channel', 'async' )->update( array( 'status' => 'failed', 'last_error' => 'exception' ) );
+		$this->api( 'GET', 'notifications/summary' )->assertExactJson( array( 'failed' => 1, 'retrying' => 1, 'days' => 7 ) );
+		$this->assertNotContains( $custom->id(), array_column( $this->api( 'GET', 'submissions?delivery=failed' )->json( 'items' ), 'id' ) );
 
 		// Sending the emails again replaces the failed ones; the custom action is not an email and stays.
 		$this->api( 'POST', 'submissions/' . $ids[0] . '/resend', array( 'requestId' => (string) Str::uuid() ) )->assertStatus( 202 );

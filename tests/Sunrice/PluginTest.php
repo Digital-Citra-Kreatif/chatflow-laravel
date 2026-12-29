@@ -111,6 +111,31 @@ final class PluginTest extends SunriceTestCase {
 		$this->assertSame( "chatflow/submissions/{$id}", $widgets['chatflow.latest']['rows'][0]['url'] );
 	}
 
+	public function test_the_dashboard_tells_about_emails_that_were_not_sent(): void {
+		$id     = ( new \ChatFlow\Laravel\Submissions\Repository() )->savePartial( array( 'form_id' => $this->form( 'Widget form', true ), 'form_version' => 1 ) )->id();
+		$viewer = $this->admin( 'chatflow.view-submissions' );
+		$notice = static function () use ( $viewer ): ?array {
+			foreach ( app( Panel::class )->widgetsFor( $viewer ) as $widget ) {
+				if ( 'chatflow.unsent' === $widget->key ) {
+					return $widget->resolve( $viewer );
+				}
+			}
+			return array( 'missing' => true );
+		};
+		$this->assertNull( $notice() );
+		$delivery = ( new \ChatFlow\Laravel\Notifications\Outbox() )->insert( $id, 1, 'submission.completed', 'admin_mail', 'a', array(), 'k' );
+		$set      = static fn( string $status ) => Database::query( 'deliveries' )->where( 'id', $delivery )->update( array( 'status' => $status, 'attempts' => 1, 'last_error' => 'mail_exception', 'updated_at' => Database::now() ) );
+		$set( 'pending' );
+		$this->assertSame( 'warning', $notice()['tone'] );
+		$this->assertStringContainsString( 'delivery=retrying', $notice()['link']['url'] );
+		$set( 'failed' );
+		$this->assertSame( 'danger', $notice()['tone'] );
+		$this->assertStringContainsString( ': 1.', $notice()['text'] );
+		$this->assertStringContainsString( 'delivery=failed', $notice()['link']['url'] );
+		app()->setLocale( 'id' );
+		$this->assertStringContainsString( 'gagal terkirim', $notice()['text'] );
+	}
+
 	public function test_ai_tools_follow_permissions(): void {
 		$this->form( 'Agent form', true );
 		$call = function ( $user, string $tool, array $arguments = array() ) {

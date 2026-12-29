@@ -9,7 +9,7 @@ import type { AnswerMap } from '../shared/contracts';
 import { Area, Button, Notice, Select } from '../builder/controls';
 import { can, errorMessage } from '../builder/api';
 import type { AdminApi } from '../builder/api';
-import { displayValue, statuses, statusLabel, responseLabel, readableDate } from './model';
+import { displayValue, retryable, statuses, statusLabel, responseLabel, readableDate } from './model';
 import { decodeTitle } from './FormPicker';
 import type { Status, SubmissionDetail, SubmissionDTO } from './model';
 import { downloadUpload, storedIp, uploadIds } from './downloads';
@@ -97,7 +97,7 @@ function DeliveryActivity({ api, id }: { api: AdminApi; id: number }) {
               <td>
                 {can(api.config, 'edit_submissions') && (
                   <Button
-                    disabled={busy || loading || !['failed', 'sent'].includes(delivery.status)}
+                    disabled={busy || loading || !retryable(delivery)}
                     onClick={async () => {
                       setBusy(true);
                       setError('');

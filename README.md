@@ -269,19 +269,25 @@ them. A delivery that fails is tried again for about a day (nine attempts, with 
 growing from one minute to eight hours) and is then marked failed. Its history is shown in
 the submission's activity panel, where it can be retried or resent.
 
-`GET {admin API}/notifications/summary` tells how many submissions have notifications that
+`GET {admin API}/notifications/summary` tells how many submissions have emails that
 were not sent: `{"failed": 2, "retrying": 1, "days": 7}` (`failed`: gave up in the last seven
 days; `retrying`: failed and will be tried again). The inbox API lists them with
 `?delivery=failed` or `?delivery=retrying`. **Send a test** sends at once, without the queue,
 and reports whether the mail server took the email.
+
+In the Sunrice panel, the dashboard and the inbox say when emails were not sent and link to
+those submissions; **Retry** on a submission's **Emails** tab sends one right away, also
+while it waits for its next automatic attempt.
 
 ## Email notifications
 
 Forms can send admin notifications and autoresponders. Subjects and bodies support
 merge tags: `{{field_key}}`, `{{form_title}}`, `{{submission_id}}`, `{{site_name}}`,
 `{{date}}`, `{{all_answers}}`, `{{meta_table}}`, `{{admin_link}}` (admin emails only)
-and `[cff_button url="https://…"]Label[/cff_button]`. Bodies are limited to a
-small HTML allowlist. Override the email views by publishing them:
+and `[cff_button url="https://…"]Label[/cff_button]`. In an autoresponder `{{all_answers}}` leaves
+out hidden fields; name one by its own tag to show it. Choices show
+the option's label and yes/no answers the form's own words for them; an address in a button keeps
+the stored values. Bodies are limited to a small HTML allowlist. Override the email views by publishing them:
 
 ```bash
 php artisan vendor:publish --tag=chatflow-views

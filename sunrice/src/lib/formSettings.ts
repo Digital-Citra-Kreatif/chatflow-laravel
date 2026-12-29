@@ -69,7 +69,6 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
       path: 'schema.bot.typingSpeed', label: __('Typing speed'), kind: 'select', group: 'design', heading: bot, fallback: 'normal',
       options: () => [{ value: 'off', label: __('Off (instant)') }, { value: 'fast', label: __('Fast') }, { value: 'normal', label: __('Normal') }, { value: 'slow', label: __('Slow') }],
     },
-    { path: 'settings.appearance.confetti', label: __('Confetti when the form is completed'), kind: 'toggle', group: 'design', heading: extras, fallback: false },
     { path: 'settings.appearance.customCss', label: __('Custom CSS (only inside this form)'), kind: 'textarea', group: 'design', heading: extras },
 
     {

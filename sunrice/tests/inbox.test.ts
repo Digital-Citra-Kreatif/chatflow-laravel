@@ -27,6 +27,16 @@ describe('inbox query', () => {
     expect(parseInboxQuery('formId=1&fieldKey=email&operator=is_empty&value=x').filters).toEqual({ status: 'completed', formId: 1, fieldKey: 'email', operator: 'is_empty' });
   });
 
+  it('lists unsent emails of every status until a tab is chosen', () => {
+    const query = parseInboxQuery('delivery=failed');
+    expect(query.filters).toEqual({ delivery: 'failed' });
+    expect(inboxQueryString(query, true)).toBe('delivery=failed&page=1&perPage=20');
+    const completed = { ...query, filters: { ...query.filters, status: 'completed' as const } };
+    expect(parseInboxQuery(inboxQueryString(completed))).toEqual(completed);
+    expect(isFiltered(query.filters)).toBe(true);
+    expect(parseInboxQuery('delivery=lost').filters).toEqual({ status: 'completed' });
+  });
+
   it('always sends status and paging to the API', () => {
     expect(inboxQueryString(parseInboxQuery(''), true)).toBe('status=completed&page=1&perPage=20');
   });

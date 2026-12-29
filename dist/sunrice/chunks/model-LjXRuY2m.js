@@ -1,4 +1,4 @@
-import { c, _ as e } from "./urls-Cdu7ke4D.js";
+import { c, _ as e } from "./urls-BreMxfir.js";
 const r = {
   name: "star",
   size: 24,
@@ -13,7 +13,7 @@ const r = {
   ]
 };
 r.node;
-const d = c(r), u = ["completed", "partial", "abandoned", "spam", "trash"];
+const u = c(r), d = ["completed", "partial", "abandoned", "spam", "trash"];
 function f(t) {
   return {
     completed: e("Completed"),
@@ -23,7 +23,10 @@ function f(t) {
     trash: e("Trash")
   }[t] ?? t;
 }
-const b = [
+function b(t) {
+  return t.status === "failed" || t.status === "sent" || t.status === "pending" && t.attempts > 0;
+}
+const _ = [
   "eq",
   "neq",
   "contains",
@@ -42,7 +45,7 @@ function p(t) {
     Object.entries(t).filter(([, a]) => a !== void 0 && a !== "")
   );
 }
-function y(t, a, n, o, i, l = "csv") {
+function h(t, a, n, o, i, l = "csv") {
   return {
     ...t.formId ? { formId: t.formId } : {},
     filters: p(t),
@@ -53,10 +56,10 @@ function y(t, a, n, o, i, l = "csv") {
     format: l
   };
 }
-function _(t) {
+function y(t) {
   return `${e("Response")} #${t}`;
 }
-function h(t) {
+function q(t) {
   return {
     eq: e("Equals"),
     neq: e("Does not equal"),
@@ -70,12 +73,13 @@ function h(t) {
   }[t] ?? t;
 }
 export {
-  d as S,
-  b as a,
-  u as b,
+  u as S,
+  _ as a,
+  d as b,
+  b as c,
   s as d,
-  y as e,
-  h as o,
-  _ as r,
+  h as e,
+  q as o,
+  y as r,
   f as s
 };

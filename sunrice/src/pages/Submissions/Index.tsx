@@ -57,6 +57,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
     for (const key of Object.keys(next.filters) as (keyof Filters)[]) {
       if (next.filters[key] === undefined || next.filters[key] === '') delete next.filters[key];
     }
+    if (!next.filters.status && !next.filters.delivery) next.filters.status = 'completed';
     const string = inboxQueryString(next);
     router.replace({ url: urls.submissions() + (string ? `?${string}` : ''), preserveState: true, preserveScroll: true });
     latest.current = next;
@@ -150,7 +151,9 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
         )}
       />
 
-      <Tabs value={filters.status ?? 'completed'} onValueChange={(value: string) => update({ status: value as Status })}>
+      <UnsentEmails api={api} revision={revision} onShow={(delivery) => update({ delivery, status: undefined })} />
+
+      <Tabs value={filters.status ?? ''} onValueChange={(value: string) => update({ status: value as Status })}>
         <TabsList>
           {TABS.map((status) => <TabsTrigger key={status} value={status}>{statusLabel(status)}</TabsTrigger>)}
         </TabsList>
@@ -166,7 +169,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
         </div>
         <MoreFilters filters={filters} labels={formLabels} onChange={update} />
         {isFiltered(filters) && (
-          <Button variant="ghost" onClick={() => { setSearch(''); setFormTitle(undefined); update({ formId: undefined, from: undefined, to: undefined, search: undefined, isRead: undefined, isStarred: undefined, fieldKey: undefined, operator: undefined, value: undefined }); }}>
+          <Button variant="ghost" onClick={() => { setSearch(''); setFormTitle(undefined); update({ formId: undefined, from: undefined, to: undefined, search: undefined, isRead: undefined, isStarred: undefined, delivery: undefined, fieldKey: undefined, operator: undefined, value: undefined }); }}>
             <X /> {__('Reset filters')}
           </Button>
         )}
@@ -191,7 +194,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {canEdit && filters.status === 'completed' && <Button variant="outline" onClick={() => void resend()}>{__('Resend emails')}</Button>}
+          {canEdit && items.every((item) => item.status === 'completed' || !selected.includes(item.id)) && <Button variant="outline" onClick={() => void resend()}>{__('Resend emails')}</Button>}
           {canDelete && !trash && <Button variant="outline" className="cf:text-destructive" onClick={() => void trashSelected()}>{__('Move to trash')}</Button>}
           {canDelete && trash && (
             <>
@@ -209,7 +212,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
           <TableHeader className="cf:bg-muted/60">
             <TableRow className="cf:hover:bg-transparent">
               <TableHead className="cf:w-8">
-                <Checkbox aria-label={__('Select all rows')} checked={allSelected} disabled={!items.length}
+                <Checkbox aria-label={__('Select all rows')} checked={allSelected} disabled={loading || !items.length}
                   onCheckedChange={(checked: boolean) => setSelected(checked ? items.map((item) => item.id) : [])} />
               </TableHead>
               <TableHead>{__('Submission')}</TableHead>
@@ -229,7 +232,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
               return (
                 <TableRow key={item.id} data-state={selected.includes(item.id) ? 'selected' : undefined} className={loading ? 'cf:opacity-60' : undefined}>
                   <TableCell>
-                    <Checkbox aria-label={sprintf(__('Select %s'), responseLabel(item.id))} checked={selected.includes(item.id)}
+                    <Checkbox aria-label={sprintf(__('Select %s'), responseLabel(item.id))} checked={selected.includes(item.id)} disabled={loading}
                       onCheckedChange={(checked: boolean) => setSelected((current) => checked ? [...current, item.id] : current.filter((id) => id !== item.id))} />
                   </TableCell>
                   <TableCell>
@@ -284,9 +287,38 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
   );
 }
 
-/** Dates, read/starred and (with one form chosen) an answer condition. */
+/** Says so when emails about submissions were not sent, and lists those submissions. */
+function UnsentEmails({ api, revision, onShow }: { api: ReturnType<typeof useAdminApi>; revision: number; onShow: (delivery: Filters['delivery']) => void }) {
+  const [summary, setSummary] = useState({ failed: 0, retrying: 0, days: 0 });
+  useEffect(() => {
+    const abort = new AbortController();
+    // Only a hint: without it the inbox works as usual.
+    api.request<typeof summary>('admin/notifications/summary', 'GET', undefined, abort.signal).then(setSummary).catch(() => {});
+    return () => abort.abort();
+  }, [api, revision]);
+  if (!summary.failed && !summary.retrying) return null;
+  const row = 'cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-x-4 cf:gap-y-2';
+  return (
+    <div role="status" className={`cf:flex cf:flex-col cf:gap-2 cf:rounded-lg cf:border cf:p-4 cf:text-sm ${summary.failed ? 'cf:border-destructive/50 cf:bg-destructive/5' : 'cf:border-amber-500/50 cf:bg-amber-500/5'}`}>
+      {summary.failed > 0 && (
+        <div className={row}>
+          <span>{sprintf(__('Submissions with an email that could not be sent in the last %1$d days: %2$d.'), summary.days, summary.failed)}</span>
+          <Button variant="outline" size="sm" onClick={() => onShow('failed')}>{__('Show the ones not sent')}</Button>
+        </div>
+      )}
+      {summary.retrying > 0 && (
+        <div className={row}>
+          <span>{sprintf(__('Submissions with an email that failed and is being tried again: %d.'), summary.retrying)}</span>
+          <Button variant="outline" size="sm" onClick={() => onShow('retrying')}>{__('Show the ones being tried again')}</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Dates, emails, read/starred and (with one form chosen) an answer condition. */
 function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?: Record<string, string>; onChange: (changes: Partial<Filters>) => void }) {
-  const active = [filters.from, filters.to, filters.isRead, filters.isStarred, filters.fieldKey].filter((value) => value !== undefined).length;
+  const active = [filters.from, filters.to, filters.isRead, filters.isStarred, filters.delivery, filters.fieldKey].filter((value) => value !== undefined).length;
   const flag = (value: boolean | undefined) => (value === undefined ? 'any' : value ? 'yes' : 'no');
   const fromFlag = (value: string) => (value === 'any' ? undefined : value === 'yes');
 
@@ -329,6 +361,17 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
               </SelectContent>
             </Select>
           </div>
+        </div>
+        <div className="cf:flex cf:flex-col cf:gap-1.5">
+          <Label>{__('Emails')}</Label>
+          <Select value={filters.delivery ?? 'any'} onValueChange={(value: string) => onChange({ delivery: value === 'any' ? undefined : value as Filters['delivery'] })}>
+            <SelectTrigger aria-label={__('Emails')}><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any">{__('Any')}</SelectItem>
+              <SelectItem value="failed">{__('Not sent')}</SelectItem>
+              <SelectItem value="retrying">{__('Being tried again')}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="cf:flex cf:flex-col cf:gap-1.5">
           <Label>{__('Answer')}</Label>

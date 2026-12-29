@@ -1,10 +1,10 @@
-import { c as ie, i as bn, _ as n, s as L, f as Wt, j as e, u as l, b as P, e as te, a as xn, d as se, r as Qt } from "./urls-Cdu7ke4D.js";
-import { e as H, r as vn, u as Qe, n as Xt, c as yn, w as jn, a as wn, m as ht, d as gt, f as kn, g as Cn, D as Sn, p as Nn, h as Tn, i as En, j as Bn, k as In, l as _n } from "./model-s8PxKrpl.js";
-import { i as Zt, n as ne, r as mt, C as Xe } from "./value-BEwrfjWo.js";
-import { T as O } from "./trash-BRfhYEA4.js";
-import { P as q, R as An } from "./rotate-ccw-DDNMuL0q.js";
-import { C as Mn, D as Pn } from "./download-DKNc4kLj.js";
-import { u as Rn } from "./useConfirm-B1zR4WPk.js";
+import { c as ie, i as bn, _ as n, s as L, f as Wt, j as e, u as l, b as M, e as te, a as xn, d as se, r as Qt } from "./urls-BreMxfir.js";
+import { e as H, r as vn, u as Qe, n as Xt, c as yn, w as jn, a as wn, m as ht, d as gt, f as kn, g as Cn, D as Sn, p as Nn, h as Tn, i as En, j as Bn, k as In, l as _n } from "./model-8FRMa0Ok.js";
+import { i as Zt, n as ne, r as mt, C as Xe } from "./value-Dpc1FRPU.js";
+import { T as O } from "./trash-mhm3Ta76.js";
+import { P as q, R as An } from "./rotate-ccw-BCsZbzrG.js";
+import { C as Mn, D as Pn } from "./download-xJeUyTbT.js";
+import { u as Rn } from "./useConfirm-EqYRWEWn.js";
 const en = {
   name: "external-link",
   size: 24,
@@ -165,12 +165,12 @@ function On(t) {
       const j = `/experiments/${g}/variants/${b}`;
       `${f.id}:${h.id}`.length > 64 && o(j, "Combined experiment and variant identifier must fit 64 ASCII characters."), m.has(h.id) && o(j, "Variant IDs must be unique."), m.add(h.id);
       const v = /* @__PURE__ */ new Set();
-      for (const M of h.copy ?? [])
-        (!t.steps.some((p) => p.id === M.stepId) || v.has(M.stepId)) && o(j, "Copy references must be unique existing steps."), v.add(M.stepId);
+      for (const P of h.copy ?? [])
+        (!t.steps.some((p) => p.id === P.stepId) || v.has(P.stepId)) && o(j, "Copy references must be unique existing steps."), v.add(P.stepId);
       if (h.stepOrder) {
-        const M = /* @__PURE__ */ new Set(["hidden", "summary", "calculated"]), p = new Set(t.steps.flatMap((C) => [...C.logic ?? [], ...(C.options ?? []).flatMap((y) => y.logic ?? [])].filter((y) => y.then.action === "jump").map((y) => "to" in y.then ? y.then.to : "")));
+        const P = /* @__PURE__ */ new Set(["hidden", "summary", "calculated"]), p = new Set(t.steps.flatMap((C) => [...C.logic ?? [], ...(C.options ?? []).flatMap((y) => y.logic ?? [])].filter((y) => y.then.action === "jump").map((y) => "to" in y.then ? y.then.to : "")));
         t.steps.forEach((C, y) => {
-          if (C.logic?.length || C.showIf || C.options?.some((x) => x.logic?.length) || C.hiddenByDefault || M.has(C.type) || p.has(C.id)) {
+          if (C.logic?.length || C.showIf || C.options?.some((x) => x.logic?.length) || C.hiddenByDefault || P.has(C.type) || p.has(C.id)) {
             h.stepOrder[y] !== C.id && o(j, "Order variants must keep branching, hidden, summary and calculated steps fixed.");
             const x = new Set(t.steps.slice(0, y).map((E) => E.id));
             h.stepOrder.slice(0, y).some((E) => !x.has(E)) && o(j, "Order variants cannot cross a dependency boundary.");
@@ -270,9 +270,9 @@ function ln(t) {
       x.has(E) || (x.add(E), y.push(...h.get(E) ?? []));
     }
   });
-  const v = /* @__PURE__ */ new Set(), M = [0];
-  for (; M.length; ) {
-    const p = M.shift();
+  const v = /* @__PURE__ */ new Set(), P = [0];
+  for (; P.length; ) {
+    const p = P.shift();
     if (v.has(p) || !t.steps[p]) continue;
     v.add(p);
     const C = t.steps[p];
@@ -280,7 +280,7 @@ function ln(t) {
     for (const x of C.logic ?? []) {
       if (x.then.action === "jump") {
         const E = r.get(x.then.to);
-        E !== void 0 && M.push(E);
+        E !== void 0 && P.push(E);
       }
       if ((x.then.action === "jump" || x.then.action === "end") && "all" in x.if && !x.if.all.length) {
         y = !1;
@@ -289,9 +289,9 @@ function ln(t) {
     }
     for (const x of C.options ?? []) for (const E of x.logic ?? []) if (E.then.action === "jump") {
       const k = r.get(E.then.to);
-      k !== void 0 && M.push(k);
+      k !== void 0 && P.push(k);
     }
-    (y || j.has(C.id)) && M.push(p + 1);
+    (y || j.has(C.id)) && P.push(p + 1);
   }
   return t.steps.forEach((p, C) => {
     v.has(C) || c(`/steps/${C}`, "unreachable_step", "No possible navigation path reaches this step.");
@@ -487,8 +487,8 @@ function Wn({ form: t, siteUrl: s, onChange: c }) {
   ] });
 }
 function lt({ label: t, value: s, validate: c, onCommit: a, help: i }) {
-  const r = P.useId(), [o, d] = P.useState(s), [u, f] = P.useState("");
-  P.useEffect(() => {
+  const r = M.useId(), [o, d] = M.useState(s), [u, f] = M.useState("");
+  M.useEffect(() => {
     d(s), f("");
   }, [s]);
   const g = () => {
@@ -933,7 +933,7 @@ function la(t, s, c) {
 }
 const Q = "__inherit";
 function fe({ target: t, setting: s, onChange: c }) {
-  const a = P.useId(), i = ra(t, s.path), r = i ?? s.fallback, o = (h) => c(la(t, s.path, h)), d = s.help?.(), u = s.inherited?.(), f = u === void 0 ? "" : typeof u == "boolean" ? u ? n("On") : n("Off") : String(u), g = L(n("Site default (%s)"), f || n("empty"));
+  const a = M.useId(), i = ra(t, s.path), r = i ?? s.fallback, o = (h) => c(la(t, s.path, h)), d = s.help?.(), u = s.inherited?.(), f = u === void 0 ? "" : typeof u == "boolean" ? u ? n("On") : n("Off") : String(u), g = L(n("Site default (%s)"), f || n("empty"));
   if (s.kind === "toggle" && s.inherited)
     return /* @__PURE__ */ e.jsx(bt, { id: a, label: s.label, help: d, children: /* @__PURE__ */ e.jsxs(l.Select, { value: i === void 0 ? Q : i ? "on" : "off", onValueChange: (h) => o(h === Q ? void 0 : h === "on"), children: [
       /* @__PURE__ */ e.jsx(l.SelectTrigger, { id: a, children: /* @__PURE__ */ e.jsx(l.SelectValue, {}) }),
@@ -1015,8 +1015,8 @@ function bt({ id: t, label: s, help: c, children: a }) {
   ] });
 }
 function oa({ id: t, value: s, placeholder: c, min: a, max: i, onChange: r }) {
-  const [o, d] = P.useState(s === void 0 ? "" : String(s));
-  return P.useEffect(() => d(s === void 0 ? "" : String(s)), [s]), /* @__PURE__ */ e.jsx(
+  const [o, d] = M.useState(s === void 0 ? "" : String(s));
+  return M.useEffect(() => d(s === void 0 ? "" : String(s)), [s]), /* @__PURE__ */ e.jsx(
     l.Input,
     {
       id: t,
@@ -1146,7 +1146,7 @@ function fa({ step: t, onChange: s }) {
   ] });
 }
 function ha({ step: t, schema: s, reservedValues: c, onChange: a, onRenameOption: i }) {
-  const r = t.options ?? [], [o, d] = P.useState(""), u = (h) => a({ ...t, options: h }), f = () => [...c, ...r.map((h) => h.value)], g = () => {
+  const r = t.options ?? [], [o, d] = M.useState(""), u = (h) => a({ ...t, options: h }), f = () => [...c, ...r.map((h) => h.value)], g = () => {
     const h = L(n("Option %d"), r.length + 1);
     u([...r, ht(gt(h, f()), h)]);
   }, m = () => {
@@ -1285,8 +1285,8 @@ function ba(t) {
   typeof t == "function" ? t() : t?.unmount ? t.unmount() : t?.destroy?.();
 }
 function xt({ form: t, config: s, height: c = 560 }) {
-  const a = P.useRef(null), [i, r] = P.useState(""), [o, d] = P.useState(0), { flowPositions: u, ...f } = t.schema, g = JSON.stringify({ title: t.title, schema: f, settings: t.settings });
-  return P.useEffect(() => {
+  const a = M.useRef(null), [i, r] = M.useState(""), [o, d] = M.useState(0), { flowPositions: u, ...f } = t.schema, g = JSON.stringify({ title: t.title, schema: f, settings: t.settings });
+  return M.useEffect(() => {
     let m, h = !0;
     const b = window.setTimeout(async () => {
       try {
@@ -1322,7 +1322,7 @@ function xt({ form: t, config: s, height: c = 560 }) {
   ] });
 }
 function xa({ form: t, onChange: s, onOpenStep: c }) {
-  const { schema: a } = t, i = P.useMemo(() => ln(a), [a]), r = (g) => s({ ...t, schema: { ...a, ...g } }), o = a.variables ?? [], d = a.outcomes ?? [], u = (g) => `${n("if")} ${pe(g.if, a)}: ${Zn(g.then, a)}`, f = a.steps.flatMap((g) => [
+  const { schema: a } = t, i = M.useMemo(() => ln(a), [a]), r = (g) => s({ ...t, schema: { ...a, ...g } }), o = a.variables ?? [], d = a.outcomes ?? [], u = (g) => `${n("if")} ${pe(g.if, a)}: ${Zn(g.then, a)}`, f = a.steps.flatMap((g) => [
     ...g.showIf ? [{ step: g, option: "", text: L(n("only if %s"), pe(g.showIf, a)) }] : [],
     ...(g.logic ?? []).map((m) => ({ step: g, option: "", text: u(m) })),
     ...(g.options ?? []).flatMap((m) => (m.logic ?? []).map((h) => ({ step: g, option: m.label, text: u(h) })))
@@ -1431,18 +1431,18 @@ function xa({ form: t, onChange: s, onOpenStep: c }) {
 }
 const va = 20, Ne = (t) => t.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 15);
 function ya({ api: t, form: s, onChange: c, save: a }) {
-  const i = s.settings.notifications ?? {}, r = (v) => c({ ...s, settings: { ...s.settings, notifications: v } }), o = (v, M) => r({ ...i, [v]: M }), d = s.schema.steps.filter((v) => v.type === "email"), [u, f] = P.useState(null), [g, m] = P.useState(null), h = (v) => o(v, [...i[v] ?? [], v === "admin" ? { id: Qe("mail"), enabled: !0, to: [], subject: n("New submission"), body: "{{all_answers}}" } : { id: Qe("reply"), enabled: !0, emailField: d[0]?.key, subject: n("Thank you for your submission"), body: "{{all_answers}}" }]), b = async (v) => {
+  const i = s.settings.notifications ?? {}, r = (v) => c({ ...s, settings: { ...s.settings, notifications: v } }), o = (v, P) => r({ ...i, [v]: P }), d = s.schema.steps.filter((v) => v.type === "email"), [u, f] = M.useState(null), [g, m] = M.useState(null), h = (v) => o(v, [...i[v] ?? [], v === "admin" ? { id: Qe("mail"), enabled: !0, to: [], subject: n("New submission"), body: "{{all_answers}}" } : { id: Qe("reply"), enabled: !0, emailField: d[0]?.key, subject: n("Thank you for your submission"), body: "{{all_answers}}" }]), b = async (v) => {
     try {
-      const M = await a();
-      f(await t.request("admin/notifications/preview", "POST", { formId: M.id, notificationId: v.id, answers: {} }));
-    } catch (M) {
-      l.toast.error(te(M));
+      const P = await a();
+      f(await t.request("admin/notifications/preview", "POST", { formId: P.id, notificationId: v.id, answers: {} }));
+    } catch (P) {
+      l.toast.error(te(P));
     }
-  }, j = (v, M, p) => {
+  }, j = (v, P, p) => {
     const C = i[v] ?? [], y = (x) => o(v, C.map((E) => E.id === x.id ? x : E));
     return /* @__PURE__ */ e.jsxs(l.Card, { children: [
       /* @__PURE__ */ e.jsxs(l.CardHeader, { children: [
-        /* @__PURE__ */ e.jsx(l.CardTitle, { children: M }),
+        /* @__PURE__ */ e.jsx(l.CardTitle, { children: P }),
         /* @__PURE__ */ e.jsx(l.CardDescription, { children: p })
       ] }),
       /* @__PURE__ */ e.jsxs(l.CardContent, { className: "cf:flex cf:flex-col cf:gap-4", children: [
@@ -1551,26 +1551,29 @@ function z({ label: t, value: s, placeholder: c, onChange: a }) {
   ] });
 }
 function ja({ api: t, form: s, notification: c, onClose: a }) {
-  const [i, r] = P.useState(""), [o, d] = P.useState(!1), u = async () => {
-    d(!0);
+  const [i, r] = M.useState(""), [o, d] = M.useState(!1), [u, f] = M.useState("");
+  M.useEffect(() => f(""), [c]);
+  const g = async () => {
+    d(!0), f("");
     try {
-      await t.request("admin/notifications/test", "POST", { formId: s.id, notificationId: c.id, to: i }), l.toast.success(L(n("Test email queued to %s."), i)), a();
-    } catch (f) {
-      l.toast.error(te(f));
+      await t.request("admin/notifications/test", "POST", { formId: s.id, notificationId: c.id, to: i }), l.toast.success(L(n("Test email sent to %s."), i)), a();
+    } catch (m) {
+      f(te(m));
     } finally {
       d(!1);
     }
   };
-  return /* @__PURE__ */ e.jsx(l.Dialog, { open: c !== null, onOpenChange: (f) => !f && a(), children: /* @__PURE__ */ e.jsxs(l.DialogContent, { children: [
+  return /* @__PURE__ */ e.jsx(l.Dialog, { open: c !== null, onOpenChange: (m) => !m && a(), children: /* @__PURE__ */ e.jsxs(l.DialogContent, { children: [
     /* @__PURE__ */ e.jsxs(l.DialogHeader, { children: [
       /* @__PURE__ */ e.jsx(l.DialogTitle, { children: n("Send a test email") }),
       /* @__PURE__ */ e.jsx(l.DialogDescription, { children: n("Uses the published version of this email, with sample answers. Publish first to test your latest changes.") })
     ] }),
-    /* @__PURE__ */ e.jsx(l.Input, { type: "email", "aria-label": n("Send the test to"), placeholder: "you@example.com", value: i, onChange: (f) => r(f.target.value) }),
+    /* @__PURE__ */ e.jsx(l.Input, { type: "email", "aria-label": n("Send the test to"), placeholder: "you@example.com", value: i, onChange: (m) => r(m.target.value) }),
+    u && /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-destructive", role: "alert", children: u }),
     /* @__PURE__ */ e.jsxs(l.DialogFooter, { children: [
       /* @__PURE__ */ e.jsx(l.Button, { variant: "outline", onClick: a, children: n("Cancel") }),
       /* @__PURE__ */ e.jsx(l.Button, { disabled: o || !i.includes("@") || s.version < 1, onClick: () => {
-        u();
+        g();
       }, children: n("Send test") })
     ] })
   ] }) });
@@ -1652,7 +1655,7 @@ function Sa(t, s, c) {
 }
 const Z = (t) => typeof t == "boolean" ? t : void 0;
 function Na(t = {}, s, c = "en") {
-  const a = n("Look"), i = n("Colours"), r = n("Text"), o = n("Bot"), d = n("Extras"), u = n("Where it shows"), f = n("Sessions and resume"), g = n("Limits"), m = n("Privacy and retention"), h = n("Spam protection"), b = (M, p) => ({ path: `settings.appearance.${M}`, label: p, kind: "color", group: "design", heading: i }), j = t.privacy ?? {}, v = t.spam ?? {};
+  const a = n("Look"), i = n("Colours"), r = n("Text"), o = n("Bot"), d = n("Extras"), u = n("Where it shows"), f = n("Sessions and resume"), g = n("Limits"), m = n("Privacy and retention"), h = n("Spam protection"), b = (P, p) => ({ path: `settings.appearance.${P}`, label: p, kind: "color", group: "design", heading: i }), j = t.privacy ?? {}, v = t.spam ?? {};
   return [
     {
       path: "settings.appearance.style",
@@ -1723,7 +1726,6 @@ function Na(t = {}, s, c = "en") {
       fallback: "normal",
       options: () => [{ value: "off", label: n("Off (instant)") }, { value: "fast", label: n("Fast") }, { value: "normal", label: n("Normal") }, { value: "slow", label: n("Slow") }]
     },
-    { path: "settings.appearance.confetti", label: n("Confetti when the form is completed"), kind: "toggle", group: "design", heading: d, fallback: !1 },
     { path: "settings.appearance.customCss", label: n("Custom CSS (only inside this form)"), kind: "textarea", group: "design", heading: d },
     {
       path: "settings.display.mode",
@@ -2638,8 +2640,8 @@ function Da() {
     function g(h, b) {
       let j = 0;
       return h.forEach(function(v) {
-        const M = f(v.mode, b);
-        j += M + v.getBitsLength();
+        const P = f(v.mode, b);
+        j += P + v.getBitsLength();
       }), j;
     }
     function m(h, b) {
@@ -2653,7 +2655,7 @@ function Da() {
       if (!r.isValid(b))
         throw new Error("Invalid QR Code version");
       typeof v > "u" && (v = i.BYTE);
-      const M = s.getSymbolTotalCodewords(b), p = c.getTotalCodewordsCount(b, j), C = (M - p) * 8;
+      const P = s.getSymbolTotalCodewords(b), p = c.getTotalCodewordsCount(b, j), C = (P - p) * 8;
       if (v === i.MIXED) return C;
       const y = C - f(v, b);
       switch (v) {
@@ -2669,16 +2671,16 @@ function Da() {
       }
     }, t.getBestVersionForData = function(b, j) {
       let v;
-      const M = a.from(j, a.M);
+      const P = a.from(j, a.M);
       if (Array.isArray(b)) {
         if (b.length > 1)
-          return m(b, M);
+          return m(b, P);
         if (b.length === 0)
           return 1;
         v = b[0];
       } else
         v = b;
-      return u(v.mode, v.getLength(), M);
+      return u(v.mode, v.getLength(), P);
     }, t.getEncodedBits = function(b) {
       if (!r.isValid(b) || b < 7)
         throw new Error("Invalid QR Code version");
@@ -2852,10 +2854,10 @@ function Oa() {
         o[a] = 0;
         var d = s.PriorityQueue.make();
         d.push(a, 0);
-        for (var u, f, g, m, h, b, j, v, M; !d.empty(); ) {
+        for (var u, f, g, m, h, b, j, v, P; !d.empty(); ) {
           u = d.pop(), f = u.value, m = u.cost, h = c[f] || {};
           for (g in h)
-            h.hasOwnProperty(g) && (b = h[g], j = m + b, v = o[g], M = typeof o[g] > "u", (M || v > j) && (o[g] = j, d.push(g, j), r[g] = f));
+            h.hasOwnProperty(g) && (b = h[g], j = m + b, v = o[g], P = typeof o[g] > "u", (P || v > j) && (o[g] = j, d.push(g, j), r[g] = f));
         }
         if (typeof i < "u" && typeof o[i] > "u") {
           var p = ["Could not find a path from ", a, " to ", i, "."].join("");
@@ -3012,7 +3014,7 @@ function za() {
         x[E[k]].end = 0;
       return { map: x, table: y };
     }
-    function M(p, C) {
+    function P(p, C) {
       let y;
       const x = s.getBestModeForData(p);
       if (y = s.from(C, x), y !== s.BYTE && y.bit < x.bit)
@@ -3031,7 +3033,7 @@ function za() {
     }
     t.fromArray = function(C) {
       return C.reduce(function(y, x) {
-        return typeof x == "string" ? y.push(M(x, null)) : x.data && y.push(M(x.data, x.mode)), y;
+        return typeof x == "string" ? y.push(P(x, null)) : x.data && y.push(P(x.data, x.mode)), y;
       }, []);
     }, t.fromString = function(C, y) {
       const x = m(C, d.isKanjiModeEnabled()), E = j(x), k = v(E, y), S = u.find_path(k.map, "start", "end"), N = [];
@@ -3076,7 +3078,7 @@ function Ha() {
           A === -2 || A === 2 || I === -2 || I === 2 || A === 0 && I === 0 ? k.set(_ + A, B + I, !0, !0) : k.set(_ + A, B + I, !1, !0);
     }
   }
-  function M(k, S) {
+  function P(k, S) {
     const N = k.size, T = f.getEncodedBits(S);
     let _, B, A;
     for (let I = 0; I < 18; I++)
@@ -3164,7 +3166,7 @@ Minimum version required to store current data is: ` + B + `.
 `
       );
     const A = y(S, N, _), I = t.getSymbolSize(S), w = new a(I);
-    return b(w, S), j(w), v(w, S), p(w, N, 0), S >= 7 && M(w, S), C(w, A), isNaN(T) && (T = o.getBestMask(
+    return b(w, S), j(w), v(w, S), p(w, N, 0), S >= 7 && P(w, S), C(w, A), isNaN(T) && (T = o.getBestMask(
       w,
       p.bind(null, w, N)
     )), o.applyMask(T, w), p(w, N, T), {
@@ -3228,8 +3230,8 @@ function gn() {
         for (let b = 0; b < f; b++) {
           let j = (h * f + b) * 4, v = r.color.light;
           if (h >= g && b >= g && h < f - g && b < f - g) {
-            const M = Math.floor((h - g) / u), p = Math.floor((b - g) / u);
-            v = m[d[M * o + p] ? 1 : 0];
+            const P = Math.floor((h - g) / u), p = Math.floor((b - g) / u);
+            v = m[d[P * o + p] ? 1 : 0];
           }
           a[j++] = v.r, a[j++] = v.g, a[j++] = v.b, a[j] = v.a;
         }
@@ -3285,9 +3287,9 @@ function Ya() {
     return d;
   }
   return Ge.render = function(r, o, d) {
-    const u = t.getOptions(o), f = r.modules.size, g = r.modules.data, m = f + u.margin * 2, h = u.color.light.a ? "<path " + s(u.color.light, "fill") + ' d="M0 0h' + m + "v" + m + 'H0z"/>' : "", b = "<path " + s(u.color.dark, "stroke") + ' d="' + a(g, f, u.margin) + '"/>', j = 'viewBox="0 0 ' + m + " " + m + '"', M = '<svg xmlns="http://www.w3.org/2000/svg" ' + (u.width ? 'width="' + u.width + '" height="' + u.width + '" ' : "") + j + ' shape-rendering="crispEdges">' + h + b + `</svg>
+    const u = t.getOptions(o), f = r.modules.size, g = r.modules.data, m = f + u.margin * 2, h = u.color.light.a ? "<path " + s(u.color.light, "fill") + ' d="M0 0h' + m + "v" + m + 'H0z"/>' : "", b = "<path " + s(u.color.dark, "stroke") + ' d="' + a(g, f, u.margin) + '"/>', j = 'viewBox="0 0 ' + m + " " + m + '"', P = '<svg xmlns="http://www.w3.org/2000/svg" ' + (u.width ? 'width="' + u.width + '" height="' + u.width + '" ' : "") + j + ' shape-rendering="crispEdges">' + h + b + `</svg>
 `;
-    return typeof d == "function" && d(null, M), M;
+    return typeof d == "function" && d(null, P), P;
   }, Ge;
 }
 var Jt;
@@ -3345,8 +3347,8 @@ function Xa(t, s, c) {
 }
 const Za = ["hidden", "calculated", "file_upload", "consent", "statement", "summary", "media", "address"];
 function es({ form: t, config: s }) {
-  const c = Qa(t, s), [a, i] = P.useState({}), [r, o] = P.useState(""), d = P.useMemo(() => c ? Xa(c, a, t.schema) : "", [c, a, t.schema]);
-  P.useEffect(() => {
+  const c = Qa(t, s), [a, i] = M.useState({}), [r, o] = M.useState(""), d = M.useMemo(() => c ? Xa(c, a, t.schema) : "", [c, a, t.schema]);
+  M.useEffect(() => {
     let g = !0;
     return o(""), d && Ga.toDataURL(d, { width: 240, margin: 2, errorCorrectionLevel: "M" }).then((m) => g && o(m)).catch(() => {
     }), () => {
@@ -3594,7 +3596,7 @@ const de = {
   captchaUnavailable: "Pemeriksaan spam tidak bisa dimuat. Periksa koneksi Anda atau matikan pemblokir iklan, lalu coba lagi."
 };
 function ns({ form: t, locale: s, onChange: c }) {
-  const [a, i] = P.useState(""), r = t.settings.language ?? "site", o = r === "id" || r === "site" && /^id(?:[-_]|$)/i.test(s) ? ts : de, d = t.settings.phrases ?? {}, u = a.trim().toLowerCase(), f = Object.keys(de).filter((m) => !u || [o[m], de[m], d[m]].some((h) => h?.toLowerCase().includes(u))).sort((m, h) => +(h in d) - +(m in d)), g = (m, h) => {
+  const [a, i] = M.useState(""), r = t.settings.language ?? "site", o = r === "id" || r === "site" && /^id(?:[-_]|$)/i.test(s) ? ts : de, d = t.settings.phrases ?? {}, u = a.trim().toLowerCase(), f = Object.keys(de).filter((m) => !u || [o[m], de[m], d[m]].some((h) => h?.toLowerCase().includes(u))).sort((m, h) => +(h in d) - +(m in d)), g = (m, h) => {
     const b = { ...d };
     h.trim() ? b[m] = h : delete b[m], c({ ...t, settings: { ...t.settings, phrases: b } });
   };
@@ -3615,8 +3617,8 @@ function ns({ form: t, locale: s, onChange: c }) {
 }
 const as = 3e3, ss = 6e4;
 function is(t, s) {
-  const c = P.useMemo(() => new Sn(t, s), [t, s]), a = P.useSyncExternalStore(c.subscribe, c.snapshot), [i, r] = P.useState(""), [o, d] = P.useState(null), u = c.dirty();
-  P.useEffect(() => {
+  const c = M.useMemo(() => new Sn(t, s), [t, s]), a = M.useSyncExternalStore(c.subscribe, c.snapshot), [i, r] = M.useState(""), [o, d] = M.useState(null), u = c.dirty();
+  M.useEffect(() => {
     let h = !0;
     const b = () => t.request(`admin/forms/${s.id}/lock`, "POST", {}).then(() => h && r("")).catch((v) => h && r(te(v)));
     b();
@@ -3627,11 +3629,11 @@ function is(t, s) {
       h = !1, window.clearInterval(j);
     };
   }, [t, s.id]);
-  const f = P.useCallback(() => {
+  const f = M.useCallback(() => {
     !i && !c.state.conflict && !c.state.saving && c.save().catch(() => {
     });
   }, [c, i]);
-  P.useEffect(() => {
+  M.useEffect(() => {
     const h = window.setInterval(() => {
       const b = c.state;
       !i && !b.conflict && !b.error && !b.saving && c.dirty() && c.save().catch(() => {
@@ -3639,17 +3641,17 @@ function is(t, s) {
     }, as);
     return () => window.clearInterval(h);
   }, [c, i]);
-  const g = P.useRef(!1);
-  P.useEffect(() => {
+  const g = M.useRef(!1);
+  M.useEffect(() => {
     g.current && !a.saving && !a.error && d(/* @__PURE__ */ new Date()), g.current = a.saving;
   }, [a.saving, a.error]), l.useUnsavedChanges(u, f);
-  const m = P.useCallback((h) => c.edit(h), [c]);
+  const m = M.useCallback((h) => c.edit(h), [c]);
   return { controller: c, state: a, form: a.form, dirty: u, savedAt: o, lockError: i, edit: m, saveNow: f };
 }
 const Gt = 500;
 function ps({ formId: t, title: s, config: c }) {
-  const a = xn(c), [i, r] = P.useState(null), [o, d] = P.useState("");
-  return l.useBreadcrumbs([{ label: n("Forms"), href: se.forms() }, { label: i?.title ?? s }]), P.useEffect(() => {
+  const a = xn(c), [i, r] = M.useState(null), [o, d] = M.useState("");
+  return l.useBreadcrumbs([{ label: n("Forms"), href: se.forms() }, { label: i?.title ?? s }]), M.useEffect(() => {
     a.request(`admin/forms/${t}`).then(r).catch((u) => d(te(u)));
   }, [a, t]), i ? /* @__PURE__ */ e.jsx(rs, { api: a, initial: i }) : /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(Qt.Head, { title: s }),
@@ -3660,17 +3662,17 @@ function ps({ formId: t, title: s, config: c }) {
 function rs({ api: t, initial: s }) {
   const c = is(t, s), { controller: a, state: i, form: r, dirty: o, edit: d } = c, u = r.schema;
   l.useBreadcrumbs([{ label: n("Forms"), href: se.forms() }, { label: r.title || s.title }]);
-  const [f, g] = Rn(), [m, h] = P.useState(u.steps[0]?.id ?? ""), [b, j] = P.useState(!1), [v, M] = P.useState("build"), [p, C] = P.useState(null), y = u.steps.find((w) => w.id === m);
-  P.useEffect(() => {
+  const [f, g] = Rn(), [m, h] = M.useState(u.steps[0]?.id ?? ""), [b, j] = M.useState(!1), [v, P] = M.useState("build"), [p, C] = M.useState(null), y = u.steps.find((w) => w.id === m);
+  M.useEffect(() => {
     !y && u.steps[0] && h(u.steps[0].id);
-  }, [y, u.steps]), P.useEffect(() => {
+  }, [y, u.steps]), M.useEffect(() => {
     if (!r.version) return;
     let w = !0;
     return t.request(`admin/forms/${r.id}/published`).then((R) => w && C(R)).catch(() => w && C(null)), () => {
       w = !1;
     };
   }, [t, r.id, r.version]);
-  const x = P.useMemo(() => Nn(p, r), [p, r]), E = P.useMemo(() => Gn(r, t.config.siteUrl, t.config.features.turnstile, t.config.defaults?.spam?.captcha), [r, t.config]), k = r.version > 0 && p !== null && x.length > 0, S = (w) => d((R) => ({ ...R, schema: w })), N = (w) => S({ ...u, steps: u.steps.map((R) => R.id === w.id ? w : R) }), T = (w) => {
+  const x = M.useMemo(() => Nn(p, r), [p, r]), E = M.useMemo(() => Gn(r, t.config.siteUrl, t.config.features.turnstile, t.config.defaults?.spam?.captcha), [r, t.config]), k = r.version > 0 && p !== null && x.length > 0, S = (w) => d((R) => ({ ...R, schema: w })), N = (w) => S({ ...u, steps: u.steps.map((R) => R.id === w.id ? w : R) }), T = (w) => {
     const R = u.steps.findIndex((be) => be.id === m), D = R >= 0 ? [...u.steps.slice(0, R + 1), w, ...u.steps.slice(R + 1)] : [...u.steps, w];
     S({ ...u, steps: D }), h(w.id);
   }, _ = (w) => T(In(w, u.steps, a.reservedKeys())), B = async (w) => {
@@ -3716,7 +3718,7 @@ function rs({ api: t, initial: s }) {
       /* @__PURE__ */ e.jsx(l.Label, { htmlFor: "cf-form-title", children: n("Form name") }),
       /* @__PURE__ */ e.jsx(l.Input, { id: "cf-form-title", value: r.title, maxLength: 500, onChange: (w) => d((R) => ({ ...R, title: w.target.value })) })
     ] }),
-    /* @__PURE__ */ e.jsxs(l.Tabs, { value: v, onValueChange: M, children: [
+    /* @__PURE__ */ e.jsxs(l.Tabs, { value: v, onValueChange: P, children: [
       /* @__PURE__ */ e.jsxs(l.TabsList, { children: [
         /* @__PURE__ */ e.jsx(l.TabsTrigger, { value: "build", children: n("Questions") }),
         /* @__PURE__ */ e.jsx(l.TabsTrigger, { value: "endings", children: n("Endings") }),
@@ -3831,7 +3833,7 @@ function rs({ api: t, initial: s }) {
       /* @__PURE__ */ e.jsx(l.TabsContent, { value: "share", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx(es, { form: r, config: t.config }) }),
       /* @__PURE__ */ e.jsx(l.TabsContent, { value: "preview", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx("div", { className: "cf:mx-auto cf:w-full cf:max-w-3xl", children: /* @__PURE__ */ e.jsx(xt, { form: r, config: t.config, height: 680 }) }) }),
       /* @__PURE__ */ e.jsx(l.TabsContent, { value: "logic", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx(xa, { form: r, onChange: (w) => d(() => w), onOpenStep: (w) => {
-        h(w), M("build");
+        h(w), P("build");
       } }) })
     ] }),
     /* @__PURE__ */ e.jsx(l.Dialog, { open: b, onOpenChange: j, children: /* @__PURE__ */ e.jsxs(l.DialogContent, { children: [

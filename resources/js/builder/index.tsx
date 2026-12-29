@@ -956,8 +956,6 @@ function BuilderView({
           <section className="cff-card">
             <h2>{__('Extras', 'chatflow-forms')}</h2>
             <Contrast appearance={form.settings.appearance} />
-            <Check label={__('Confetti when the form is completed', 'chatflow-forms')} value={(form.settings.appearance as {confetti?:boolean})?.confetti ?? false}
-              onChange={(confetti)=>edit((value)=>({...value,settings:{...value.settings,appearance:{...value.settings.appearance,confetti}}}))} />
             <details className="cff-advanced">
               <summary>{__('Advanced', 'chatflow-forms')}</summary>
               <Field label={__('Custom font stack (CSS font-family)', 'chatflow-forms')} value={form.settings.appearance?.font ?? ''} onChange={font => edit(value => ({ ...value, settings: { ...value.settings, appearance: { ...value.settings.appearance, font } } }))} />
