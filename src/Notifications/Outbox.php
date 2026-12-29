@@ -3,21 +3,29 @@ namespace ChatFlow\Laravel\Notifications;
 
 use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Integrations\Payload;
+use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Durable delivery rows ("deliveries" table). A row is claimed by one worker,
- * attempted up to three times (retries after 60 s, then 300 s) and ends as
+ * attempted again for about a day after a failure, with growing waits, and ends as
  * sent, failed or cancelled. Each pending row is dispatched as a queued
  * DeliverNotification job; chatflow:retry-deliveries re-dispatches stragglers.
  */
 final class Outbox {
-	public const MAX_ATTEMPTS = 3;
+	/** Seconds to wait after each failed attempt: 23 hours and 21 minutes in all. */
+	public const RETRY_DELAYS = array( 60, 300, 900, 3600, 7200, 14400, 28800, 28800 );
+	public const MAX_ATTEMPTS = 9; // The first one, then one after each wait.
+
+	/** Days a failed delivery stays in summary(). */
+	public const SUMMARY_DAYS = 7;
 
 	/**
-	 * Plans and stores the deliveries for a lifecycle event. Callers schedule the returned IDs after commit.
+	 * Plans and stores the deliveries for a lifecycle event, in the caller's transaction. Callers
+	 * then schedule() the returned IDs.
 	 *
 	 * @return list<int>
 	 */
@@ -135,7 +143,7 @@ final class Outbox {
 				array(
 					'status'          => $status,
 					'last_error'      => 'sent' === $outcome ? '' : substr( Activity::key( $outcome ), 0, 255 ),
-					'next_attempt_at' => gmdate( 'Y-m-d H:i:s', time() + ( 1 === $attempt ? 60 : 300 ) ),
+					'next_attempt_at' => gmdate( 'Y-m-d H:i:s', time() + ( self::RETRY_DELAYS[ $attempt - 1 ] ?? 0 ) ),
 					'updated_at'      => Database::now(),
 				)
 			);
@@ -147,7 +155,7 @@ final class Outbox {
 		}
 	}
 
-	/** Releases interrupted rows, drops old test deliveries and re-queues due rows. Run every few minutes. */
+	/** Releases interrupted rows, drops test deliveries an older version stored and re-queues due rows. Run every few minutes. */
 	public function recover(): int {
 		Database::query( 'deliveries' )->where( 'submission_id', 0 )->where( 'event', 'notification.test' )->where( 'created_at', '<', gmdate( 'Y-m-d H:i:s', time() - 86400 ) )->delete();
 		$now   = Database::now();
@@ -171,7 +179,10 @@ final class Outbox {
 
 	public function retry( int $id, int $submission_id ): bool {
 		$now   = Database::now();
-		$count = Database::query( 'deliveries' )->where( 'id', $id )->where( 'submission_id', $submission_id )->whereIn( 'status', array( 'sent', 'failed' ) )->update(
+		$count = Database::query( 'deliveries' )->where( 'id', $id )->where( 'submission_id', $submission_id )->where(
+			// Also one that waits for its next automatic attempt: mail may work again long before that.
+			static fn( Builder $q ) => $q->whereIn( 'status', array( 'sent', 'failed' ) )->orWhere( static fn( Builder $w ) => $w->where( 'status', 'pending' )->where( 'attempts', '>', 0 ) )
+		)->update(
 			array(
 				'status'          => 'pending',
 				'attempts'        => 0,
@@ -186,6 +197,36 @@ final class Outbox {
 		Activity::record( $submission_id, 'manual_retry', $id );
 		$this->schedule( array( $id ) );
 		return true;
+	}
+
+	/**
+	 * Submissions with notifications that were not sent, for a notice in the admin: "failed" ones
+	 * gave up in the last SUMMARY_DAYS days, "retrying" ones failed at least once and are tried
+	 * again. The inbox's "delivery" filter lists them.
+	 *
+	 * @return array{failed:int,retrying:int,days:int}
+	 */
+	public static function summary(): array {
+		$submissions = new Repository();
+		$since       = gmdate( 'Y-m-d H:i:s', time() - self::SUMMARY_DAYS * 86400 );
+		$recent      = Database::query( 'deliveries' )->select( 'submission_id' )->where( 'status', 'failed' )->where( 'updated_at', '>=', $since );
+		return array(
+			'failed'   => $submissions->where( array( 'delivery' => 'failed' ) )->whereIn( 's.id', $recent )->count(),
+			'retrying' => $submissions->where( array( 'delivery' => 'retrying' ) )->count(),
+			'days'     => self::SUMMARY_DAYS,
+		);
+	}
+
+	/** Cancels a submission's unsent deliveries that the given new ones replace. @param list<int> $ids */
+	public function replace( int $submission_id, array $ids ): void {
+		foreach ( Database::query( 'deliveries' )->whereIn( 'id', $ids )->get( array( 'channel', 'destination_id' ) ) as $new ) {
+			Database::query( 'deliveries' )->where( 'submission_id', $submission_id )->where( 'channel', $new->channel )->where( 'destination_id', $new->destination_id )->whereNotIn( 'id', $ids )->whereIn( 'status', array( 'pending', 'failed' ) )->update(
+				array(
+					'status'     => 'cancelled',
+					'updated_at' => Database::now(),
+				)
+			);
+		}
 	}
 
 	/** Cancels open deliveries of the given submissions. @param list<int> $ids */

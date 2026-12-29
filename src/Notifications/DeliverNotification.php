@@ -57,34 +57,29 @@ final class DeliverNotification implements ShouldQueue {
 		if ( ! $form || CookieSources::deniedKeys( $form->schema() ) ) {
 			return 'cancelled';
 		}
-		$is_test = 'notification.test' === $row['event'] && 0 === (int) $row['submission_id'];
-		$stored  = $is_test ? null : ( new Repository() )->get( (int) $row['submission_id'] );
-		if ( ! $is_test && ( ! $stored || in_array( $stored->status(), array( 'trash', 'spam' ), true ) ) ) {
+		$stored = ( new Repository() )->get( (int) $row['submission_id'] );
+		if ( ! $stored || in_array( $stored->status(), array( 'trash', 'spam' ), true ) ) {
 			return 'cancelled';
 		}
-		$sample     = $is_test ? $payload['sample'] : $payload;
 		$data       = array_merge(
-			$stored ? $stored->storage() : array( 'variables' => '{}' ),
+			$stored->storage(),
 			array(
 				'_cff_payload_frozen' => true,
 				'id'                  => (int) $row['submission_id'],
-				'uuid'                => $sample['submission']['uuid'],
+				'uuid'                => $payload['submission']['uuid'],
 				'form_id'             => $form->id(),
 				'form_version'        => $form->version(),
-				'status'              => $sample['submission']['status'],
-				'answers'             => Database::json( (object) ( $sample['answers'] ?? array() ) ),
-				'meta'                => Database::json( (object) ( $sample['meta'] ?? array() ) ),
-				'ending_id'           => $sample['submission']['ending'] ?? '',
-				'created_at'          => ( new \DateTimeImmutable( $sample['submission']['created_at'] ) )->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
-				'duration_ms'         => $sample['submission']['duration_ms'],
+				'status'              => $payload['submission']['status'],
+				'answers'             => Database::json( (object) ( $payload['answers'] ?? array() ) ),
+				'meta'                => Database::json( (object) ( $payload['meta'] ?? array() ) ),
+				'ending_id'           => $payload['submission']['ending'] ?? '',
+				'created_at'          => ( new \DateTimeImmutable( $payload['submission']['created_at'] ) )->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+				'duration_ms'         => $payload['submission']['duration_ms'],
 			)
 		);
 		$submission = new Submission( $data, $form );
 		if ( 'async' === $row['channel'] ) {
-			if ( ! $is_test ) {
-				Hooks::action( 'submission_completed_async', array( $submission, $form ) );
-			}
-			return 'sent';
+			return Hooks::action( 'submission_completed_async', array( $submission, $form ) ) ? 'sent' : 'hook_exception';
 		}
 		if ( ! in_array( $row['channel'], array( 'admin_mail', 'autoresponder' ), true ) ) {
 			return 'destination_missing';
@@ -92,7 +87,7 @@ final class DeliverNotification implements ShouldQueue {
 		$group = $form->settings()['notifications'][ 'admin_mail' === $row['channel'] ? 'admin' : 'autoresponders' ] ?? array();
 		foreach ( $group as $destination ) {
 			if ( ( $destination['id'] ?? null ) === $row['destination_id'] ) {
-				return ( new Mailer() )->send( $destination, $submission, $form, 'admin_mail' === $row['channel'], $is_test ? (string) $payload['recipient'] : null );
+				return ( new Mailer() )->send( $destination, $submission, $form, 'admin_mail' === $row['channel'] );
 			}
 		}
 		return 'destination_missing';

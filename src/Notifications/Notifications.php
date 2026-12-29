@@ -17,24 +17,16 @@ final class Notifications {
 	public function __construct( private FormRepository $forms = new FormRepository() ) {}
 
 	/**
-	 * Listener for the chatflow.submission_completed / chatflow.submission_abandoned
-	 * events: stores the planned deliveries and queues them after commit.
-	 */
-	public static function handle( string $event, mixed $submission, mixed $form ): void {
-		if ( ! $submission instanceof Submission || ! $form instanceof Form ) {
-			return;
-		}
-		$outbox = new Outbox();
-		$outbox->schedule( $outbox->enqueue( $submission, $form, $event ) );
-	}
-
-	/** @param array<string,mixed> $input
-	 * @return array<string,mixed>|Error */
+	 * Sends one notification to a test address right away, filled with sample answers, and
+	 * reports what the mailer did.
+	 *
+	 * @param array<string,mixed> $input
+	 * @return array{sent:true,to:string}|Error */
 	public function test( array $input ): array|Error {
 		$form = $this->forms->getPublished( (int) ( $input['formId'] ?? 0 ) );
 		$to   = $input['to'] ?? null;
 		if ( ! $form ) {
-			return Database::error( 'cff_form_unpublished', __( 'Publish the form before queuing a test; draft previews are available separately.' ), 422 );
+			return Database::error( 'cff_form_unpublished', __( 'Publish the form before sending a test; draft previews are available separately.' ), 422 );
 		}
 		if ( ! is_string( $to ) || ! Mailer::isEmail( $to ) ) {
 			return Database::error( 'cff_invalid_email', __( 'Enter a valid test email address.' ), 422 );
@@ -43,26 +35,15 @@ final class Notifications {
 		if ( ! $found ) {
 			return $this->missing();
 		}
-		try {
-			$sample  = $this->sample( $form, $input );
-			$payload = array(
-				'form'      => array( 'id' => $form->id() ),
-				'recipient' => $to,
-				'sample'    => Payload::build( $sample, $form ),
-			);
-			$outbox  = new Outbox();
-			$id      = $outbox->insert( 0, $form->version(), 'notification.test', $found['channel'], (string) $found['notification']['id'], $payload, (string) Str::uuid() );
-			$outbox->schedule( array( $id ) );
-			return array(
-				'queued'     => true,
-				'deliveryId' => $id,
-			);
-		} catch ( \InvalidArgumentException $e ) {
-			throw $e;
-		} catch ( \Throwable $e ) {
-			report( $e );
-			return Database::error( 'cff_test_queue_failed', __( 'The test could not be queued.' ), 500 );
+		$outcome = ( new Mailer() )->send( $found['notification'], $this->sample( $form, $input ), $form, 'admin_mail' === $found['channel'], $to );
+		if ( 'sent' !== $outcome ) {
+			$message = 'mail_exception' === $outcome ? __( 'chatflow::admin.test_not_sent' ) : __( 'chatflow::admin.test_not_possible' );
+			return Database::error( 'cff_test_failed', $message, 422, array( 'reason' => $outcome ) );
 		}
+		return array(
+			'sent' => true,
+			'to'   => $to,
+		);
 	}
 
 	/** @param array<string,mixed> $input
@@ -106,6 +87,7 @@ final class Notifications {
 				foreach ( ( new Planner() )->plan( $submission, $form, 'submission.completed' ) as $plan ) {
 					$ids[] = $outbox->insert( $submission->id(), $form->version(), 'notification.resend', $plan['channel'], $plan['id'], $payload, $request_id );
 				}
+				$outbox->replace( $submission->id(), $ids );
 				return $ids;
 			}
 		);
@@ -123,7 +105,7 @@ final class Notifications {
 			return $this->missing();
 		}
 		if ( ! ( new Outbox() )->retry( $delivery_id, $id ) ) {
-			return Database::error( 'cff_retry_conflict', __( 'Only a sent or failed delivery belonging to this submission can be retried.' ), 409 );
+			return Database::error( 'cff_retry_conflict', __( 'Only a sent, failed or waiting delivery belonging to this submission can be retried.' ), 409 );
 		}
 		return array( 'queued' => true );
 	}

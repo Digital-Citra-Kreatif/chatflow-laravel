@@ -43,7 +43,7 @@ final class Repository {
 	 *
 	 * @param array<string,mixed> $filters */
 	public function where( array $filters ): Builder {
-		$allowed = array( 'formId', 'status', 'from', 'to', 'search', 'isRead', 'isStarred', 'utmSource', 'utmCampaign', 'device', 'fieldKey', 'operator', 'value', 'sort', 'order', 'ids', 'afterId', 'beforeId', 'before', 'maxId', 'olderThanDays' );
+		$allowed = array( 'formId', 'status', 'from', 'to', 'search', 'isRead', 'isStarred', 'utmSource', 'utmCampaign', 'device', 'delivery', 'fieldKey', 'operator', 'value', 'sort', 'order', 'ids', 'afterId', 'beforeId', 'before', 'maxId', 'olderThanDays' );
 		if ( array_diff( array_keys( $filters ), $allowed ) ) {
 			throw new \InvalidArgumentException( 'Unknown filter.' ); }
 		$query = Database::query( 'submissions as s' );
@@ -102,6 +102,15 @@ final class Repository {
 				$query->where( 's.' . $column, $filters[ $key ] );
 			}
 		}
+		if ( isset( $filters['delivery'] ) ) {
+			// Submissions with a notification that gave up, or that failed and is tried again.
+			$unsent = Database::query( 'deliveries' )->select( 'submission_id' );
+			match ( $filters['delivery'] ) {
+				'failed'   => $unsent->where( 'status', 'failed' ),
+				'retrying' => $unsent->whereIn( 'status', array( 'pending', 'processing' ) )->where( 'last_error', '<>', '' ),
+				default    => throw new \InvalidArgumentException( 'Invalid delivery filter.' ),
+			};
+			$query->whereIn( 's.id', $unsent ); }
 		if ( isset( $filters['search'] ) && '' !== $filters['search'] ) {
 			if ( ! is_string( $filters['search'] ) || strlen( $filters['search'] ) > 255 ) {
 				throw new \InvalidArgumentException( 'Invalid search.' ); }

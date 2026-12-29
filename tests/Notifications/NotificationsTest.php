@@ -2,12 +2,15 @@
 namespace ChatFlow\Laravel\Tests\Notifications;
 
 use ChatFlow\Laravel\ChatFlow;
+use ChatFlow\Laravel\Forms\Form;
 use ChatFlow\Laravel\Notifications\DeliverNotification;
 use ChatFlow\Laravel\Notifications\Html;
 use ChatFlow\Laravel\Notifications\Outbox;
+use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Support\Database;
-use ChatFlow\Laravel\Support\Hooks;
 use ChatFlow\Laravel\Tests\Admin\AdminTestCase;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\Email;
@@ -16,6 +19,12 @@ final class NotificationsTest extends AdminTestCase {
 	/** @return list<Email> */
 	private function sent(): array {
 		return array_map( static fn( $message ) => $message->getOriginalMessage(), iterator_to_array( $this->app['mailer']->getSymfonyTransport()->messages() ) );
+	}
+
+	/** Stores and queues the notifications of an event, as a submit or the sweep does. */
+	private static function notify( Submission $submission, Form $form, string $event = 'submission.completed' ): void {
+		$outbox = new Outbox();
+		$outbox->schedule( $outbox->enqueue( $submission, $form, $event ) );
 	}
 
 	/** @return array<string,mixed> */
@@ -49,7 +58,7 @@ final class NotificationsTest extends AdminTestCase {
 	public function test_completed_event_queues_and_sends_admin_mail_and_autoresponder(): void {
 		$form       = $this->published( self::notifications() );
 		$submission = $this->submission( $form, array( 'name' => 'Ada' ) );
-		Hooks::action( 'submission_completed', array( $submission, $form ) );
+		self::notify( $submission, $form );
 
 		$rows = Database::query( 'deliveries' )->where( 'submission_id', $submission->id() )->orderBy( 'id' )->get();
 		$this->assertSame( array( 'admin_mail', 'autoresponder', 'async' ), $rows->pluck( 'channel' )->all() );
@@ -83,7 +92,7 @@ final class NotificationsTest extends AdminTestCase {
 		$this->assertContains( 'admin_mail_sent', array_map( static fn( $body ) => json_decode( $body, true )['code'], $notes ) );
 
 		// The same event again is deduplicated.
-		Hooks::action( 'submission_completed', array( $submission, $form ) );
+		self::notify( $submission, $form );
 		$this->assertSame( 3, Database::query( 'deliveries' )->count() );
 		$this->assertCount( 2, $this->sent() );
 	}
@@ -94,7 +103,7 @@ final class NotificationsTest extends AdminTestCase {
 		$this->app['config']->set( 'chatflow.queue.name', 'mail' );
 		$form       = $this->published( self::notifications() );
 		$submission = $this->submission( $form );
-		Hooks::action( 'submission_completed', array( $submission, $form ) );
+		self::notify( $submission, $form );
 		Queue::assertPushed( DeliverNotification::class, static fn( DeliverNotification $job ) => 'redis' === $job->connection && 'mail' === $job->queue );
 		Queue::assertPushed( DeliverNotification::class, 3 );
 
@@ -128,13 +137,27 @@ final class NotificationsTest extends AdminTestCase {
 		( new DeliverNotification( $id ) )->handle();
 		$this->assertSame( 1, (int) Database::query( 'deliveries' )->where( 'id', $id )->value( 'attempts' ) );
 
-		foreach ( array( 2, 3 ) as $attempt ) {
+		// The waits grow and add up to about a day.
+		$waited = 60;
+		foreach ( array( 300, 900, 3600, 7200, 14400, 28800, 28800 ) as $wait ) {
 			Database::query( 'deliveries' )->where( 'id', $id )->update( array( 'next_attempt_at' => Database::now() ) );
 			( new DeliverNotification( $id ) )->handle();
+			$row = Database::query( 'deliveries' )->where( 'id', $id )->first();
+			$this->assertSame( 'pending', $row->status );
+			$this->assertEqualsWithDelta( time() + $wait, strtotime( $row->next_attempt_at . ' UTC' ), 5 );
+			$waited += $wait;
 		}
+		$this->assertEqualsWithDelta( 86400, $waited, 3600 );
+		// An admin does not have to wait for it.
+		$this->assertTrue( ( new Outbox() )->retry( $id, $submission->id() ) );
+		Database::query( 'deliveries' )->where( 'id', $id )->update( array( 'attempts' => 8, 'last_error' => 'mail_invalid_recipient' ) );
+		$this->assertSame( array( 'failed' => 0, 'retrying' => 1, 'days' => 7 ), Outbox::summary() );
+		Database::query( 'deliveries' )->where( 'id', $id )->update( array( 'next_attempt_at' => Database::now() ) );
+		( new DeliverNotification( $id ) )->handle();
 		$row = Database::query( 'deliveries' )->where( 'id', $id )->first();
 		$this->assertSame( 'failed', $row->status );
-		$this->assertSame( 3, (int) $row->attempts );
+		$this->assertSame( 9, (int) $row->attempts );
+		$this->assertSame( array( 'failed' => 1, 'retrying' => 0, 'days' => 7 ), Outbox::summary() );
 		$this->assertCount( 0, $this->sent() );
 
 		// Manual retry through the API.
@@ -152,11 +175,11 @@ final class NotificationsTest extends AdminTestCase {
 		$settings['notifications']['notifyAbandoned'] = true;
 		$form                                         = $this->published( $settings );
 		$submission                                   = $this->submission( $form, array(), 'abandoned' );
-		Hooks::action( 'submission_abandoned', array( $submission, $form ) );
+		self::notify( $submission, $form, 'submission.abandoned' );
 		$this->assertSame( array( 'admin_mail' ), Database::query( 'deliveries' )->pluck( 'channel' )->all() );
 
 		$quiet = $this->published( self::notifications() );
-		Hooks::action( 'submission_abandoned', array( $this->submission( $quiet, array(), 'abandoned' ), $quiet ) );
+		self::notify( $this->submission( $quiet, array(), 'abandoned' ), $quiet, 'submission.abandoned' );
 		$this->assertSame( 1, Database::query( 'deliveries' )->count() );
 	}
 
@@ -182,13 +205,12 @@ final class NotificationsTest extends AdminTestCase {
 		$this->api( 'POST', 'notifications/preview', array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'answers' => 'x' ) )->assertStatus( 422 );
 
 		$this->api( 'POST', 'notifications/test', array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'to' => 'bad' ) )->assertStatus( 422 )->assertJsonPath( 'code', 'cff_invalid_email' );
-		$queued = $this->api( 'POST', 'notifications/test', array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'to' => 'tester@example.org' ) )->assertOk();
-		$this->assertTrue( $queued->json( 'queued' ) );
+		$this->api( 'POST', 'notifications/test', array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'to' => 'tester@example.org' ) )->assertOk()->assertExactJson( array( 'sent' => true, 'to' => 'tester@example.org' ) );
 		$sent = $this->sent();
 		$this->assertCount( 1, $sent );
 		$this->assertSame( 'tester@example.org', $sent[0]->getTo()[0]->getAddress() );
 		$this->assertSame( array(), $sent[0]->getCc() );
-		$this->assertSame( 'sent', Database::query( 'deliveries' )->where( 'id', $queued->json( 'deliveryId' ) )->value( 'status' ) );
+		$this->assertSame( 0, Database::query( 'deliveries' )->count() );
 
 		$submission = $this->submission( $form );
 		$this->api( 'POST', 'submissions/' . $submission->id() . '/resend', array( 'requestId' => 'nope' ) )->assertStatus( 422 );
@@ -205,6 +227,65 @@ final class NotificationsTest extends AdminTestCase {
 		$this->api( 'GET', 'notifications/templates' )->assertOk()->assertJsonCount( 1, 'items' );
 		$this->api( 'DELETE', 'notifications/templates', array( 'id' => $saved->json( 'items.0.id' ) ) )->assertOk()->assertExactJson( array( 'items' => array() ) );
 		$this->api( 'DELETE', 'notifications/templates', array( 'id' => 'x' ) )->assertStatus( 422 );
+	}
+
+	public function test_a_test_send_reports_a_mail_failure_at_once(): void {
+		$this->signIn();
+		$form = $this->published( self::notifications() );
+		$body = array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'to' => 'tester@example.org' );
+		Mail::shouldReceive( 'send' )->andThrow( new \RuntimeException( 'Connection refused by smtp.internal' ) );
+		$english = $this->api( 'POST', 'notifications/test', $body )->assertStatus( 422 )->assertJsonPath( 'code', 'cff_test_failed' )->assertJsonPath( 'data.reason', 'mail_exception' )->json( 'message' );
+		$this->assertStringContainsString( 'was not sent', $english );
+		$this->assertStringNotContainsString( 'smtp.internal', $english );
+		$this->app->setLocale( 'id' );
+		$this->assertStringContainsString( 'gagal dikirim', $this->api( 'POST', 'notifications/test', $body )->json( 'message' ) );
+	}
+
+	/** A custom queued action that fails is tried again on the same schedule as an email. */
+	public function test_a_failing_async_listener_is_retried(): void {
+		$form       = $this->published();
+		$submission = $this->submission( $form );
+		$calls      = 0;
+		Event::listen(
+			'chatflow.submission_completed_async',
+			static function () use ( &$calls ): void {
+				if ( 1 === ++$calls ) {
+					throw new \RuntimeException( 'CRM down' );
+				}
+			}
+		);
+		self::notify( $submission, $form );
+		$row = Database::query( 'deliveries' )->where( 'channel', 'async' )->first();
+		$this->assertSame( array( 'pending', 'hook_exception', 1 ), array( $row->status, $row->last_error, (int) $row->attempts ) );
+
+		Database::query( 'deliveries' )->where( 'id', $row->id )->update( array( 'next_attempt_at' => Database::now() ) );
+		$this->artisan( 'chatflow:retry-deliveries' )->assertSuccessful();
+		$this->assertSame( 2, $calls );
+		$this->assertSame( 'sent', Database::query( 'deliveries' )->where( 'id', $row->id )->value( 'status' ) );
+	}
+
+	public function test_the_summary_and_the_inbox_filter_find_unsent_notifications(): void {
+		$this->signIn();
+		$form = $this->published( self::notifications() );
+		Queue::fake();
+		$ids = array();
+		foreach ( array( 'failed', 'pending', 'sent', 'failed' ) as $i => $status ) {
+			$submission = $this->submission( $form );
+			$ids[ $i ]  = $submission->id();
+			self::notify( $submission, $form );
+			Database::query( 'deliveries' )->where( 'submission_id', $submission->id() )->update( array( 'status' => $status, 'attempts' => 1, 'last_error' => 'sent' === $status ? '' : 'mail_exception' ) );
+		}
+		// One that gave up long ago is not news, but the filter still finds it.
+		Database::query( 'deliveries' )->where( 'submission_id', $ids[3] )->update( array( 'updated_at' => gmdate( 'Y-m-d H:i:s', time() - 8 * 86400 ) ) );
+		$this->api( 'GET', 'notifications/summary' )->assertOk()->assertExactJson( array( 'failed' => 1, 'retrying' => 1, 'days' => 7 ) );
+		$this->assertSame( array( $ids[3], $ids[0] ), array_column( $this->api( 'GET', 'submissions?delivery=failed&sort=id' )->json( 'items' ), 'id' ) );
+		$this->assertSame( array( $ids[1] ), array_column( $this->api( 'GET', 'submissions?delivery=retrying' )->json( 'items' ), 'id' ) );
+		$this->api( 'GET', 'submissions?delivery=x' )->assertStatus( 422 );
+
+		// Sending the emails again replaces the failed ones; the custom action is not an email and stays.
+		$this->api( 'POST', 'submissions/' . $ids[0] . '/resend', array( 'requestId' => (string) Str::uuid() ) )->assertStatus( 202 );
+		$this->assertSame( array( 'async' ), Database::query( 'deliveries' )->where( 'submission_id', $ids[0] )->where( 'status', 'failed' )->pluck( 'channel' )->all() );
+		$this->assertSame( 2, Database::query( 'deliveries' )->where( 'submission_id', $ids[0] )->where( 'status', 'cancelled' )->count() );
 	}
 
 	public function test_sanitiser_keeps_the_allowlist_only(): void {

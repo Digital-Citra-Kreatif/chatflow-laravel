@@ -227,6 +227,28 @@ final class VisitorJourneyTest extends TestCase {
 		$this->assertSame( 0, $completed );
 	}
 
+	/** The submission and its notifications are stored together: a failure in between keeps neither. */
+	public function test_a_submission_is_never_stored_without_its_notifications(): void {
+		$form    = $this->form();
+		$session = $this->start( $form )->json();
+		$broken  = true;
+		DB::beforeExecuting(
+			static function ( string $query ) use ( &$broken ): void {
+				if ( $broken && str_contains( $query, Database::table( 'deliveries' ) ) ) {
+					throw new \RuntimeException( 'Database went away' );
+				}
+			}
+		);
+		$this->submit( $session, self::answers() )->assertStatus( 500 );
+		$this->assertSame( 0, Database::query( 'submissions' )->where( 'status', 'completed' )->count() );
+
+		// The visitor presses Submit again.
+		$broken = false;
+		$this->submit( $session, self::answers() )->assertOk();
+		$this->assertSame( 1, Database::query( 'submissions' )->where( 'status', 'completed' )->count() );
+		$this->assertSame( array( 'async' ), Database::query( 'deliveries' )->pluck( 'channel' )->all() );
+	}
+
 	public function test_submit_rate_limit(): void {
 		$form  = $this->form( array( 'spam' => array( 'rateLimit' => 1, 'rateWindowSeconds' => 300 ) ) );
 		$first = $this->start( $form )->json();
