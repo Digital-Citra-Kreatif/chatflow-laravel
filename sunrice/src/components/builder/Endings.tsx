@@ -5,12 +5,13 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { Ending, FormDTO, FormSchema } from '@chatflow/builder/api';
 import { endingTitle } from '@chatflow/builder/labels';
 import { removeEnding, uid } from '@chatflow/builder/model';
-import { __ } from '@/lib/i18n';
+import { addressProblem } from '@chatflow/builder/publishChecks';
+import { __, sprintf } from '@/lib/i18n';
 
 type Review = 'off' | 'button' | 'show';
 
 /** How the conversation ends: the default ending, the review step and each ending's message or redirect. */
-export function Endings({ form, onChange }: { form: FormDTO; onChange: (form: FormDTO) => void }) {
+export function Endings({ form, siteUrl, onChange }: { form: FormDTO; siteUrl?: string; onChange: (form: FormDTO) => void }) {
   const { schema } = form;
   const completion = form.settings.completion;
   const defaultId = completion?.defaultEndingId ?? schema.endings[0]?.id ?? '';
@@ -55,7 +56,9 @@ export function Endings({ form, onChange }: { form: FormDTO; onChange: (form: Fo
         </CardContent>
       </Card>
 
-      {schema.endings.map((ending, index) => (
+      {schema.endings.map((ending, index) => {
+        const problem = addressProblem(ending.url ?? '', siteUrl, completion?.allowedRedirectHosts);
+        return (
         <Card key={ending.id}>
           <CardHeader className="cf:flex cf:flex-row cf:items-center cf:justify-between cf:gap-2">
             <CardTitle className="cf:truncate">{endingTitle(ending, index)}</CardTitle>
@@ -82,9 +85,10 @@ export function Endings({ form, onChange }: { form: FormDTO; onChange: (form: Fo
               <>
                 <div className="cf:flex cf:flex-col cf:gap-1.5">
                   <Label htmlFor={`cf-ending-url-${ending.id}`}>{__('Redirect URL')}</Label>
-                  <Input id={`cf-ending-url-${ending.id}`} type="url" value={ending.url ?? ''} placeholder="https://"
+                  <Input id={`cf-ending-url-${ending.id}`} type="url" value={ending.url ?? ''} placeholder="https://" aria-describedby={`cf-ending-url-help-${ending.id}`}
                     onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEnding({ ...ending, url: event.target.value })} />
-                  <p className="cf:text-xs cf:text-muted-foreground">{__('The submission is saved before the visitor leaves. A wa.me link opens WhatsApp with a message the visitor still sends.')}</p>
+                  {problem && <p role="status" className="cf:text-sm cf:text-destructive">{sprintf(__('Visitors will not be redirected. %s'), problem)}</p>}
+                  <p id={`cf-ending-url-help-${ending.id}`} className="cf:text-xs cf:text-muted-foreground">{__('The submission is saved before the visitor leaves. A wa.me link opens WhatsApp with a message the visitor still sends.')}</p>
                 </div>
                 <div className="cf:flex cf:items-center cf:justify-between">
                   <Label htmlFor={`cf-ending-append-${ending.id}`}>{__('Add answers to the link')}</Label>
@@ -101,7 +105,8 @@ export function Endings({ form, onChange }: { form: FormDTO; onChange: (form: Fo
             )}
           </CardContent>
         </Card>
-      ))}
+        );
+      })}
       <Button variant="outline" className="cf:self-start" disabled={schema.endings.length >= 20} onClick={add}><Plus /> {__('Add ending')}</Button>
     </div>
   );

@@ -359,6 +359,7 @@ export function EndingsEditor({ form, onChange }: { form: FormDTO; onChange: (fo
             settings: {
               ...form.settings,
               completion: {
+                ...form.settings.completion,
                 defaultEndingId: form.settings.completion?.defaultEndingId ?? schema.endings[0]!.id,
                 allowedRedirectHosts: value
                   .split(',')

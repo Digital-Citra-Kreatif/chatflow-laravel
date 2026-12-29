@@ -6,9 +6,14 @@ use ChatFlow\Laravel\Logic\Interpolator;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Hooks;
+use Illuminate\Support\Facades\Log;
 
 final class Ending {
-	/** @return array<string,mixed>|Error */
+	/**
+	 * What the visitor gets after submitting. An address that may not be opened is left out, and
+	 * logged: the submission is complete either way, and the visitor still reads the ending's messages.
+	 *
+	 * @return array<string,mixed>|Error */
 	public function build( Submission $submission, Form $form, ?string $id ): array|Error {
 		$endings = $form->schema()['endings'];
 		$id      = $id ? $id : ( $form->settings()['completion']['defaultEndingId'] ?? ( $endings[0]['id'] ?? '' ) );
@@ -26,7 +31,7 @@ final class Ending {
 			'id'       => $ending['id'],
 			'type'     => $ending['type'],
 			// Messages render as Markdown in the chat: substituted values must stay literal text.
-			'messages' => array_map( fn( $text ) => Interpolator::interpolate( $text, self::escapeMarkdown( $answers ), self::escapeMarkdown( $meta ) ), $ending['messages'] ?? array() ),
+			'messages' => array_values( array_filter( array_map( fn( $text ) => Interpolator::interpolate( $text, self::escapeMarkdown( $answers ), self::escapeMarkdown( $meta ) ), $ending['messages'] ?? array() ), static fn( $text ) => '' !== trim( $text ) ) ),
 			'buttons'  => array(),
 		);
 		foreach ( $ending['buttons'] ?? array() as $button ) {
@@ -36,10 +41,11 @@ final class Ending {
 				'action' => $button['action'],
 			);
 			if ( 'link' === $button['action'] ) {
-				$url = self::encodedBreaks( $button['url'] ?? '' ) ? null : Interpolator::interpolateUrl( $button['url'] ?? '', $answers, $meta );
-				$url = null === $url ? null : self::validateUrl( $url, $form, false );
+				$url = self::encodedBreaks( $button['url'] ?? '' ) ? null : self::address( $button['url'] ?? '', $answers, $meta );
+				$url = null === $url ? null : self::validateUrl( $url, $form, false, $button['url'] ?? '' );
 				if ( null === $url ) {
-					return Database::error( 'cff_unsafe_url', 'A completion link is not allowed.', 422 ); }
+					self::refused( $form, 'button link' );
+					continue; }
 				$item['url'] = $url;
 			}
 			$public['buttons'][] = $item;
@@ -52,7 +58,7 @@ final class Ending {
 			'ending'     => $public,
 		);
 		if ( 'redirect' === $ending['type'] ) {
-			$url = Interpolator::interpolateUrl( $ending['url'] ?? '', $answers, $meta );
+			$url = self::address( $ending['url'] ?? '', $answers, $meta );
 			if ( $ending['appendQuery'] ?? false ) {
 				$values = array_intersect_key( $answers, array_flip( $ending['queryKeys'] ?? array() ) );
 				foreach ( $values as $key => $value ) {
@@ -67,13 +73,34 @@ final class Ending {
 			// Answers are percent-encoded by the package, so an encoded line break or backslash in
 			// one is the visitor's text, not a way out of the URL: only the form's own URL, and
 			// whatever a redirect_url hook changed, are refused for them.
-			$url = is_string( $filtered ) && ! self::encodedBreaks( $ending['url'] ?? '' ) ? self::validateUrl( $filtered, $form, $filtered !== $url ) : null;
+			$url = is_string( $filtered ) && ! self::encodedBreaks( $ending['url'] ?? '' ) ? self::validateUrl( $filtered, $form, $filtered !== $url, $ending['url'] ?? '' ) : null;
 			if ( null === $url ) {
-				return Database::error( 'cff_unsafe_redirect', 'The completion redirect is not allowed.', 422 ); }
+				self::refused( $form, 'redirect' );
+				return $response; }
 			$response['redirectUrl']       = $url;
 			$response['ending']['delayMs'] = $ending['delayMs'] ?? 0;
 		}
 		return $response;
+	}
+
+	/**
+	 * Merge tags filled in, percent-encoded. What spaces remain are the author's own ("?text=Hello
+	 * there"), encoded as a browser does.
+	 *
+	 * @param array<string,mixed> $answers
+	 * @param array<string,mixed> $meta
+	 */
+	private static function address( string $url, array $answers, array $meta ): string {
+		return str_replace( ' ', '%20', Interpolator::interpolateUrl( $url, $answers, $meta ) );
+	}
+
+	private static function refused( Form $form, string $what ): void {
+		Log::warning( 'ChatFlow left out the ending\'s ' . $what . ': its address is not allowed.', array( 'form' => $form->id() ) );
+	}
+
+	/** The host (and port) of an https address as its author typed it, or null when a merge tag can change it. */
+	private static function typedHost( string $url ): ?string {
+		return preg_match( '~^https://([^/?#{}\s\\\\@]+)(?:[/?#]|$)~i', $url, $match ) ? strtolower( $match[1] ) : null;
 	}
 
 	/** An encoded line break or backslash: in a URL someone wrote, a way to smuggle a header or path. */
@@ -84,8 +111,10 @@ final class Ending {
 	/**
 	 * A completion URL as it may be sent to the browser, or null. $strict also refuses encoded line
 	 * breaks and backslashes; without it they may stand, for answers the package encoded itself.
+	 * $typed is the address in the form, before merge tags and hooks: the https host written there is
+	 * allowed. Any other host must be this site, WhatsApp or one of the form's allowed redirect hosts.
 	 */
-	public static function validateUrl( string $url, Form $form, bool $strict = true ): ?string {
+	public static function validateUrl( string $url, Form $form, bool $strict = true, string $typed = '' ): ?string {
 		if ( '' === $url || strlen( $url ) > 8000 || preg_match( '/[\x00-\x20\x7f\\\\]/', $url ) || ( $strict && self::encodedBreaks( $url ) ) ) {
 			return null; }
 		$home = rtrim( url( '/' ), '/' );
@@ -97,9 +126,10 @@ final class Ending {
 			return null; }
 		$site  = is_array( $site ) ? $site : array();
 		$same  = strtolower( $parts['host'] ) === strtolower( $site['host'] ?? '' ) && ( $parts['port'] ?? null ) === ( $site['port'] ?? null );
+		$own   = strtolower( $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) ) === self::typedHost( $typed );
 		// Official WhatsApp click-to-chat hosts are always allowed (https only, below).
 		$hosts = array_merge( array( 'wa.me', 'api.whatsapp.com' ), array_map( 'strtolower', $form->settings()['completion']['allowedRedirectHosts'] ?? array() ) );
-		if ( ! $same && ( ! in_array( strtolower( $parts['host'] ), $hosts, true ) || isset( $parts['port'] ) ) ) {
+		if ( ! $same && ! $own && ( ! in_array( strtolower( $parts['host'] ), $hosts, true ) || isset( $parts['port'] ) ) ) {
 			return null; }
 		if ( 'https' !== strtolower( $parts['scheme'] ?? '' ) && ! ( $same && 'http' === ( $parts['scheme'] ?? '' ) && 'http' === ( $site['scheme'] ?? '' ) ) ) {
 			return null; }

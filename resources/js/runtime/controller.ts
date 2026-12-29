@@ -358,7 +358,7 @@ export class RuntimeController {
     if (validation.errors.length && !this.pending) { this.state.fieldError = 'invalid'; this.notify(); return; }
     if (this.options.preview) {
       const ending = this.state.form!.form.schema.endings.find(e => e.id === validation.endingId) ?? this.state.form!.form.schema.endings[0];
-      const messages = (ending.messages ?? []).map(message => interpolateMarkdown(message, this.state.answers, this.meta));
+      const messages = (ending.messages ?? []).filter(message => message.trim()).map(message => interpolateMarkdown(message, this.state.answers, this.meta));
       const buttons = (ending.buttons ?? []).map(button => ({ ...button, label: interpolate(button.label, this.state.answers, this.meta), ...(button.url ? { url: interpolateLink(button.url, this.state.answers, this.meta) } : {}) })) as Completion['ending']['buttons'];
       let redirectUrl: string | undefined;
       if (ending.type === 'redirect' && ending.url) {

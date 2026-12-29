@@ -265,4 +265,17 @@ final class VisitorJourneyTest extends TestCase {
 		$this->postJson( $events, array( 'events' => array( array( 'event' => 'nope' ) ) ), $headers )->assertStatus( 422 )->assertJsonPath( 'code', 'cff_events_invalid' );
 		$this->postJson( $events, array( 'events' => array() ), array( 'X-CFF-Request-Token' => 'bad' ) )->assertUnauthorized()->assertJsonPath( 'code', 'cff_unauthorized' );
 	}
+
+	/** A redirect the server refuses must not cost the owner the submission. */
+	public function testARefusedRedirectStillCompletesTheSubmission(): void {
+		$repository                      = new \ChatFlow\Laravel\Forms\FormRepository();
+		$schema                          = self::schema();
+		$schema['endings'][0]['type']    = 'redirect';
+		$schema['endings'][0]['url']     = 'http://shop.example.org/thanks';
+		$form                            = $repository->create( 'Redirect', $schema, array( 'spam' => array( 'minSeconds' => 0 ) ) );
+		$form                            = $repository->publish( $form->id(), $form->draftRevision() );
+		$response                        = $this->submit( $this->start( $form )->json(), self::answers() );
+		$response->assertOk()->assertJsonMissingPath( 'redirectUrl' )->assertJsonPath( 'submission.status', 'completed' );
+		$this->assertDatabaseHas( 'cff_submissions', array( 'uuid' => $response->json( 'submission.uuid' ), 'status' => 'completed' ) );
+	}
 }

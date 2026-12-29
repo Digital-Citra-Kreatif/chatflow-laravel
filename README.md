@@ -140,6 +140,17 @@ Until then a lightweight button shows in its place. Each published form also has
 `https://your-app.test/chat/{slug}`. The forms list shows a ready-made embed code
 for every form.
 
+### Endings that send the visitor somewhere
+
+A redirect or a link button opens any `https://` address typed in the ending. Answers can fill in
+what comes after the site's name (`https://shop.example.org/thanks?name={{name}}`), never the site
+itself. When an answer or a `redirect_url` filter does decide the site, it must be your own site,
+WhatsApp, or a host in the form's `completion.allowedRedirectHosts`.
+
+An address that isn't allowed never costs you the submission: it is saved, the visitor reads the
+ending's message, and the log gets a warning. The panel points out such an address in the ending
+and again before publishing.
+
 ## Translations
 
 The visitor chat's text (buttons, notices, error messages) uses Laravel's lang files,
@@ -246,7 +257,7 @@ ChatFlow::filter('email_args', function (array $args, $submission, $form) {
 | `submission_payload` | Payload used by notifications |
 | `submission_meta` | Stored submission metadata |
 | `validate_answer` | Per-answer validation result |
-| `redirect_url` | Ending redirect URL |
+| `redirect_url` | Ending redirect URL (see Endings that send the visitor somewhere) |
 | `public_schema` | Form definition sent to visitors |
 | `field_types` | Available field types |
 

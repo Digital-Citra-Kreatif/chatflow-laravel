@@ -1,0 +1,12 @@
+{
+    "%1$s: the button “%2$s” will not show. %3$s": "%1$s: tombol “%2$s” tidak akan muncul. %3$s",
+    "%1$s: visitors will not be redirected. %2$s": "%1$s: pengunjung tidak akan dialihkan. %2$s",
+    "Check before you publish": "Periksa dulu sebelum dipublikasikan",
+    "Start the address with https://": "Awali alamat dengan https://",
+    "The address has a line break or a backslash in it.": "Alamat berisi baris baru atau garis miring terbalik (\\).",
+    "The address must not contain a user name or password.": "Alamat tidak boleh memuat nama pengguna atau kata sandi.",
+    "This is not a complete web address.": "Alamat web ini belum lengkap.",
+    "Type the website’s address in full: an answer can only fill in what comes after it.": "Tulis alamat situsnya secara lengkap. Jawaban pengunjung hanya bisa mengisi bagian setelahnya.",
+    "Use an https:// address: visitors are not sent to an insecure one.": "Gunakan alamat https://. Pengunjung tidak dialihkan ke alamat yang tidak aman.",
+    "Visitors will not be redirected. %s": "Pengunjung tidak akan dialihkan. %s"
+}
