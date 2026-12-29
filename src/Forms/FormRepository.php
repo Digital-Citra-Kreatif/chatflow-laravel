@@ -56,7 +56,8 @@ final class FormRepository {
 	 *  @param array<string,mixed> $settings
 	 */
 	public function create( string $title, array $schema, array $settings = array() ): Form|Error {
-		$errors = array_merge( $this->validator->validate( $schema ), $this->validator->validateSettings( $settings, $schema ) );
+		$settings = self::normalizeSettings( $settings );
+		$errors   = array_merge( $this->validator->validate( $schema ), $this->validator->validateSettings( $settings, $schema ) );
 		if ( $errors ) {
 			return $this->invalid( $errors );
 		}
@@ -154,7 +155,7 @@ final class FormRepository {
 			$id,
 			$expected_revision,
 			function ( Form $draft, object $row ) use ( $id ): Form|Error {
-				$errors = array_merge( $this->validator->validatePublishable( $draft->schema(), Registry::enabledTypes() ), $this->validator->validateSettings( $draft->settings(), $draft->schema() ), $this->captchaIssues( $draft->settings() ) );
+				$errors = array_merge( $this->validator->validatePublishable( $draft->schema(), Registry::enabledTypes() ), $this->validator->validateSettings( $draft->settings(), $draft->schema() ), $this->captchaIssues( $draft->settings() ), ShowOn::publishIssues( $draft->settings() ) );
 				if ( $errors ) {
 					return $this->invalid( $errors );
 				}
@@ -196,7 +197,7 @@ final class FormRepository {
 
 	/**
 	 * A form turns Turnstile on or off for itself. Any other provider is dropped, so
-	 * the form follows the site's default.
+	 * the form follows the site's default. The "Show on" list keeps only the paths of its addresses.
 	 *
 	 * @param array<string,mixed> $settings
 	 * @return array<string,mixed>
@@ -204,6 +205,10 @@ final class FormRepository {
 	public static function normalizeSettings( array $settings ): array {
 		if ( isset( $settings['spam'] ) && is_array( $settings['spam'] ) && array_key_exists( 'captcha', $settings['spam'] ) && ! in_array( $settings['spam']['captcha'], array( 'none', 'turnstile' ), true ) ) {
 			unset( $settings['spam']['captcha'] );
+		}
+		$pages = ShowOn::launcher( $settings )['pages'] ?? null;
+		if ( is_array( $pages ) ) {
+			$settings['display']['launcher']['pages'] = ShowOn::normalize( $pages );
 		}
 		return $settings;
 	}

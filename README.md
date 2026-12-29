@@ -145,6 +145,96 @@ Until then a lightweight button shows in its place. Each published form also has
 `https://your-app.test/chat/{slug}`. The forms list shows a ready-made embed code
 for every form.
 
+### Choosing the pages a launcher or pop-up shows on
+
+Place the component once in the layout, then choose the pages in the form's settings, no code needed:
+
+```blade
+<x-chatflow::form :id="5" mode="launcher" />
+```
+
+**Show on** is under Settings → General → Where it shows in the Sunrice panel, and under
+Publish & share → How the form appears in the standalone admin (with a launcher or pop-up chosen there).
+Like every setting it reaches visitors when the form is published.
+
+| Show on | |
+| --- | --- |
+| All pages | The default. |
+| Only these pages | The chat shows on the pages listed. |
+| All pages except these | The chat shows everywhere else. |
+
+Write one page address per line, up to 100:
+
+| Address | Matches |
+| --- | --- |
+| `/` | the homepage only |
+| `/pricing` | that page only, not `/pricing/pro` |
+| `/blog/*` | `/blog` itself and everything under it |
+| `https://example.com/pricing?plan=pro` | the same as `/pricing`: a pasted link keeps only its path |
+
+The query string, the `#` part and a slash at the end make no difference; upper and lower case in the path
+do. Addresses with accents or other scripts work typed (`/café`) or encoded (`/caf%C3%A9`). In an app
+installed in a subfolder, `/pricing` and `/shop/pricing` both work.
+
+**Two languages.** A language prefix is part of the address: list `/pricing` and `/en/pricing`. `/en/*` is
+the whole English site, its homepage `/en` included.
+
+**What is not affected.** Forms embedded inline and the full page at `/chat/{slug}` always show: they were
+put there on purpose. So is a chat the visitor asks for: `<button data-cff-open="5">` or
+`window.ChatFlow.open(5)` opens it on any page, also one where it isn't shown. It disappears again when it
+is closed or the visitor goes to another such page.
+
+#### On other pages: nothing, or your own button
+
+With a list, **On other pages** decides what takes the chat button's place where the chat isn't shown.
+**Nothing** is the default. **Custom button** is a link in the same corner, with the same colours and the same
+space below it, for example to WhatsApp:
+
+| Field | Example |
+| --- | --- |
+| Button label | `Ask us on WhatsApp` |
+| Button link | `https://wa.me/6281234567890` (also other `https://` links, `tel:`, `mailto:`, and pages on the site such as `/contact`) |
+| Button icon | WhatsApp, Phone, Email, Chat bubble, or none |
+| Open the link in a new tab | on |
+
+With an icon it is a round button like the launcher, and the label is its name for screen readers and on
+hover; without one it shows the label. A form in pop-up mode has the same corner button as a launcher, so
+the custom button takes that place too. It is a plain link: clicking it counts as neither a view nor a chat.
+
+To use your own markup instead, choose Nothing and follow the element's `hidden` state in CSS. It is set
+only while the chat isn't shown:
+
+```css
+.my-button { display: none; }
+body:has(cff-chat[hidden]) .my-button { display: block; }
+```
+
+#### Sites that change pages without a reload
+
+The server always prints the element and the browser decides from the address, so full-page caches are fine,
+and so are sites that swap their content with Barba.js, Turbo, Livewire's `wire:navigate` or
+`history.pushState()`. Keep the element outside what is swapped:
+
+- Barba.js: outside `data-barba="container"`.
+- Livewire: `@persist('chat') <x-chatflow::form :id="5" mode="launcher" /> @endpersist`
+- Turbo: `<div id="chat" data-turbo-permanent><x-chatflow::form :id="5" mode="launcher" /></div>`
+
+When a visitor with the chat open goes to a page without it, the chat closes and keeps their answers; back
+on one of its pages they carry on where they were. The auto-open time counts from when they arrive on a page
+the chat shows on.
+
+#### Deciding in Blade
+
+Developers can leave the setting on All pages and place the component conditionally:
+
+```blade
+@unless (request()->is('checkout', 'account/*'))
+    <x-chatflow::form :id="5" mode="launcher" />
+@endunless
+```
+
+This is decided on the server, so it needs a page cache that keeps pages apart and full page loads.
+
 ### Endings that send the visitor somewhere
 
 A redirect or a link button opens any `https://` address typed in the ending. Answers can fill in
@@ -345,9 +435,8 @@ ChatFlow::filter('email_args', function (array $args, $submission, $form) {
 
 File uploads, magic links, analytics dashboards and event storage, AI assist,
 the MCP server, captchas other than Cloudflare Turnstile, Akismet, connectors and webhooks, purge tools, XLSX export,
-media library images (bot avatar, option images, email attachments), page targeting
-for launchers, a global settings screen (use the config file), and translations
-of the admin screens.
+media library images (bot avatar, option images, email attachments), a global settings
+screen (use the config file), and translations of the admin screens.
 
 ## Testing
 

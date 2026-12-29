@@ -8,7 +8,8 @@ import { WordingEditor } from './Wording';
 import { fromSiteInput, toSiteInput } from './siteTime';
 import { PagePicker } from './PagePicker';
 import { __, sprintf } from '@wordpress/i18n';
-import { AnswerArea, Button, Check, Field, JsonEditor, Notice, Select } from './controls';
+import { AnswerArea, Button, Check, CommitField, Field, JsonEditor, Notice, PagesField, Select } from './controls';
+import { elsewhereChoices, elsewhereIcons, labelHelp, linkHelp, linkProblem, MAX_LABEL, pagesHelp, showOnChoices } from './showOn';
 import { ConditionEditor, firstCondition } from './RuleEditor';
 import { uid, removeEnding } from './model';
 import { endingTitle } from './labels';
@@ -604,6 +605,8 @@ export function DisplaySettings({ form, api, onChange }: { form: FormDTO; api: A
   const set = <K extends keyof FormSettings>(key: K, value: FormSettings[K]) => onChange({ ...stored, [key]: value });
   const setLauncher = (changes: Partial<typeof launcher>) =>
     set('display', { ...display, launcher: { ...launcher, ...changes } });
+  const elsewhere = launcher.elsewhere ?? {};
+  const setElsewhere = (changes: Partial<typeof elsewhere>) => setLauncher({ elsewhere: { ...elsewhere, ...changes } });
   return (
     <section className="cff-card cff-display-settings">
       <h2>{__('How the form appears', 'chatflow-forms')}</h2>
@@ -619,11 +622,30 @@ export function DisplaySettings({ form, api, onChange }: { form: FormDTO; api: A
         onChange={(mode) => set('display', { ...display, mode: mode as NonNullable<typeof display.mode> })}
       />
       {(['launcher', 'popup'].includes(display.mode ?? '') && <>
-        <Check
-          label={__('Show automatically on matching pages', 'chatflow-forms')}
-          value={launcher.enabled ?? false}
-          onChange={(enabled) => setLauncher({ enabled })}
+        <Select
+          label={__('Show on', 'chatflow-forms')}
+          value={launcher.showOn ?? 'all'}
+          choices={showOnChoices()}
+          onChange={(showOn) => setLauncher({ showOn: showOn as NonNullable<typeof launcher.showOn> })}
         />
+        {(launcher.showOn ?? 'all') !== 'all' && <PagesField
+          label={__('Page addresses, one per line', 'chatflow-forms')}
+          value={launcher.pages ?? []}
+          help={pagesHelp()}
+          onChange={(pages) => setLauncher({ pages })}
+        />}
+        {(launcher.showOn ?? 'all') !== 'all' && <Select
+          label={__('On other pages', 'chatflow-forms')}
+          value={elsewhere.show ?? 'nothing'}
+          choices={elsewhereChoices()}
+          onChange={(show) => setElsewhere({ show: show as NonNullable<typeof elsewhere.show> })}
+        />}
+        {(launcher.showOn ?? 'all') !== 'all' && elsewhere.show === 'button' && <>
+          <Field label={__('Button label', 'chatflow-forms')} value={elsewhere.label} help={labelHelp()} onChange={(label) => setElsewhere({ label: label.slice(0, MAX_LABEL) })} />
+          <CommitField label={__('Button link', 'chatflow-forms')} value={elsewhere.url ?? ''} help={linkHelp()} validate={(url) => linkProblem(url.trim())} onCommit={(url) => setElsewhere({ url: url.trim() })} />
+          <Select label={__('Button icon', 'chatflow-forms')} value={elsewhere.icon ?? 'whatsapp'} choices={elsewhereIcons()} onChange={(icon) => setElsewhere({ icon: icon as NonNullable<typeof elsewhere.icon> })} />
+          <Check label={__('Open the link in a new tab', 'chatflow-forms')} value={elsewhere.newTab} onChange={(newTab) => setElsewhere({ newTab })} />
+        </>}
         <Select
           label={__('Launcher position', 'chatflow-forms')}
           value={launcher.position ?? 'right'}
@@ -645,8 +667,13 @@ export function DisplaySettings({ form, api, onChange }: { form: FormDTO; api: A
           value={launcher.scrollPercent ?? ''}
           onChange={(value) => setLauncher({ scrollPercent: value === '' ? null : Math.max(0, Math.min(100, Number(value) || 0)) })}
         />
-        {/* Laravel: page targeting needs a host page source, so it is opt-in. */}
+        {/* Laravel: automatic placement and picking pages need a host page source, so they are opt-in; "Show on" takes addresses. */}
         {api.config.features.pageTargeting === true && <>
+        <Check
+          label={__('Show automatically on matching pages', 'chatflow-forms')}
+          value={launcher.enabled ?? false}
+          onChange={(enabled) => setLauncher({ enabled })}
+        />
         <PagePicker
           api={api}
           label={__('Only show on these pages', 'chatflow-forms')}
@@ -661,8 +688,8 @@ export function DisplaySettings({ form, api, onChange }: { form: FormDTO; api: A
           value={launcher.excludePageIds ?? []}
           onChange={(ids) => setLauncher({ excludePageIds: ids as NonNullable<typeof launcher.excludePageIds> })}
         />
-        </>}
         <p className="description">{__('Automatic placement needs a published form.', 'chatflow-forms')}</p>
+        </>}
       </>)}
     </section>
   );

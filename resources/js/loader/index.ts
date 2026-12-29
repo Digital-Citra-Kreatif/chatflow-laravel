@@ -5,8 +5,10 @@
  * the button or a same-page "open chat" control, or a form's auto-open time or scroll
  * trigger comes due. A click made before it arrives opens the chat once it has.
  */
+import { onPageChange, showsHere } from '../shared/pages';
+
 type Host = HTMLElement & { dataset: DOMStringMap };
-type Runtime = { ChatFlow?: { open(id: string): boolean } };
+type Runtime = { ChatFlow?: { open(id: string | number): boolean } };
 
 const script = document.getElementById('cff-runtime-js');
 const runtimeUrl = script?.dataset.runtime;
@@ -49,11 +51,28 @@ if (!deferrable) {
       for (const event of ['pointerenter', 'focus', 'touchstart'] as const) button.addEventListener(event, load, { passive: true });
       button.addEventListener('click', () => { button.setAttribute('aria-busy', 'true'); open(host.dataset.formId); });
     }
-    // The form's own triggers: load a little before the auto-open time, or on the first scroll.
+    // The form's own triggers, on a page the chat shows on: load a little before the auto-open time, or on the first scroll.
+    const loadIfShown = () => { if (!host.hidden) load(); return !host.hidden; };
     const seconds = Number(host.dataset.autoOpen);
-    if (host.dataset.autoOpen && Number.isFinite(seconds)) setTimeout(load, Math.max(0, seconds * 1000 - 1500));
-    if (host.dataset.scrollPercent) window.addEventListener('scroll', load, { once: true, passive: true });
+    const startTimer = () => { if (host.dataset.autoOpen && Number.isFinite(seconds)) setTimeout(loadIfShown, Math.max(0, seconds * 1000 - 1500)); };
+    if (host.dataset.showOn) {
+      host.hidden = !showsHere(host);
+      if (button) button.style.display = 'grid';
+      onPageChange(() => {
+        // The loaded runtime follows the page itself.
+        if (state === 'loaded' || host.hidden === !showsHere(host)) return;
+        host.hidden = !host.hidden;
+        if (!host.hidden) { host.dataset.shownAt = String(performance.now()); startTimer(); }
+      });
+    }
+    startTimer();
+    const onScroll = () => { if (loadIfShown()) window.removeEventListener('scroll', onScroll); };
+    if (host.dataset.scrollPercent) window.addEventListener('scroll', onScroll, { passive: true });
   }
+  // Where the chat isn't shown nothing else may load the runtime, so a site's own ChatFlow.open() does.
+  if (hosts.some((host) => host.dataset.showOn)) (window as unknown as Runtime).ChatFlow ??= {
+    open: (id) => { const known = hosts.some((host) => host.dataset.formId === String(id)); if (known) open(String(id)); return known; },
+  };
   // Same-page controls such as <button data-cff-open="123"> (the runtime handles them once loaded).
   document.addEventListener('click', (event) => {
     if (state === 'loaded') return;

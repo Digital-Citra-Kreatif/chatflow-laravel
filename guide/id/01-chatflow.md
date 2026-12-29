@@ -36,6 +36,42 @@ Formulir tetap bisa dipublikasikan.
 
 Tab **Share** berisi tautan formulir, kode QR dan kode untuk ditempel developer di situs.
 
+## Memilih halaman tempat chat tampil
+
+Biasanya tombol chat atau pop-up tampil di semua halaman situs. Untuk membatasinya, buka
+**Pengaturan → Umum**, lalu cari **Tampil di**:
+
+- **Semua halaman**: tampil di mana saja.
+- **Halaman tertentu saja**: hanya di halaman yang Anda tulis.
+- **Semua halaman, kecuali yang ini**: di mana saja selain halaman yang Anda tulis.
+
+Tulis satu alamat halaman per baris. Anda juga bisa menempel tautan lengkap dari browser.
+
+| Yang ditulis | Halamannya |
+| --- | --- |
+| `/` | beranda |
+| `/harga` | halaman situsanda.com/harga |
+| `/blog/*` | situsanda.com/blog beserta semua halaman di bawahnya |
+
+Kalau situs Anda punya dua bahasa, alamatnya ditulis sendiri-sendiri: tambahkan `/harga` dan
+`/en/pricing`.
+
+**Di halaman lain** menentukan apa yang muncul di halaman tanpa chat: **Tidak ada**, atau **Tombol
+kustom** di pojok yang sama. Contohnya, untuk tombol WhatsApp:
+
+1. **Label tombol**: `Tanya lewat WhatsApp`.
+2. **Tautan tombol**: `https://wa.me/` diikuti nomor Anda dengan kode negara, misalnya
+   `https://wa.me/6281234567890`. Tautan email (`mailto:`), telepon (`tel:`), atau halaman juga bisa.
+3. **Ikon tombol**: WhatsApp. Pilih **Tanpa ikon, tampilkan labelnya** kalau ingin menampilkan teksnya.
+4. Nyalakan **Buka tautan di tab baru** supaya halaman Anda tetap terbuka.
+
+Setelah itu klik **Publish**. Yang perlu diketahui:
+
+- Developer cukup memasang chat satu kali di layout situs. Selanjutnya Anda yang memilih halamannya di sini.
+- Pengunjung yang pindah ke halaman tanpa chat tidak kehilangan jawabannya dan bisa melanjutkan nanti.
+- Formulir yang dipasang di dalam halaman dan tautan formulirnya selalu tampil.
+- Tombol di situs Anda yang dibuat untuk membuka chat tetap berfungsi di semua halaman.
+
 ## Membaca kiriman
 
 **Chat submissions** menampilkan jawaban, terbaru di atas. Yang belum dibaca bertanda titik. Buka

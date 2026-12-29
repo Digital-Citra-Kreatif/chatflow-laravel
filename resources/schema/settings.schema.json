@@ -303,6 +303,20 @@
               "maximum": 100
             },
             "bottomOffset": { "type": ["integer", "null"], "minimum": 0, "maximum": 400, "description": "Extra space below the launcher button and pop-up toggle, in pixels (to clear cookie bars)." },
+            "showOn": { "enum": ["all", "only", "except"], "description": "The pages a launcher or pop-up shows on: all, only those in pages, or all except those in pages." },
+            "pages": { "type": "array", "items": { "type": "string" }, "description": "Page paths for showOn, /blog/* for a whole section. ShowOn.php checks the format and the limits." },
+            "elsewhere": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "What visitors see in the launcher's place on the pages showOn leaves out.",
+              "properties": {
+                "show": { "enum": ["nothing", "button"] },
+                "label": { "type": "string", "maxLength": 80 },
+                "url": { "type": "string", "maxLength": 2000, "description": "A path on the site, or an https:, mailto: or tel: link (ShowOn.php)." },
+                "icon": { "enum": ["whatsapp", "phone", "email", "chat", "none"] },
+                "newTab": { "type": "boolean" }
+              }
+            },
             "enabled": {
               "type": "boolean"
             },

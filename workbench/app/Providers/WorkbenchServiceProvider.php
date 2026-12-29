@@ -81,5 +81,27 @@ final class WorkbenchServiceProvider extends ServiceProvider {
 				array( 'id' => $id, 'mode' => (string) request()->query( 'mode', 'inline' ) )
 			)
 		)->whereNumber( 'id' );
+
+		// Test-only: a small site around one form (?form=ID): real pages under /workbench/site/…, whose links
+		// change the page with pushState and leave the chat in place, like a site that swaps its content.
+		Route::middleware( 'web' )->get(
+			'/workbench/site/{path?}',
+			static fn( string $path = '' ) => \Illuminate\Support\Facades\Blade::render(
+				<<<'BLADE'
+				<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Site</title>
+				<style>.own{display:none}body:has(cff-chat[hidden]) .own{display:block}</style></head>
+				<body style="margin:0;font-family:sans-serif"><nav>@foreach(['', 'pricing', 'blog', 'blog/first-post', 'contact'] as $page)<a href="/workbench/site{{ $page ? '/'.$page : '' }}?form={{ $form }}">{{ $page ?: 'home' }}</a> @endforeach</nav>
+				<main><h1>{{ $path ?: 'home' }}</h1><p style="height:200vh">Page content.</p></main>
+				<button type="button" data-cff-open="{{ $form }}">Chat with us</button> <button type="button" onclick="window.opened = ChatFlow.open({{ $form }})">Open by script</button><p class="own">The site's own button</p>
+				<x-chatflow::form :id="$form" />
+				<script>
+				const show = () => document.querySelector('h1').textContent = location.pathname.replace('/workbench/site', '').slice(1) || 'home';
+				document.querySelector('nav').addEventListener('click', (event) => { event.preventDefault(); history.pushState({}, '', event.target.href); show(); });
+				window.addEventListener('popstate', show);
+				</script></body></html>
+				BLADE,
+				array( 'path' => $path, 'form' => (int) request()->query( 'form' ) )
+			)
+		)->where( 'path', '.*' );
 	}
 }

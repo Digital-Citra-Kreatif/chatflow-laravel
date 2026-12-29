@@ -121,7 +121,8 @@ setting with its path in the step (`settings.unit`, `validation.minLength`), a l
 control and the types it applies to, and `SettingField` renders them; the form-level
 Design, General, Privacy and Spam settings are listed the same way in
 `src/lib/formSettings.ts` (privacy and spam inherit Settings → ChatFlow while empty). To
-add a setting, add a line there. Messages, choices, field keys and endings have their own editors.
+add a setting, add a line there; `when` shows one only where it applies (the page addresses under
+"Show on", the button for other pages). Messages, choices, field keys and endings have their own editors.
 
 ### Emails that were not sent
 

@@ -100,7 +100,7 @@ final class SchemaValidator {
 	 *  @return list<array{path:string,code:string,message:string}>
 	 */
 	public function validateSettings( array $settings, ?array $schema = null ): array {
-		$errors  = $this->validateDocument( (object) $settings, 'settings' );
+		$errors  = $this->validateDocument( (object) $settings, 'settings' ) ?: ShowOn::issues( $settings );
 		$default = $settings['completion']['defaultEndingId'] ?? null;
 		if ( $schema && $default && ! in_array( $default, array_column( $schema['endings'], 'id' ), true ) ) {
 			$errors[] = $this->error( '/completion/defaultEndingId', 'unknown_ending', 'Unknown default ending.' );

@@ -1,5 +1,6 @@
 import type { FormSettings } from '@chatflow/builder/api';
-import type { SettingDescriptor } from '@/lib/fieldTypes';
+import { elsewhereChoices, elsewhereIcons, labelHelp, linkHelp, linkProblem, MAX_LABEL, pagesHelp, showOnChoices } from '@chatflow/builder/showOn';
+import { getPath, type SettingDescriptor } from '@/lib/fieldTypes';
 import { appearanceDefaults } from '@chatflow/shared/appearanceDefaults';
 import { languageChoices } from '@chatflow/shared/languages';
 import { __ } from '@/lib/i18n';
@@ -11,6 +12,9 @@ import { __ } from '@/lib/i18n';
  */
 type Group = 'design' | 'general' | 'privacy' | 'spam';
 type FormSetting = Omit<SettingDescriptor, 'section' | 'types'> & { group: Group; heading: string };
+
+const hasOtherPages = (form: unknown) => ['only', 'except'].includes(String(getPath(form, 'settings.display.launcher.showOn')));
+const hasOwnButton = (form: unknown) => hasOtherPages(form) && getPath(form, 'settings.display.launcher.elsewhere.show') === 'button';
 
 const onOff = (value: unknown) => (typeof value === 'boolean' ? value : undefined);
 
@@ -79,6 +83,22 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
       ],
       help: () => __('How the embed code shows the form. The share link always opens it on its own page.'),
     },
+    {
+      path: 'settings.display.launcher.showOn', label: __('Show on'), kind: 'select', group: 'general', heading: display, fallback: 'all', options: showOnChoices,
+      help: () => __('For the floating chat button and the pop-up. A form placed inside a page always shows there.'),
+    },
+    {
+      path: 'settings.display.launcher.pages', label: __('Page addresses, one per line'), kind: 'pages', group: 'general', heading: display, help: pagesHelp,
+      when: hasOtherPages,
+    },
+    {
+      path: 'settings.display.launcher.elsewhere.show', label: __('On other pages'), kind: 'select', group: 'general', heading: display, fallback: 'nothing', options: elsewhereChoices, when: hasOtherPages,
+      help: () => __('What visitors see in the chat button’s place on pages where the chat isn’t shown.'),
+    },
+    { path: 'settings.display.launcher.elsewhere.label', label: __('Button label'), kind: 'text', group: 'general', heading: display, max: MAX_LABEL, help: labelHelp, when: hasOwnButton },
+    { path: 'settings.display.launcher.elsewhere.url', label: __('Button link'), kind: 'link', group: 'general', heading: display, help: linkHelp, validate: linkProblem, when: hasOwnButton },
+    { path: 'settings.display.launcher.elsewhere.icon', label: __('Button icon'), kind: 'select', group: 'general', heading: display, fallback: 'whatsapp', options: elsewhereIcons, when: hasOwnButton },
+    { path: 'settings.display.launcher.elsewhere.newTab', label: __('Open the link in a new tab'), kind: 'toggle', group: 'general', heading: display, fallback: false, when: hasOwnButton },
     {
       path: 'settings.display.launcher.position', label: __('Button position'), kind: 'select', group: 'general', heading: display, fallback: 'right',
       options: () => [{ value: 'right', label: __('Bottom right') }, { value: 'left', label: __('Bottom left') }],

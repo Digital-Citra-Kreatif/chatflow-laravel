@@ -92,6 +92,11 @@ export function publishChecks(form: FormDTO, siteUrl = '', turnstileReady = true
   const checks: PublishCheck[] = questionChecks(form.schema).map((text) => ({ text }));
   if ((form.settings.spam?.captcha ?? siteCaptcha) === 'turnstile' && !turnstileReady)
     checks.push({ text: __('Cloudflare Turnstile is on for this form but does nothing yet: add the site’s keys in Settings → ChatFlow.', 'chatflow-forms') });
+  const { showOn, pages, elsewhere } = form.settings.display?.launcher ?? {};
+  if (showOn === 'only' && !pages?.length)
+    checks.push({ text: __('Show on is set to “Only these pages”, but the list is empty. Add a page address first, or choose “All pages”.', 'chatflow-forms') });
+  if ((showOn ?? 'all') !== 'all' && elsewhere?.show === 'button' && !(elsewhere.label?.trim() && elsewhere.url))
+    checks.push({ text: __('The button for other pages needs a label and a link before you can publish.', 'chatflow-forms') });
   const hosts = form.settings.completion?.allowedRedirectHosts ?? [];
   form.schema.endings.forEach((ending, index) => {
     const redirect = ending.type === 'redirect' ? addressProblem(ending.url ?? '', siteUrl, hosts) : '';
