@@ -61,7 +61,8 @@ for (const native of [true, false]) {
     await expect(page.locator('.active input:not([type=hidden])').first()).toBeFocused();
     await page.keyboard.type('Ada Lovelace');
     await page.keyboard.press('Enter');
-    await expect(page.locator('.bubble.user').first()).toContainText('Ada Lovelace');
+    // The first answer waits for the server to start the session.
+    await expect(page.locator('.bubble.user').first()).toContainText('Ada Lovelace', { timeout: 15_000 });
     await go(page, 'contact');
     await expect(page.locator('.launcher-panel')).toBeHidden();
     await expect(own(page)).toBeVisible();
@@ -75,7 +76,8 @@ for (const native of [true, false]) {
     await expect(own(page)).toBeVisible();
     await go(page, 'home');
     await expect(launcher(page)).toBeVisible();
-    expect(await seen()).toEqual(['/ chat', '/blog/first-post chat', '/contact button', '/pricing chat']);
+    // The last page is noted on its next frame; whatever was seen stays on the list.
+    await expect.poll(seen).toEqual(['/ chat', '/blog/first-post chat', '/contact button', '/pricing chat']);
     expect(calls.filter((url) => /start-token/.test(url))).toHaveLength(1);
     expect(problems).toEqual([]);
   });
