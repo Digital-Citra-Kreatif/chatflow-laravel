@@ -421,7 +421,7 @@ export class RuntimeController {
           try { captchaToken = await this.options.captcha?.(this.engagement.captcha) ?? ''; } catch (error) { if (error instanceof Error && error.message === 'captchaUnavailable') problem = error.message; }
           if (this.disposed) return;
           // A failed or expired challenge is retryable: keep the visitor on the review step with a clear message.
-          if (!captchaToken) { this.state.phase = 'ready'; this.state.error = problem; return; }
+          if (!captchaToken) { this.engagementVersion = 0; this.state.phase = 'ready'; this.state.error = problem; return; }
         }
         if (this.disposed) return;
         this.pending = { method: 'POST', key: uuid(), body: { version: this.session!.version, revision: this.session!.revision, answers: this.inputAnswers(), honeypot, ...(captchaToken ? { captchaToken } : {}) } };
@@ -502,9 +502,10 @@ export class RuntimeController {
     // The server's messages are English; show the visitor's own phrase for the problem instead.
     const issue = api.issues.find(issue => typeof issue?.code === 'string');
     const validationMessage = issue?.code === 'required' || issue?.code === 'cff_required' ? 'required' : issue?.code === 'invalid_email' ? 'invalidEmail' : 'invalid';
-    // The answers are fine, only the spam check is not: a new try gets a new check.
+    // The answers are fine, only the spam check is not: a new try gets a new check, with the site's
+    // current keys (they may have changed since the form was opened).
     const unverified = api.code === 'cff_spam_verification';
-    if (unverified) this.pending = null;
+    if (unverified) { this.pending = null; this.engagementVersion = 0; }
     this.state.validation = api.status === 422 && !unverified;
     // Too many chats or submissions from this network: a retry only helps after the wait.
     this.state.retryAt = api.status === 429 && api.retryAfter > 0 ? Date.now() + api.retryAfter * 1000 : null;
