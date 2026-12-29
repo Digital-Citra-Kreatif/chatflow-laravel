@@ -258,6 +258,17 @@ final class NotificationsTest extends AdminTestCase {
 	}
 
 	/** A custom queued action that fails is tried again on the same schedule as an email. */
+	public function test_an_outdated_cookie_field_is_never_in_a_test_send(): void {
+		$this->signIn();
+		$form              = $this->published( self::notifications() );
+		$schema            = $form->schema();
+		$schema['steps'][] = array( 'id' => 'step_c', 'key' => 'session', 'type' => 'hidden', 'settings' => array( 'source' => 'cookie', 'sourceKey' => 'laravel_session' ) );
+		// Published before the cookie rules, which refuse such a form today.
+		Database::query( 'form_versions' )->where( 'form_id', $form->id() )->update( array( 'schema' => Database::json( $schema ) ) );
+		$this->api( 'POST', 'notifications/test', array( 'formId' => $form->id(), 'notificationId' => 'admin_1', 'to' => 'tester@example.org' ) )->assertStatus( 422 )->assertJsonPath( 'code', 'cff_restricted_cookie' );
+		$this->assertCount( 0, $this->sent() );
+	}
+
 	public function test_a_failing_async_listener_is_retried(): void {
 		$form       = $this->published();
 		$submission = $this->submission( $form );

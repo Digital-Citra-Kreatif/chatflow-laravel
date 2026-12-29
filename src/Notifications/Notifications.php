@@ -35,6 +35,9 @@ final class Notifications {
 		if ( ! $found ) {
 			return $this->missing();
 		}
+		if ( CookieSources::deniedKeys( $form->schema() ) ) {
+			return Database::error( 'cff_restricted_cookie', 'Notifications from an outdated credential-cookie schema cannot be sent.', 422 );
+		}
 		$outcome = ( new Mailer() )->send( $found['notification'], $this->sample( $form, $input ), $form, 'admin_mail' === $found['channel'], $to );
 		if ( 'sent' !== $outcome ) {
 			$message = 'mail_exception' === $outcome ? __( 'chatflow::admin.test_not_sent' ) : __( 'chatflow::admin.test_not_possible' );
