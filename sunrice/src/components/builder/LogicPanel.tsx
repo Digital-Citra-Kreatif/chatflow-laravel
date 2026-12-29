@@ -3,7 +3,7 @@ import {
   Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@imajiner/admin-sdk/ui';
 import { Plus, Trash2 } from 'lucide-react';
-import type { FormDTO, FormSchema } from '@chatflow/builder/api';
+import type { FormDTO, FormSchema, Rule } from '@chatflow/builder/api';
 import { endingTitle } from '@chatflow/builder/labels';
 import { removeVariable, renameVariable } from '@chatflow/builder/model';
 import { diagnoseSchema } from '@chatflow/shared/logic/diagnostics';
@@ -26,9 +26,11 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
   const variables = schema.variables ?? [];
   const outcomes = schema.outcomes ?? [];
 
+  const inWords = (rule: Rule) => `${__('if')} ${conditionText(rule.if, schema)}: ${actionText(rule.then, schema)}`;
   const rules = schema.steps.flatMap((step) => [
-    ...(step.logic ?? []).map((rule) => ({ step, rule, option: '' })),
-    ...(step.options ?? []).flatMap((option) => (option.logic ?? []).map((rule) => ({ step, rule, option: option.label }))),
+    ...(step.showIf ? [{ step, option: '', text: sprintf(__('only if %s'), conditionText(step.showIf, schema)) }] : []),
+    ...(step.logic ?? []).map((rule) => ({ step, option: '', text: inWords(rule) })),
+    ...(step.options ?? []).flatMap((option) => (option.logic ?? []).map((rule) => ({ step, option: option.label, text: inWords(rule) }))),
   ]);
 
   return (
@@ -56,16 +58,16 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
       <Card>
         <CardHeader>
           <CardTitle>{__('Rules')}</CardTitle>
-          <CardDescription>{__('Each question’s rules run after it is answered. Edit them on the question, under Rules.')}</CardDescription>
+          <CardDescription>{__('When a question is asked, and what happens after its answer. Edit them on the question, under Rules.')}</CardDescription>
         </CardHeader>
         <CardContent>
           {rules.length ? (
             <ul className="cf:flex cf:flex-col cf:gap-2 cf:text-sm">
-              {rules.map(({ step, rule, option }, index) => (
+              {rules.map(({ step, option, text }, index) => (
                 <li key={index} className="cf:flex cf:flex-wrap cf:items-baseline cf:gap-x-2">
                   <button type="button" className="cf:font-medium cf:underline-offset-4 cf:hover:underline" onClick={() => onOpenStep(step.id)}>{step.label || step.key}</button>
                   {option && <Badge variant="outline">{option}</Badge>}
-                  <span className="cf:text-muted-foreground">{__('if')} {conditionText(rule.if, schema)}: {actionText(rule.then, schema)}</span>
+                  <span className="cf:text-muted-foreground">{text}</span>
                 </li>
               ))}
             </ul>
@@ -76,7 +78,7 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
       <Card>
         <CardHeader>
           <CardTitle>{__('Variables')}</CardTitle>
-          <CardDescription>{__('Values rules can set and add to (a score, a tag), usable in conditions, formulas and messages as {{variable.key}}.')}</CardDescription>
+          <CardDescription>{__('Values rules can set and add to (a score, a tag), usable in conditions, and in formulas as variable.key.')}</CardDescription>
         </CardHeader>
         <CardContent className="cf:flex cf:flex-col cf:gap-3">
           {variables.map((variable) => (

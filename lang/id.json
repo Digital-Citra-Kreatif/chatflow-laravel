@@ -1,12 +1,25 @@
 {
     "%1$s: the button “%2$s” will not show. %3$s": "%1$s: tombol “%2$s” tidak akan muncul. %3$s",
     "%1$s: visitors will not be redirected. %2$s": "%1$s: pengunjung tidak akan dialihkan. %2$s",
+    "Add a question before this one to use its answer here.": "Tambahkan pertanyaan sebelum yang ini agar jawabannya bisa dipakai di sini.",
+    "After the answer": "Setelah dijawab",
     "Check before you publish": "Periksa dulu sebelum dipublikasikan",
+    "No email goes to your team: new submissions only show in the inbox.": "Belum ada email untuk tim Anda. Kiriman baru hanya terlihat di kotak masuk.",
+    "Off: every visitor who gets here is asked.": "Nonaktif: semua pengunjung yang sampai di sini akan ditanya.",
+    "Only if…": "Hanya jika…",
+    "Show this question only if…": "Tampilkan pertanyaan ini hanya jika…",
     "Start the address with https://": "Awali alamat dengan https://",
     "The address has a line break or a backslash in it.": "Alamat berisi baris baru atau garis miring terbalik (\\).",
     "The address must not contain a user name or password.": "Alamat tidak boleh memuat nama pengguna atau kata sandi.",
     "This is not a complete web address.": "Alamat web ini belum lengkap.",
     "Type the website’s address in full: an answer can only fill in what comes after it.": "Tulis alamat situsnya secara lengkap. Jawaban pengunjung hanya bisa mengisi bagian setelahnya.",
     "Use an https:// address: visitors are not sent to an insecure one.": "Gunakan alamat https://. Pengunjung tidak dialihkan ke alamat yang tidak aman.",
-    "Visitors will not be redirected. %s": "Pengunjung tidak akan dialihkan. %s"
+    "Values rules can set and add to (a score, a tag), usable in conditions, and in formulas as variable.key.": "Nilai yang bisa diisi atau ditambah oleh aturan (misalnya skor atau label). Bisa dipakai di kondisi, dan di rumus sebagai variable.key.",
+    "Visitors will not be redirected. %s": "Pengunjung tidak akan dialihkan. %s",
+    "When a question is asked, and what happens after its answer. Edit them on the question, under Rules.": "Kapan sebuah pertanyaan muncul dan apa yang terjadi setelah dijawab. Ubah lewat tab Rules di pertanyaannya.",
+    "only if %s": "hanya jika %s",
+    "“%1$s” uses %2$s, but no question has that key: it stays empty.": "“%1$s” memakai %2$s, tetapi tidak ada pertanyaan dengan kunci itu. Bagian ini akan kosong.",
+    "“%s” has a condition without a value to compare with.": "“%s” punya kondisi yang nilainya belum diisi.",
+    "“%s” is never asked: no path leads to it.": "“%s” tidak pernah ditanyakan karena tidak ada alur yang menuju ke sana.",
+    "“%s” is shown only if an answer matches, but that answer is not given before it.": "“%s” hanya muncul jika jawaban tertentu cocok, padahal pertanyaan itu belum dijawab saat gilirannya tiba."
 }

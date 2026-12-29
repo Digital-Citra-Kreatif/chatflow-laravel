@@ -18,14 +18,18 @@ membaca jawabannya.
 - **Endings**: apa yang dilihat pengunjung di akhir, atau halaman yang dituju. Tulis alamat
   halaman lengkap, diawali `https://`. Bila pengunjung tidak bisa diarahkan ke sana, alasannya
   tampil di bawah alamat itu.
-- **Rules** (pada pertanyaan) dan **Logic**: lewati pertanyaan atau pilih akhir berdasarkan
-  jawaban.
+- **Rules** (pada pertanyaan): nyalakan **Tampilkan pertanyaan ini hanya jika…** lalu pilih
+  jawaban sebelumnya yang menentukannya; pengunjung lain melewati pertanyaan ini. Di bawahnya,
+  **Setelah dijawab** bisa melompat ke pertanyaan lain atau mengakhiri chat. **Logic** menampilkan
+  semua aturan dalam kalimat, dan bisa memilih akhir berdasarkan jawaban.
 - **Design**: warna dan gaya, dengan tampilan chat di sebelahnya.
 - **Settings**: tempat formulir tampil, penyimpanan, privasi, perlindungan spam dan teks chat.
 - **Emails**: email ke tim Anda dan ke pengunjung setelah pengiriman.
 
-Pengunjung baru melihat perubahan setelah Anda klik **Publish**. Hal yang tidak akan berfungsi,
-misalnya alamat pengalihan yang belum lengkap, ditampilkan dulu di sana.
+Pengunjung baru melihat perubahan setelah Anda klik **Publish**. Hal yang tidak akan berfungsi
+ditampilkan dulu di sana: pertanyaan yang tidak pernah muncul, `{{tag}}` yang tidak cocok dengan
+pertanyaan mana pun, alamat pengalihan yang belum lengkap, atau belum adanya email untuk tim Anda.
+Formulir tetap bisa dipublikasikan.
 
 ## Membagikan
 

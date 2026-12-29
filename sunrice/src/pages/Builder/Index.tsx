@@ -189,7 +189,7 @@ function Editor({ api, initial }: { api: ReturnType<typeof useAdminApi>; initial
                         <span className="cf:truncate cf:font-medium">{item.label || item.key}</span>
                       </span>
                       <span className="cf:text-xs cf:text-muted-foreground">
-                        {fieldTypeLabel(item.type)}{item.required ? ` · ${__('Required')}` : ''}{item.hiddenByDefault ? ` · ${__('Hidden')}` : ''}
+                        {fieldTypeLabel(item.type)}{item.required ? ` · ${__('Required')}` : ''}{item.hiddenByDefault ? ` · ${__('Hidden')}` : ''}{item.showIf ? ` · ${__('Only if…')}` : ''}
                       </span>
                     </button>
                   </div>

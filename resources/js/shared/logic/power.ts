@@ -69,7 +69,7 @@ export function powerDiagnostics(schema: FormSchema): ValidationIssue[] {
         const jumpTargets = new Set(schema.steps.flatMap(s => [...s.logic ?? [], ...(s.options ?? []).flatMap(o => o.logic ?? [])].filter(r => r.then.action === 'jump').map(r => 'to' in r.then ? r.then.to : '')));
         // Keep dependency-bearing steps fixed; permute independent questions within segments.
         schema.steps.forEach((s, index) => {
-          if (s.logic?.length || s.options?.some(o => o.logic?.length) || s.hiddenByDefault || blocks.has(s.type) || jumpTargets.has(s.id)) {
+          if (s.logic?.length || s.showIf || s.options?.some(o => o.logic?.length) || s.hiddenByDefault || blocks.has(s.type) || jumpTargets.has(s.id)) {
             if (v.stepOrder![index] !== s.id) add(path, 'Order variants must keep branching, hidden, summary and calculated steps fixed.');
             const before = new Set(schema.steps.slice(0, index).map(x => x.id));
             if (v.stepOrder!.slice(0, index).some(id => !before.has(id))) add(path, 'Order variants cannot cross a dependency boundary.');

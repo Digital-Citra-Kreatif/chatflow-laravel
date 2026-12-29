@@ -6,6 +6,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { Button, Field, JsonEditor, Select } from './controls';
 import { endingTitle } from './labels';
 import type { Condition, FormSchema, Rule } from './api';
+import { newAction } from './model';
 
 type Predicate = Extract<Condition, { field: string }>;
 const scoring = (rule: Rule): Extract<Rule['then'], { action: 'set_variable' }> => rule.then as Extract<Rule['then'], { action: 'set_variable' }>;
@@ -261,10 +262,13 @@ export function ConditionEditor({
 export function RuleEditor({
   rules,
   schema,
+  after,
   onChange,
 }: {
   rules: Rule[];
   schema: FormSchema;
+  /** The step the rules belong to: new rules go to the step after it. */
+  after: string;
   onChange: (rules: Rule[]) => void;
 }) {
   const set = (at: number, rule: Rule) => onChange(rules.map((item, index) => (index === at ? rule : item)));
@@ -378,7 +382,7 @@ export function RuleEditor({
         onClick={() =>
           onChange([
             ...rules,
-            { if: firstCondition(schema), then: { action: 'jump', to: schema.steps.at(-1)?.id ?? '' } },
+            { if: firstCondition(schema), then: newAction(schema, 'jump', after) },
           ])
         }
       >

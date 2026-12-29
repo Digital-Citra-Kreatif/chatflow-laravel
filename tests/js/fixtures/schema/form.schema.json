@@ -454,6 +454,10 @@
         "hiddenByDefault": {
           "type": "boolean"
         },
+        "showIf": {
+          "$ref": "#/$defs/condition",
+          "description": "Ask this step only when the condition, on earlier answers, is met as the visitor reaches it."
+        },
         "validation": {
           "$ref": "#/$defs/validation"
         },

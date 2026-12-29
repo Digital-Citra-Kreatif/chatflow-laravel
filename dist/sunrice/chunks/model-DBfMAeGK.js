@@ -1,5 +1,5 @@
-import { _ as c, s as g, A as $ } from "./urls-DV9rYOrS.js";
-function _(t) {
+import { _ as c, s as g, A as _ } from "./urls-DOum49Rv.js";
+function O(t) {
   let e = t.replace(/\{\{[ \t\r\n]*(?:(?:answer|meta):)?([a-z][a-z0-9_]*)[^{}]*\}\}/g, "[$1]").replace(/\{\{[^{}]*\}\}/g, "");
   if (e = e.replace(/<[^>]*>/g, " "), typeof document < "u") {
     const s = document.createElement("textarea");
@@ -8,16 +8,16 @@ function _(t) {
   const i = [...e.replace(/\s+/g, " ").trim()];
   return i.length > 80 ? i.slice(0, 79).join("") + "…" : i.join("");
 }
-function j(t, e) {
-  const i = !t.label.trim() || t.label === "New question" || t.label === c("New question") || t.label === _(t.messages[0] ?? "");
+function D(t, e) {
+  const i = !t.label.trim() || t.label === "New question" || t.label === c("New question") || t.label === O(t.messages[0] ?? "");
   return {
     ...t,
     messages: e,
-    ...i ? { label: _(e[0] ?? "") || c("New question") } : {}
+    ...i ? { label: O(e[0] ?? "") || c("New question") } : {}
   };
 }
-function O(t, e) {
-  const i = _(t.messages?.find((s) => s.trim()) ?? "") || (t.type === "redirect" ? c("Redirect to website") : c("Thank-you message"));
+function $(t, e) {
+  const i = O(t.messages?.find((s) => s.trim()) ?? "") || (t.type === "redirect" ? c("Redirect to website") : c("Thank-you message"));
   return `${g(c("Ending %d"), e + 1)} · ${i}`;
 }
 function b(t) {
@@ -27,34 +27,34 @@ function b(t) {
   const i = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   return `${t}_${i}`;
 }
-function S(t, e, i = []) {
+function x(t, e, i = []) {
   const s = t.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[_0-9]+/, "").slice(0, 55) || "field";
   let n = s, a = 2;
   for (; i.includes(n) || e.some((l) => l.key === n); ) n = `${s}_${a++}`;
   return n;
 }
-function F(t, e, i = []) {
+function R(t, e, i = []) {
   const s = c("New question"), n = {
     id: b("stp"),
-    key: S(t, e, i),
+    key: x(t, e, i),
     type: t,
     label: s,
     messages: [s],
     required: !1,
     logic: []
   };
-  return ["single_choice", "multi_choice"].includes(t) && (n.options = [R("option_1", c("Option 1"))]), t === "phone" && (n.settings = { country: "ID" }), t === "slider" && (n.validation = { min: 0, max: 100, step: 1 }), t === "address" && (n.settings = { addressFields: ["street", "city", "postcode", "country"] }), t === "consent" && (n.required = !0, n.settings = { consentText: c("I agree to the privacy policy.") }), n;
+  return ["single_choice", "multi_choice"].includes(t) && (n.options = [C("option_1", c("Option 1"))]), t === "phone" && (n.settings = { country: "ID" }), t === "slider" && (n.validation = { min: 0, max: 100, step: 1 }), t === "address" && (n.settings = { addressFields: ["street", "city", "postcode", "country"] }), t === "consent" && (n.required = !0, n.settings = { consentText: c("I agree to the privacy policy.") }), n;
 }
-function R(t, e = t) {
+function C(t, e = t) {
   return { id: b("opt"), value: t, label: e };
 }
-function D(t, e) {
+function T(t, e) {
   const i = t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+/, "").replace(/_+$/, "").slice(0, 55) || "option";
   let s = i, n = 2;
   for (; e.includes(s); ) s = `${i}_${n++}`;
   return s;
 }
-function T(t = {}) {
+function z(t = {}) {
   const e = b("end");
   return {
     id: 0,
@@ -66,7 +66,7 @@ function T(t = {}) {
     schema: {
       schemaVersion: 1,
       bot: { name: "ChatFlow", typingSpeed: "normal" },
-      steps: [F("statement", [])],
+      steps: [R("statement", [])],
       endings: [{ id: e, type: "message", messages: [c("Thank you!")] }]
     },
     settings: {
@@ -87,14 +87,14 @@ function T(t = {}) {
     }
   };
 }
-function z(t, e, i = []) {
+function N(t, e, i = []) {
   const s = structuredClone(t);
-  return s.id = b("stp"), s.key = S(t.key, e, i), s.options && (s.options = s.options.map((n) => ({ ...n, id: b("opt") }))), s.logic && (s.logic = s.logic.map((n) => ({
+  return s.id = b("stp"), s.key = x(t.key, e, i), s.options && (s.options = s.options.map((n) => ({ ...n, id: b("opt") }))), s.logic && (s.logic = s.logic.map((n) => ({
     ...n,
     then: "to" in n.then && n.then.to === t.id ? { ...n.then, to: s.id } : n.then
   }))), s;
 }
-function N(t, e) {
+function P(t, e) {
   if (!t) return [];
   const i = [], s = (h, r) => JSON.stringify(h) === JSON.stringify(r), n = (h) => h.label || h.key;
   t.title !== e.title && i.push(g(c("Form name: “%1$s” → “%2$s”"), t.title, e.title));
@@ -108,9 +108,9 @@ function N(t, e) {
   const o = (h, r) => h.filter((u) => r.some((E) => E.id === u.id)).map((u) => u.id);
   s(o(a, l), o(l, a)) || i.push(c("Changed the order of fields")), e.schema.endings.forEach((h, r) => {
     const u = t.schema.endings.find((E) => E.id === h.id);
-    u ? s(u, h) || i.push(g(c("Edited ending: %s"), O(h, r))) : i.push(g(c("Added ending: %s"), O(h, r)));
+    u ? s(u, h) || i.push(g(c("Edited ending: %s"), $(h, r))) : i.push(g(c("Added ending: %s"), $(h, r)));
   }), t.schema.endings.forEach((h, r) => {
-    e.schema.endings.some((u) => u.id === h.id) || i.push(g(c("Removed ending: %s"), O(h, r)));
+    e.schema.endings.some((u) => u.id === h.id) || i.push(g(c("Removed ending: %s"), $(h, r)));
   });
   const d = [
     ["bot", c("Assistant name and avatar")],
@@ -144,11 +144,15 @@ function p(t, e, i = "answer") {
 function A(t, e, i) {
   return "to" in t.then && t.then.action !== "end" && t.then.to === e ? !1 : !p(t.if, i);
 }
-function C(t, e, i) {
+function S(t, e) {
+  const { showIf: i, ...s } = t;
+  return e ? { ...s, showIf: e } : s;
+}
+function j(t, e, i) {
   const s = {
     ...t,
     steps: t.steps.filter((n) => n.id !== e).map((n) => ({
-      ...n,
+      ...S(n, p(n.showIf, i) ? null : n.showIf),
       logic: n.logic?.filter((a) => A(a, e, i)),
       options: n.options?.map((a) => ({
         ...a,
@@ -167,7 +171,11 @@ function C(t, e, i) {
     })
   }))), s;
 }
-function P(t, e) {
+function L(t, e, i) {
+  const s = t.steps[t.steps.findIndex((n) => n.id === i) + 1];
+  return e === "end" || e === "jump" && !s ? { action: "end", to: t.endings[0]?.id ?? "" } : { action: e, to: (s ?? t.steps.at(-1))?.id ?? "" };
+}
+function I(t, e) {
   const i = t.schema.endings.filter((o) => o.id !== e), s = i[0]?.id, n = { ...t.settings };
   n.completion?.defaultEndingId === e && (s ? n.completion = { ...n.completion, defaultEndingId: s } : delete n.completion);
   const a = (o) => !(o.then.action === "end" && o.then.to === e), l = {
@@ -188,7 +196,7 @@ function k(t, e, i) {
   const s = (a) => a?.map(e).filter((l) => l !== null), n = {
     ...t,
     steps: t.steps.map((a) => ({
-      ...a,
+      ...S(a, a.showIf && i(a.showIf)),
       logic: s(a.logic),
       options: a.options?.map((l) => ({ ...l, logic: s(l.logic) }))
     }))
@@ -207,7 +215,7 @@ function v(t, e) {
 function w(t, e, i) {
   return typeof t == "string" ? t.replace(/\{\{([ \t\r\n]*)(answer:)?([a-z][a-z0-9_]*)(?=[ \t\r\n]*(?:\|[^{}]*)?\}\})/g, (s, n, a = "", l) => l === e ? `{{${n}${a}${i}` : s) : Array.isArray(t) ? t.map((s) => w(s, e, i)) : t && typeof t == "object" ? Object.fromEntries(Object.entries(t).map(([s, n]) => [s, w(n, e, i)])) : t;
 }
-function x(t, e, i, s) {
+function F(t, e, i, s) {
   const n = new RegExp(`(?<![A-Za-z0-9_.])${e}\\.${i}(?![a-z0-9_])`, "g");
   return {
     ...t,
@@ -216,7 +224,7 @@ function x(t, e, i, s) {
     )
   };
 }
-function L(t, e) {
+function M(t, e) {
   const i = t.schema.steps.find((o) => o.id === e)?.key ?? "", s = structuredClone(t.settings), n = s;
   v(n, (o) => {
     const d = { ...o };
@@ -230,9 +238,9 @@ function L(t, e) {
     return d.fields && (d.fields = Object.fromEntries(Object.entries(d.fields).filter(([, f]) => f !== i))), d;
   }));
   const l = n.sessions?.magicLinks;
-  return l?.emailField === i && (delete l.emailField, l.enabled = !1), { ...t, schema: C(t.schema, e, i), settings: s };
+  return l?.emailField === i && (delete l.emailField, l.enabled = !1), { ...t, schema: j(t.schema, e, i), settings: s };
 }
-function M(t, e, i) {
+function U(t, e, i) {
   const s = t.schema.steps.find((f) => f.id === e)?.key;
   if (!s || s === i) return t;
   const n = (f) => (f.source ?? "answer") === "answer" && f.field === s ? { ...f, field: i } : f;
@@ -241,7 +249,7 @@ function M(t, e, i) {
     (f) => ({ ...f, if: m(f.if, n) }),
     (f) => m(f, n)
   );
-  a = x(a, "answer", s, i);
+  a = F(a, "answer", s, i);
   const l = structuredClone(t.settings), o = l;
   v(o, (f) => ({
     ...f,
@@ -255,7 +263,7 @@ function M(t, e, i) {
   const d = o.sessions?.magicLinks;
   return d?.emailField === s && (d.emailField = i), { ...t, schema: w(a, s, i), settings: w(l, s, i) };
 }
-function U(t, e, i, s) {
+function V(t, e, i, s) {
   const n = t.schema.steps.find((r) => r.id === e), a = n?.options?.find((r) => r.id === i)?.value;
   if (!n || a === void 0 || a === s) return t;
   const l = (r) => r === a ? s : Array.isArray(r) ? r.map(l) : r, o = (r) => (r.source ?? "answer") === "answer" && r.field === n.key && "value" in r ? { ...r, value: l(r.value) } : r, d = k(
@@ -273,7 +281,7 @@ function U(t, e, i, s) {
     (r) => r.conditions ? { ...r, conditions: m(r.conditions, o) } : r
   ), { ...t, schema: d, settings: f };
 }
-function V(t, e, i) {
+function K(t, e, i) {
   if (e === i) return t;
   const s = (o) => o.source === "variable" && o.field === e ? { ...o, field: i } : o;
   let n = k(
@@ -285,14 +293,14 @@ function V(t, e, i) {
     }),
     (o) => m(o, s)
   );
-  n = x(n, "variable", e, i);
+  n = F(n, "variable", e, i);
   const a = structuredClone(t.settings);
   return v(
     a,
     (o) => o.conditions ? { ...o, conditions: m(o.conditions, s) } : o
   ), { ...t, schema: n, settings: a };
 }
-function K(t, e) {
+function J(t, e) {
   const i = k(
     { ...t.schema, variables: (t.schema.variables ?? []).filter((a) => a.key !== e) },
     (a) => p(a.if, e, "variable") || a.then.action === "set_variable" && a.then.key === e ? null : a,
@@ -304,7 +312,7 @@ function K(t, e) {
     return delete l.conditions, l;
   }), { ...t, schema: i, settings: s };
 }
-class J {
+class B {
   constructor(e, i) {
     this.api = e, this.listeners = /* @__PURE__ */ new Set(), this.inflight = null, this.generation = 0, this.seenKeys = /* @__PURE__ */ new Set(), this.seenOptions = /* @__PURE__ */ new Map(), this.publishing = null, this.lastEditAt = 0, this.subscribe = (s) => (this.listeners.add(s), () => {
       this.listeners.delete(s);
@@ -454,9 +462,9 @@ class J {
   }
   /** Only a draft-revision conflict pauses saving; an edit lock is transient and retryable. */
   fail(e, i) {
-    const s = e instanceof $ ? e.code : "", n = s === "cff_form_locked", a = e instanceof $ ? e.data.errors : void 0, l = Array.isArray(a) ? a.filter((o) => !!o && typeof o == "object" && typeof o.message == "string") : [];
+    const s = e instanceof _ ? e.code : "", n = s === "cff_form_locked", a = e instanceof _ ? e.data.errors : void 0, l = Array.isArray(a) ? a.filter((o) => !!o && typeof o == "object" && typeof o.message == "string") : [];
     this.emit({
-      conflict: e instanceof $ && s === "cff_revision_conflict" ? e : null,
+      conflict: e instanceof _ && s === "cff_revision_conflict" ? e : null,
       locked: n,
       issues: l,
       error: n ? c(
@@ -498,20 +506,23 @@ class J {
   }
 }
 export {
-  J as D,
+  B as D,
   D as a,
-  T as b,
-  V as c,
-  K as d,
-  O as e,
-  z as f,
-  U as g,
-  M as h,
-  F as i,
-  L as j,
-  R as m,
-  N as p,
-  P as r,
+  z as b,
+  p as c,
+  T as d,
+  $ as e,
+  K as f,
+  J as g,
+  N as h,
+  V as i,
+  U as j,
+  R as k,
+  M as l,
+  C as m,
+  L as n,
+  P as p,
+  I as r,
   b as u,
-  j as w
+  S as w
 };

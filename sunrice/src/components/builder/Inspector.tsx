@@ -6,12 +6,13 @@ import {
 import { Plus, Trash2 } from 'lucide-react';
 import type { FormSchema, Option, Step } from '@chatflow/builder/api';
 import { withStepMessages } from '@chatflow/builder/labels';
-import { makeOption, uniqueOptionValue } from '@chatflow/builder/model';
+import { conditionReferences, makeOption, uniqueOptionValue, withShowIf } from '@chatflow/builder/model';
 import { CommitInput } from '@/components/builder/CommitInput';
-import { RuleEditor } from '@/components/builder/RuleEditor';
+import { ConditionGroup, RuleEditor } from '@/components/builder/RuleEditor';
 import { SettingField } from '@/components/builder/SettingField';
 import { acceptsInput, fieldTypeLabel, settingsFor } from '@/lib/fieldTypes';
 import { __, sprintf } from '@/lib/i18n';
+import { answerSteps, isPredicate, newPredicate } from '@/lib/logic';
 
 const KEY = /^[a-z][a-z0-9_]{0,63}$/;
 const MAX_OPTIONS = 200;
@@ -46,11 +47,13 @@ export function Inspector({ step, schema, reservedValues, onChange, onRenameKey,
           <TabsList>
             <TabsTrigger value="content">{__('Content')}</TabsTrigger>
             {validation.length > 0 && <TabsTrigger value="validation">{__('Validation')}</TabsTrigger>}
-            <TabsTrigger value="logic">{__('Rules')}{step.logic?.length ? ` · ${step.logic.length}` : ''}</TabsTrigger>
+            <TabsTrigger value="logic">{__('Rules')}{(step.logic?.length ?? 0) + (step.showIf ? 1 : 0) ? ` · ${(step.logic?.length ?? 0) + (step.showIf ? 1 : 0)}` : ''}</TabsTrigger>
             <TabsTrigger value="advanced">{__('Advanced')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="logic" className="cf:mt-4 cf:flex cf:flex-col cf:gap-3">
+            <ShowIf step={step} schema={schema} onChange={onChange} />
+            <h3 className="cf:mt-2 cf:text-sm cf:font-medium">{__('After the answer')}</h3>
             <p className="cf:text-xs cf:text-muted-foreground">{__('Rules run after this question is answered, in order. A choice can also lead somewhere on its own (Content → option → More).')}</p>
             <RuleEditor schema={schema} rules={step.logic ?? []} after={step.id} onChange={(logic) => onChange({ ...step, logic })} />
           </TabsContent>
@@ -99,6 +102,28 @@ export function Inspector({ step, schema, reservedValues, onChange, onRenameKey,
         </Tabs>
       </CardContent>
     </Card>
+  );
+}
+
+/** "Show this question only if …", on the answers given before it. */
+function ShowIf({ step, schema, onChange }: { step: Step; schema: FormSchema; onChange: (step: Step) => void }) {
+  const at = schema.steps.findIndex((item) => item.id === step.id);
+  // A question the condition already names stays in the list after a move, so it can be seen and changed.
+  const steps = schema.steps.filter((item, index) => index < at || conditionReferences(step.showIf, item.key));
+  const earlier = { ...schema, steps: steps as FormSchema['steps'] };
+  const near = answerSteps(earlier).at(-1)?.id;
+  const set = (showIf: Step['showIf'] | null) => onChange(withShowIf(step, showIf));
+  return (
+    <div className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-3">
+      <div className="cf:flex cf:items-center cf:justify-between cf:gap-3">
+        <Label htmlFor={`cf-show-if-${step.id}`}>{__('Show this question only if…')}</Label>
+        <Switch id={`cf-show-if-${step.id}`} checked={Boolean(step.showIf)} disabled={!step.showIf && !near}
+          onCheckedChange={(on: boolean) => set(on ? { all: [newPredicate(earlier, near)] } : null)} />
+      </div>
+      {step.showIf
+        ? <ConditionGroup schema={earlier} value={step.showIf} near={near} onChange={(next) => set(isPredicate(next) || ('any' in next ? next.any : next.all).length ? next : null)} />
+        : <p className="cf:text-xs cf:text-muted-foreground">{near ? __('Off: every visitor who gets here is asked.') : __('Add a question before this one to use its answer here.')}</p>}
+    </div>
   );
 }
 

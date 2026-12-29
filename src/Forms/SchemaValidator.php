@@ -40,6 +40,9 @@ final class SchemaValidator {
 			foreach ( $step['options'] ?? array() as $oi => $option ) {
 				$this->checkRules( $option['logic'] ?? array(), $schema, $path . '/options/' . $oi . '/logic', $errors );
 			}
+			if ( isset( $step['showIf'] ) ) {
+				$this->checkCondition( $step['showIf'], $schema, $path . '/showIf', $errors );
+			}
 			$v = $step['validation'] ?? array();
 			if ( in_array( $step['type'], array( 'rating', 'scale', 'nps' ), true ) && ( isset( $v['min'] ) || isset( $v['max'] ) || isset( $v['step'] ) ) ) {
 				$errors[] = $this->error( $path . '/validation', 'unsupported_validation', 'Score fields use a fixed numeric range.' );

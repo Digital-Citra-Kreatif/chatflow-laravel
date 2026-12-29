@@ -53,7 +53,7 @@ export function replay(schema: FormSchema, supplied: AnswerMap, context: ReplayC
       const step = steps[index]!;
       if (seen.has(step.id) || seen.size >= 1000) { result.currentStepId = step.id; result.errors.push(issue('/steps/' + index, 'cff_logic_loop', 'The logic path revisits a step.')); break; }
       seen.add(step.id);
-      if (!visible.get(step.id)) { index++; continue; }
+      if (!visible.get(step.id) || (step.showIf && !evaluateCondition(step.showIf, result.answers, result.variables, context))) { index++; continue; }
       result.visited.push(step.id);
       const display = isDisplay(step.type), hidden = step.type === 'hidden', computed = step.type === 'calculated';
       if (!display) {
@@ -110,7 +110,8 @@ export function replay(schema: FormSchema, supplied: AnswerMap, context: ReplayC
       const s = steps[cursor]!;
       if (estimates.has(s.id)) break;
       estimates.add(s.id);
-      if (!visibility.get(s.id)) { cursor++; continue; }
+      // A question whose condition can't be told yet counts, so progress never goes back.
+      if (!visibility.get(s.id) || (s.showIf && known(s.showIf) && !evaluateCondition(s.showIf, result.answers, vars, context))) { cursor++; continue; }
       if (!isDisplay(s.type) && s.type !== 'hidden' && s.type !== 'calculated') remaining++;
       let next = cursor + 1, end = false;
       for (const r of rulesFor(s)) {

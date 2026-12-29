@@ -1,0 +1,105 @@
+{
+  "name": "show-if-asked-next",
+  "schema": {
+    "schemaVersion": 1,
+    "bot": {
+      "name": "Imajiner"
+    },
+    "steps": [
+      {
+        "id": "name",
+        "key": "name",
+        "type": "short_text",
+        "messages": [
+          "Silakan isi"
+        ],
+        "label": "name",
+        "required": true
+      },
+      {
+        "id": "service",
+        "key": "service",
+        "type": "single_choice",
+        "messages": [
+          "Silakan isi"
+        ],
+        "label": "service",
+        "required": true,
+        "options": [
+          {
+            "id": "o1",
+            "label": "Redesign",
+            "value": "redesign"
+          },
+          {
+            "id": "o2",
+            "label": "New website",
+            "value": "new"
+          }
+        ]
+      },
+      {
+        "id": "website",
+        "key": "website",
+        "type": "short_text",
+        "messages": [
+          "Silakan isi"
+        ],
+        "label": "website",
+        "required": true,
+        "showIf": {
+          "all": [
+            {
+              "field": "service",
+              "source": "answer",
+              "op": "eq",
+              "value": "redesign"
+            }
+          ]
+        }
+      },
+      {
+        "id": "email",
+        "key": "email",
+        "type": "short_text",
+        "messages": [
+          "Silakan isi"
+        ],
+        "label": "email",
+        "required": true
+      }
+    ],
+    "endings": [
+      {
+        "id": "done",
+        "type": "message",
+        "messages": [
+          "Selesai"
+        ]
+      }
+    ]
+  },
+  "answers": {
+    "name": "Ann",
+    "service": "redesign"
+  },
+  "context": {},
+  "mode": "partial",
+  "expected": {
+    "visited": [
+      "name",
+      "service",
+      "website"
+    ],
+    "answers": {
+      "name": "Ann",
+      "service": "redesign"
+    },
+    "variables": {},
+    "currentStepId": "website",
+    "endingId": null,
+    "progress": 50,
+    "errors": [],
+    "discardedKeys": []
+  }
+}

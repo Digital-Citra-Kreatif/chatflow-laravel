@@ -26,11 +26,53 @@ describe('addresses in endings', () => {
   });
 });
 
+const step = (key: string, more: object = {}) => ({ id: `s_${key}`, key, type: 'short_text', label: key, messages: ['?'], required: false, ...more });
+const TEAM = { notifications: { admin: [{ id: 'm', enabled: true, to: ['team@example.test'], subject: 'New', body: '{{all_answers}} {{admin_link}}' }] } };
+const checked = (steps: object[], settings: object = TEAM, ending: object = {}) =>
+  publishChecks({ settings, schema: { steps, endings: [{ id: 'end', type: 'message', messages: ['Bye'], ...ending }] } } as unknown as FormDTO).map((check) => check.text);
+
 describe('checks before publishing', () => {
+  it('has nothing to say about a form that works', () => {
+    expect(checked([
+      step('name'),
+      step('vip', { type: 'yes_no', messages: ['Hi {{name|there}}, {{ answer:name }} {{meta:utm_source}}'] }),
+      step('gift', { showIf: { all: [{ field: 'vip', op: 'eq', value: true }] }, logic: [{ if: { all: [] }, then: { action: 'show', to: 's_extra' } }] }),
+      step('extra', { hiddenByDefault: true }),
+    ])).toEqual([]);
+  });
+  it('names questions nobody gets', () => {
+    expect(checked([
+      step('a', { logic: [{ if: { all: [] }, then: { action: 'jump', to: 's_c' } }] }), step('b'),
+      step('c'), step('d', { hiddenByDefault: true, logic: [{ if: { all: [] }, then: { action: 'show', to: 's_d' } }] }),
+    ])).toEqual(['“b” is never asked: no path leads to it.', '“d” is never asked: no path leads to it.']);
+  });
+  it('names a question that waits for a later answer or has no value to compare', () => {
+    expect(checked([
+      step('a', { showIf: { field: 'b', op: 'is_not_empty' } }),
+      step('b', { type: 'yes_no' }),
+      step('c', { showIf: { all: [{ field: 'b', op: 'eq', value: 'yes' }] } }),
+      step('d', { logic: [{ if: { field: 'd', op: 'eq', value: '' }, then: { action: 'end', to: 'end' } }] }),
+    ])).toEqual([
+      '“a” is shown only if an answer matches, but that answer is not given before it.',
+      '“c” has a condition without a value to compare with.',
+      '“d” has a condition without a value to compare with.',
+    ]);
+  });
+  it('names merge tags that match nothing, where they are used', () => {
+    const settings = { notifications: { admin: TEAM.notifications.admin, autoresponders: [{ id: 'r', enabled: true, subject: 'Thanks {{nme}}', body: '{{form_title}} {{admin_link}}' }] } };
+    expect(checked([step('intro', { type: 'statement' }), step('name', { messages: ['{{intro}} {{variable.score}}'] })], settings, { messages: ['Bye {{Name}}'] })).toEqual([
+      '“name” uses {{intro}}, {{variable.score}}, but no question has that key: it stays empty.',
+      '“Ending 1 · Bye” uses {{Name}}, but no question has that key: it stays empty.',
+      '“Thanks {{nme}}” uses {{nme}}, {{admin_link}}, but no question has that key: it stays empty.',
+    ]);
+  });
+  it.each([{}, { notifications: { admin: [{ ...TEAM.notifications.admin[0], enabled: false }] } }, { notifications: { admin: [{ ...TEAM.notifications.admin[0], to: [] }] } }])('says when no email goes to the team', (settings) => {
+    expect(checked([step('name')], settings)).toEqual(['No email goes to your team: new submissions only show in the inbox.']);
+  });
   it('names the ending and the button whose address cannot work', () => {
     const form = {
-      settings: {},
-      schema: { steps: [], endings: [
+      settings: TEAM,
+      schema: { steps: [step('name')], endings: [
         { id: 'a', type: 'redirect', url: 'https://shop.example.org/' },
         { id: 'b', type: 'redirect', url: 'http://shop.example.org/' },
         { id: 'c', type: 'message', url: 'ignored', messages: ['Bye'], buttons: [{ id: 'x', label: 'Shop', action: 'link', url: 'shop.example.org' }, { id: 'y', label: 'Again', action: 'restart' }] },

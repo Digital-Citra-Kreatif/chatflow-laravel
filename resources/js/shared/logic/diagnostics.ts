@@ -54,13 +54,15 @@ export function diagnoseSchema(schema: FormSchema): ValidationIssue[] {
   };
   const edges = new Map<string, Set<string>>();
   const allRules = schema.steps.flatMap(s => [...(s.logic ?? []), ...(s.options ?? []).flatMap(o => o.logic ?? [])]);
-  const skippable = new Set([...schema.steps.filter(s => s.hiddenByDefault).map(s => s.id), ...allRules.filter(r => r.then.action === 'hide').map(r => (r.then as { to: string }).to)]);
+  const skippable = new Set([...schema.steps.filter(s => s.hiddenByDefault || s.showIf).map(s => s.id), ...allRules.filter(r => r.then.action === 'hide').map(r => (r.then as { to: string }).to)]);
   schema.steps.forEach((s, i) => {
     const path = `/steps/${i}`;
     if (!isKnownFieldType(s.type)) add(path + '/type', 'unsupported_type', 'This field type is not supported.');
     if (s.validation?.pattern !== undefined && !regex(s.validation.pattern)) add(path + '/validation/pattern', 'invalid_pattern', 'The validation pattern is not supported.');
     if (s.validation?.mxCheck) add(path + '/validation/mxCheck', 'unsupported_validation', 'MX checking is not enabled.');
     if (['single_choice', 'multi_choice'].includes(s.type) && !s.options?.length) add(path + '/options', 'missing_options', 'Choice fields need at least one option.');
+    // Checked before the question is asked: its own answer is as unknown as a later one.
+    if (s.showIf) checkCondition(s.showIf, path + '/showIf', i - 1);
     const rules = [...(s.logic ?? []), ...(s.options ?? []).flatMap(o => o.logic ?? [])];
     rules.forEach(r => { if (r.then.action === 'jump') { const set = edges.get(s.id) ?? new Set<string>(); set.add(r.then.to); edges.set(s.id, set); } });
     const inspect = (rules: NonNullable<typeof s.logic>, base: string): void => {

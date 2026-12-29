@@ -2,9 +2,10 @@ import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Select
 import { Plus, Trash2 } from 'lucide-react';
 import type { Condition, FormSchema, Rule } from '@chatflow/builder/api';
 import { endingTitle } from '@chatflow/builder/labels';
+import { newAction } from '@chatflow/builder/model';
 import { __ } from '@/lib/i18n';
 import {
-  actionLabel, answerSteps, isPredicate, listValue, newPredicate, newRule, noValue, OPERATORS, operatorLabel, rangeValue, sourceLabel,
+  actionLabel, answerSteps, isPredicate, isYesNo, listValue, newPredicate, newRule, noValue, OPERATORS, operatorLabel, rangeValue, sourceLabel,
   type ActionType, type Predicate, type Source,
 } from '@/lib/logic';
 
@@ -30,7 +31,7 @@ export function RuleEditor({ schema, rules, onChange, after, actions = ['jump', 
           </div>
           <ConditionGroup schema={schema} value={rule.if} onChange={(condition) => set(index, { ...rule, if: condition })} />
           <span className="cf:text-sm cf:font-medium">{__('Then')}</span>
-          <ActionEditor schema={schema} value={rule.then} actions={actions} onChange={(then) => set(index, { ...rule, then })} />
+          <ActionEditor schema={schema} value={rule.then} actions={actions} after={after} onChange={(then) => set(index, { ...rule, then })} />
         </div>
       ))}
       <Button variant="outline" size="sm" className="cf:self-start" disabled={rules.length >= MAX_RULES || !schema.steps.length}
@@ -40,7 +41,14 @@ export function RuleEditor({ schema, rules, onChange, after, actions = ['jump', 
 }
 
 /** All or any of a list of conditions; items are single conditions or nested groups. */
-export function ConditionGroup({ schema, value, onChange, depth = 0 }: { schema: FormSchema; value: Condition; onChange: (value: Condition) => void; depth?: number }) {
+export function ConditionGroup({ schema, value, onChange, near, depth = 0 }: {
+  schema: FormSchema;
+  value: Condition;
+  onChange: (value: Condition) => void;
+  /** The step whose answer a new condition tests. */
+  near?: string;
+  depth?: number;
+}) {
   // A single condition at the top is shown as a group of one.
   const group = isPredicate(value) ? { all: [value] } : value;
   const mode = 'any' in group ? 'any' : 'all';
@@ -63,14 +71,14 @@ export function ConditionGroup({ schema, value, onChange, depth = 0 }: { schema:
           <div className="cf:min-w-0 cf:flex-1">
             {isPredicate(item)
               ? <PredicateEditor schema={schema} value={item} onChange={(next) => set(items.map((other, at) => (at === index ? next : other)))} />
-              : <ConditionGroup schema={schema} value={item} depth={depth + 1} onChange={(next) => set(items.map((other, at) => (at === index ? next : other)))} />}
+              : <ConditionGroup schema={schema} value={item} near={near} depth={depth + 1} onChange={(next) => set(items.map((other, at) => (at === index ? next : other)))} />}
           </div>
           <Button variant="ghost" size="icon" className="cf:size-8 cf:shrink-0" aria-label={__('Remove condition')} onClick={() => set(items.filter((_, at) => at !== index))}><Trash2 /></Button>
         </div>
       ))}
       <div className="cf:flex cf:gap-2">
-        <Button variant="ghost" size="sm" onClick={() => set([...items, newPredicate(schema)])}><Plus /> {__('Condition')}</Button>
-        {depth < 2 && <Button variant="ghost" size="sm" onClick={() => set([...items, { any: [newPredicate(schema)] }])}><Plus /> {__('Group')}</Button>}
+        <Button variant="ghost" size="sm" onClick={() => set([...items, newPredicate(schema, near)])}><Plus /> {__('Condition')}</Button>
+        {depth < 2 && <Button variant="ghost" size="sm" onClick={() => set([...items, { any: [newPredicate(schema, near)] }])}><Plus /> {__('Group')}</Button>}
       </div>
       {!items.length && <p className="cf:text-xs cf:text-muted-foreground">{__('No conditions: the rule always applies.')}</p>}
     </div>
@@ -95,7 +103,7 @@ function PredicateEditor({ schema, value, onChange }: { schema: FormSchema; valu
         <SelectContent>{(['answer', 'variable', 'hidden', 'url'] as Source[]).map((item) => <SelectItem key={item} value={item}>{sourceLabel(item)}</SelectItem>)}</SelectContent>
       </Select>
       {source === 'answer' || source === 'variable' ? (
-        <Select value={value.field} onValueChange={(field: string) => onChange({ ...value, field, value: '' })}>
+        <Select value={value.field} onValueChange={(field: string) => onChange({ ...value, field, value: listValue(value.op) || rangeValue(value.op) ? [] : source === 'answer' ? newPredicate(schema, field).value : '' })}>
           <SelectTrigger aria-label={source === 'answer' ? __('Question') : __('Variable')}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
           <SelectContent>
             {source === 'answer'
@@ -110,7 +118,7 @@ function PredicateEditor({ schema, value, onChange }: { schema: FormSchema; valu
       )}
       <Select value={value.op} onValueChange={(op: string) => {
         const next = op as Predicate['op'];
-        onChange({ ...value, op: next, value: noValue(next) ? undefined : listValue(next) || rangeValue(next) ? [] : '' });
+        onChange({ ...value, op: next, value: noValue(next) ? undefined : listValue(next) || rangeValue(next) ? [] : isYesNo(step) ? true : '' });
       }}>
         <SelectTrigger aria-label={__('Operator')}><SelectValue /></SelectTrigger>
         <SelectContent>{OPERATORS.map((op) => <SelectItem key={op} value={op}>{operatorLabel(op)}</SelectItem>)}</SelectContent>
@@ -132,6 +140,14 @@ function PredicateEditor({ schema, value, onChange }: { schema: FormSchema; valu
             <SelectTrigger aria-label={__('Value')}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
             <SelectContent>{choices.map((option) => <SelectItem key={option.id} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
           </Select>
+        ) : isYesNo(step) && !listValue(value.op) ? (
+          <Select value={typeof value.value === 'boolean' ? String(value.value) : ''} onValueChange={(next: string) => onChange({ ...value, value: next === 'true' })}>
+            <SelectTrigger aria-label={__('Value')}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">{__('Yes')}</SelectItem>
+              <SelectItem value="false">{__('No')}</SelectItem>
+            </SelectContent>
+          </Select>
         ) : (
           <Input aria-label={__('Value')} value={Array.isArray(value.value) ? value.value.join(', ') : String(value.value ?? '')}
             placeholder={listValue(value.op) ? __('a, b, c') : ''}
@@ -151,11 +167,11 @@ function typed(text: string): string | number {
   return text.trim() !== '' && Number.isFinite(Number(text)) && !/^0\d/.test(text.trim()) ? Number(text) : text;
 }
 
-function ActionEditor({ schema, value, actions, onChange }: { schema: FormSchema; value: Rule['then']; actions: ActionType[]; onChange: (value: Rule['then']) => void }) {
+function ActionEditor({ schema, value, actions, after, onChange }: { schema: FormSchema; value: Rule['then']; actions: ActionType[]; after?: string; onChange: (value: Rule['then']) => void }) {
   const change = (action: ActionType) => {
     if (action === 'set_variable') onChange({ action, key: schema.variables?.[0]?.key ?? '', operation: 'set', value: '' });
-    else if (action === 'end') onChange({ action, to: schema.endings[0]?.id ?? '' });
-    else onChange({ action, to: 'to' in value && value.action !== 'end' ? value.to : (schema.steps[0]?.id ?? '') });
+    else if (action !== 'end' && 'to' in value && value.action !== 'end') onChange({ action, to: value.to });
+    else onChange(newAction(schema, action, after));
   };
   return (
     <div className="cf:grid cf:gap-2 cf:sm:grid-cols-[10rem_minmax(0,1fr)]">

@@ -1129,9 +1129,32 @@
     }
   ],
   "interpolation": [
-    { "name": "missing answer fallback", "text": "Hi {{name|friend}}", "answers": {}, "meta": {}, "url": false, "expected": "Hi friend" },
-    { "name": "present zero does not use fallback", "text": "{{count|none}}", "answers": { "count": 0 }, "meta": {}, "url": false, "expected": "0" },
-    { "name": "URL fallback encoded", "text": "?q={{name|a & b}}", "answers": {}, "meta": {}, "url": true, "expected": "?q=a%20%26%20b" },
+    {
+      "name": "missing answer fallback",
+      "text": "Hi {{name|friend}}",
+      "answers": {},
+      "meta": {},
+      "url": false,
+      "expected": "Hi friend"
+    },
+    {
+      "name": "present zero does not use fallback",
+      "text": "{{count|none}}",
+      "answers": {
+        "count": 0
+      },
+      "meta": {},
+      "url": false,
+      "expected": "0"
+    },
+    {
+      "name": "URL fallback encoded",
+      "text": "?q={{name|a & b}}",
+      "answers": {},
+      "meta": {},
+      "url": true,
+      "expected": "?q=a%20%26%20b"
+    },
     {
       "name": "text-basic",
       "text": "Halo {{nama}}, {{answer:layanan}}",
@@ -1955,6 +1978,218 @@
           "message": "Other free text is only supported for single-choice fields."
         }
       ]
+    },
+    {
+      "name": "show only if: own, later and missing answers",
+      "schema": {
+        "schemaVersion": 1,
+        "bot": {
+          "name": "Imajiner"
+        },
+        "steps": [
+          {
+            "id": "name",
+            "key": "name",
+            "type": "short_text",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "name",
+            "required": true,
+            "showIf": {
+              "field": "name",
+              "op": "is_not_empty"
+            }
+          },
+          {
+            "id": "service",
+            "key": "service",
+            "type": "single_choice",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "service",
+            "required": true,
+            "options": [
+              {
+                "id": "o1",
+                "label": "Redesign",
+                "value": "redesign"
+              },
+              {
+                "id": "o2",
+                "label": "New website",
+                "value": "new"
+              }
+            ],
+            "showIf": {
+              "any": [
+                {
+                  "field": "gone",
+                  "op": "eq",
+                  "value": 1
+                },
+                {
+                  "field": "email",
+                  "op": "eq",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "website",
+            "key": "website",
+            "type": "short_text",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "website",
+            "required": true,
+            "showIf": {
+              "all": [
+                {
+                  "field": "service",
+                  "source": "answer",
+                  "op": "eq",
+                  "value": "redesign"
+                }
+              ]
+            }
+          },
+          {
+            "id": "email",
+            "key": "email",
+            "type": "short_text",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "email",
+            "required": true
+          }
+        ],
+        "endings": [
+          {
+            "id": "done",
+            "type": "message",
+            "messages": [
+              "Selesai"
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "path": "/steps/0/showIf/field",
+          "code": "later_reference",
+          "message": "This condition references a later answer."
+        },
+        {
+          "path": "/steps/1/showIf/any/0/field",
+          "code": "missing_reference",
+          "message": "The referenced answer does not exist."
+        },
+        {
+          "path": "/steps/1/showIf/any/1/field",
+          "code": "later_reference",
+          "message": "This condition references a later answer."
+        }
+      ]
+    },
+    {
+      "name": "show only if: a question that may be skipped does not cut off the next",
+      "schema": {
+        "schemaVersion": 1,
+        "bot": {
+          "name": "Imajiner"
+        },
+        "steps": [
+          {
+            "id": "name",
+            "key": "name",
+            "type": "short_text",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "name",
+            "required": true
+          },
+          {
+            "id": "service",
+            "key": "service",
+            "type": "single_choice",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "service",
+            "required": true,
+            "options": [
+              {
+                "id": "o1",
+                "label": "Redesign",
+                "value": "redesign"
+              },
+              {
+                "id": "o2",
+                "label": "New website",
+                "value": "new"
+              }
+            ],
+            "logic": []
+          },
+          {
+            "id": "website",
+            "key": "website",
+            "type": "short_text",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "website",
+            "required": true,
+            "showIf": {
+              "all": [
+                {
+                  "field": "service",
+                  "source": "answer",
+                  "op": "eq",
+                  "value": "redesign"
+                }
+              ]
+            },
+            "logic": [
+              {
+                "if": {
+                  "all": []
+                },
+                "then": {
+                  "action": "end",
+                  "to": "done"
+                }
+              }
+            ]
+          },
+          {
+            "id": "email",
+            "key": "email",
+            "type": "short_text",
+            "messages": [
+              "Silakan isi"
+            ],
+            "label": "email",
+            "required": true
+          }
+        ],
+        "endings": [
+          {
+            "id": "done",
+            "type": "message",
+            "messages": [
+              "Selesai"
+            ]
+          }
+        ]
+      },
+      "expected": []
     }
   ]
 }

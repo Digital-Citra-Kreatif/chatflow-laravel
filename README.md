@@ -156,6 +156,14 @@ An address that isn't allowed never costs you the submission: it is saved, the v
 ending's message, and the log gets a warning. The panel points out such an address in the ending
 and again before publishing.
 
+## Conditional questions
+
+A step's `showIf` holds a condition on earlier answers, for example
+`{"all": [{"field": "member", "op": "eq", "value": true}]}`. The step is asked only when the condition
+is met as the visitor reaches it; if an edited answer changes that, the step's own answer is dropped.
+The browser and the server decide it the same way. It adds to `hiddenByDefault` and to `show`/`hide`
+rules: a step is asked when all of them allow it. Steps without `showIf` work as before.
+
 ## Translations
 
 The visitor chat's text (buttons, notices, error messages) uses Laravel's lang files,

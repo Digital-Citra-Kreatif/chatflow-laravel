@@ -74,7 +74,7 @@ final class Diagnostics {
 		$edges     = array();
 		$skippable = array();
 		foreach ( $schema['steps'] as $s ) {
-			if ( ! empty( $s['hiddenByDefault'] ) ) {
+			if ( ! empty( $s['hiddenByDefault'] ) || isset( $s['showIf'] ) ) {
 				$skippable[ $s['id'] ] = true;
 			}
 			$rules = $s['logic'] ?? array();
@@ -116,6 +116,10 @@ final class Diagnostics {
 			}
 			if ( in_array( $s['type'], array( 'single_choice', 'multi_choice' ), true ) && empty( $s['options'] ) ) {
 				$add( $path . '/options', 'missing_options', 'Choice fields need at least one option.' );
+			}
+			if ( isset( $s['showIf'] ) ) {
+				// Checked before the question is asked: its own answer is as unknown as a later one.
+				self::condition( $s['showIf'], $path . '/showIf', $i - 1, $keys, $variables, $add );
 			}
 			$inspect = static function ( array $rules, string $base ) use ( $add, $keys, $variables, $step_ids, $endings, $i, $s, &$edges ): void {
 				if ( count( $rules ) > 100 ) {

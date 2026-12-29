@@ -95,7 +95,7 @@ final class PowerDiagnostics {
 					}
 				}
 				foreach ( $schema['steps'] as $index => $s ) {
-					$has_rules = ! empty( $s['logic'] );
+					$has_rules = ! empty( $s['logic'] ) || isset( $s['showIf'] );
 					foreach ( $s['options'] ?? array() as $o ) {
 						$has_rules = $has_rules || ! empty( $o['logic'] ); }
 					if ( $has_rules || ( $s['hiddenByDefault'] ?? false ) || isset( $targets[ $s['id'] ] ) || in_array( $s['type'], array( 'hidden', 'summary', 'calculated' ), true ) ) {
