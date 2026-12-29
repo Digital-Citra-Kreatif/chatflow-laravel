@@ -36,7 +36,7 @@ final class VisitorJourneyTest extends TestCase {
 	public function test_engagement_and_start_token(): void {
 		$form = $this->form();
 		$this->getJson( self::API . 'forms/' . $form->id() . '/engagement' )->assertOk()
-			->assertJson( array( 'captcha' => array( 'provider' => 'none', 'siteKey' => '' ), 'analytics' => array( 'enabled' => false, 'consentRequired' => true, 'respectDnt' => true ) ) )
+			->assertJson( array( 'captcha' => array( 'provider' => 'none', 'siteKey' => '' ), 'analytics' => array( 'enabled' => false, 'consentRequired' => false, 'respectDnt' => true ) ) )
 			->assertJsonStructure( array( 'captcha', 'analytics', 'shownToken' ) )
 			->assertHeader( 'Cache-Control', 'no-store, private' );
 		$this->postJson( self::API . 'forms/' . $form->id() . '/start-token', array( 'version' => 9 ) )->assertStatus( 409 )->assertJsonPath( 'data.version', 1 );

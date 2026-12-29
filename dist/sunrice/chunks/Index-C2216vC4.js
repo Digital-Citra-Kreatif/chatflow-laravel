@@ -1,10 +1,10 @@
-import { c as ie, i as bn, s as L, _ as n, f as Wt, j as e, u as l, b as P, e as ee, a as xn, d as se, r as Qt } from "./urls-C59AIlpL.js";
-import { e as H, r as vn, u as Qe, n as Xt, c as yn, w as jn, a as wn, m as ht, d as gt, f as kn, g as Cn, D as Sn, p as Nn, h as Tn, i as En, j as Bn, k as In, l as _n } from "./model-YXkIpR6X.js";
-import { i as Zt, n as te, r as mt, C as Xe } from "./value-B3hzkYOV.js";
-import { T as O } from "./trash-CWqWsWoe.js";
-import { P as q, R as An } from "./rotate-ccw-CjTQmhE7.js";
-import { C as Mn, D as Pn } from "./download-C3x6Gisc.js";
-import { u as Rn } from "./useConfirm-CDIwXhww.js";
+import { c as ie, i as bn, s as L, _ as n, f as Wt, j as e, u as l, b as P, e as ee, a as xn, d as se, r as Qt } from "./urls-n2g8Myts.js";
+import { e as H, r as vn, u as Qe, n as Xt, c as yn, w as jn, a as wn, m as ht, d as gt, f as kn, g as Cn, D as Sn, p as Nn, h as Tn, i as En, j as Bn, k as In, l as _n } from "./model-BOcndRHe.js";
+import { i as Zt, n as te, r as mt, C as Xe } from "./value-BNWuc89t.js";
+import { T as O } from "./trash-BOvKW0NU.js";
+import { P as q, R as An } from "./rotate-ccw-BJnFg8Ty.js";
+import { C as Mn, D as Pn } from "./download-D1uTjGsj.js";
+import { u as Rn } from "./useConfirm-CZ7ms299.js";
 const en = {
   name: "external-link",
   size: 24,
@@ -1768,7 +1768,7 @@ function Na(t = {}, i, o = "en") {
     { path: "settings.sessions.storageNotice", label: n("Tell visitors their answers are kept on their device"), kind: "toggle", group: "general", heading: f, fallback: !1 },
     { path: "settings.limits.total", label: n("Close after this many submissions"), kind: "number", group: "general", heading: g, min: 1 },
     { path: "settings.limits.closesAt", label: n("Close on"), kind: "date", group: "general", heading: g },
-    { path: "settings.privacy.storeMeta", label: n("Store tracking details (page, referrer, UTM)"), kind: "toggle", group: "privacy", heading: m, inherited: () => ne(y.storeMeta) },
+    { path: "settings.privacy.storeMeta", label: n("Store tracking details"), kind: "toggle", group: "privacy", heading: m, inherited: () => ne(y.storeMeta), help: () => n("Page, referrer, landing page, UTM, ad click IDs and the query string. Values that look like a password, code or token are left out.") },
     {
       path: "settings.privacy.ipMode",
       label: n("IP addresses"),

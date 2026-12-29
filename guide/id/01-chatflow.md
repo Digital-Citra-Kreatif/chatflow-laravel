@@ -39,4 +39,5 @@ Tab **Share** berisi tautan formulir, kode QR dan kode untuk ditempel developer 
 
 **Chat submissions** menampilkan jawaban, terbaru di atas. Yang belum dibaca bertanda titik. Buka
 sebuah kiriman untuk membaca jawaban, menambah catatan pribadi, mengubah status atau mengirim
-ulang email-nya. **Export CSV** mengunduh kiriman satu formulir untuk spreadsheet.
+ulang email-nya. Tab **Details** menunjukkan asal pengunjung: halaman, kampanye, dan parameter di
+alamatnya. **Export CSV** mengunduh kiriman satu formulir untuk spreadsheet.

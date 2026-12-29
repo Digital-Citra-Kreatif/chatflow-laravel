@@ -33,15 +33,14 @@ final class Settings {
 			'fullpageBase' => (string) ( config( 'chatflow.fullpage_base' ) ?? 'chat' ),
 			'defaultTheme' => 'light',
 			'tracking'     => array(
-				'enabled'         => false,
-				'consentRequired' => true,
-				'days'            => 30,
+				'days' => 30,
 			),
 			'privacy'      => array(
 				'ip'             => 'anonymized',
 				'storeUserAgent' => false,
 				'storeMeta'      => true,
 				'respectDnt'     => true,
+				'waitForConsent' => false,
 			),
 			'retention'    => array(
 				'enabled'     => false,
@@ -75,7 +74,10 @@ final class Settings {
 			),
 		);
 		$configured = config( 'chatflow.defaults', array() );
-		return array_replace_recursive( $defaults, is_array( $configured ) ? self::withoutNulls( $configured ) : array() );
+		$configured = is_array( $configured ) ? self::withoutNulls( $configured ) : array();
+		// A config file from before privacy.waitForConsent: a site that tracked with consent still waits for it.
+		$defaults['privacy']['waitForConsent'] = ! empty( $configured['tracking']['enabled'] ) && ( $configured['tracking']['consentRequired'] ?? true );
+		return array_replace_recursive( $defaults, $configured );
 	}
 
 	public static function siteName(): string {

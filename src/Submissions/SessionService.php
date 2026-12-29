@@ -126,8 +126,12 @@ final class SessionService {
 				$meta = is_array( $meta ) ? $meta : array();
 				// Build replay context before storage filtering: url_params and custom
 				// extension keys are intentionally not persisted as submission metadata.
-				$context                    = $metadata->context( $form, $meta, $this->cookies );
-				$meta                       = $this->safeMeta( $meta );
+				// Hidden fields and conditions get their value even when no details are stored.
+				$allowed = $metadata->allowed( $form, $client, $this->server );
+				$context = $metadata->context( $form, $allowed ? $meta : $meta + $client, $this->cookies );
+				if ( ! $allowed ) {
+					$context['meta'] = array(); }
+				$meta                       = Metadata::storable( $meta );
 				$context['defaultEndingId'] = $form->settings()['completion']['defaultEndingId'] ?? '';
 				$variant                    = Experiments::assign( $form );
 				$context['_variantId']      = $variant['id'];
@@ -620,19 +624,6 @@ final class SessionService {
 				$kept[ $id ] = $ms; }
 		}
 		return $kept;
-	}
-
-	/**
-	 * @param array<string,mixed> $meta
-	 * @return array<string,mixed> */
-	private function safeMeta( array $meta ): array {
-		$allowed = array( 'ip', 'user_id', 'user_agent', 'browser', 'browser_version', 'os', 'os_version', 'device_type', 'device_brand', 'page_url', 'referrer', 'landing_page', 'landing_referrer', 'utm', 'click_ids', 'locale', 'timezone', 'screen', 'country' );
-		$meta    = array_intersect_key( $meta, array_flip( $allowed ) );
-		foreach ( $meta as $key => $value ) {
-			if ( is_string( $value ) ) {
-				$meta[ $key ] = substr( Metadata::sanitizeText( $value ), 0, 2000 ); }
-		}
-		return $meta;
 	}
 
 	private function lifecycle( string $hook, Submission $submission, Form $form ): void {

@@ -3,15 +3,15 @@ namespace ChatFlow\Laravel\Frontend;
 
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Forms\PublicProjection;
-use ChatFlow\Laravel\Support\Settings;
 
 /**
  * Embed markup for a published form: the <cff-chat> element with its inline
  * public envelope, followed (once per request) by the runtime module script and,
- * when tracking is enabled, the tracking config and script.
+ * for a form that stores visitor details, the tracking config and script.
  */
 final class Renderer {
-	private const PRINTED = 'chatflow.runtime_printed';
+	private const PRINTED          = 'chatflow.runtime_printed';
+	private const TRACKING_PRINTED = 'chatflow.tracking_printed';
 
 	/** @var array<string,string> */
 	private static array $versions = array();
@@ -57,36 +57,34 @@ final class Renderer {
 		$phrases        = Phrases::forRuntime( $locale );
 		$rest_url       = url( trim( (string) config( 'chatflow.api.prefix', 'chatflow/api/v1' ), '/' ) ) . '/';
 		$markup         = '<cff-chat data-mode="' . e( $mode ) . '" data-position="' . e( $position ) . '" data-auto-open="' . e( (string) $delay ) . '" data-scroll-percent="' . e( (string) $scroll ) . '"' . ( $bottom_offset ? ' data-bottom-offset="' . $bottom_offset . '"' : '' ) . ' data-form-id="' . $id . '" data-rest-url="' . e( $rest_url ) . '" data-locale="' . e( $locale ) . '"' . ( $phrases ? ' data-phrases="' . e( (string) json_encode( $phrases, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '"' : '' ) . ' style="' . $style . '">' . ( $floating ? self::placeholder( $envelope, $position, $bottom_offset ) : '<span data-cff-loading>' . e( Phrases::get( 'loading', $envelope ) ) . '</span>' ) . '<script type="application/json" data-cff-schema>' . $data . '</script></cff-chat>';
-		return $markup . self::scripts();
+		return $markup . self::tracking( $envelope['form']['tracking'] ) . self::scripts();
 	}
 
-	/** Runtime (and tracking) script tags, printed at most once per request. */
+	/**
+	 * Remembers the visitor's first page and campaign, for the first form on the page that stores visitor
+	 * details. Consent given by the site's own script, before or after this one, is kept.
+	 *
+	 * @param array<string,mixed> $options
+	 */
+	private static function tracking( array $options ): string {
+		$request = request();
+		if ( ! $options['enabled'] || $request->attributes->get( self::TRACKING_PRINTED ) ) {
+			return '';
+		}
+		$request->attributes->set( self::TRACKING_PRINTED, true );
+		return '<script>window.cffTracking=Object.assign(' . json_encode( $options ) . ',window.cffTracking);</script>' . self::module( 'tracking.js', 'cff-tracking-js' );
+	}
+
+	/** Runtime script tags, printed at most once per request. */
 	public static function scripts(): string {
 		$request = request();
 		if ( $request->attributes->get( self::PRINTED ) ) {
 			return '';
 		}
 		$request->attributes->set( self::PRINTED, true );
-		$html     = '';
-		$settings = Settings::get();
-		$tracking = $settings['tracking'];
-		if ( ! empty( $tracking['enabled'] ) && ! ( $settings['privacy']['respectDnt'] && '1' === $request->header( 'DNT' ) ) ) {
-			$config = json_encode(
-				array_merge(
-					$tracking,
-					array(
-						'consentGranted' => false,
-						'respectDnt'     => (bool) $settings['privacy']['respectDnt'],
-					)
-				),
-				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES
-			);
-			$html  .= '<script>window.cffTracking=' . $config . ';</script>';
-			$html  .= self::module( 'tracking.js', 'cff-tracking-js' );
-		}
 		// The loader brings in the runtime: at once, or for launcher-only pages once the page is idle
 		// or the visitor reaches for the button.
-		return $html . self::module( 'loader.js', 'cff-runtime-js', array( 'data-runtime' => self::src( 'runtime.js' ) ) );
+		return self::module( 'loader.js', 'cff-runtime-js', array( 'data-runtime' => self::src( 'runtime.js' ) ) );
 	}
 
 	/**

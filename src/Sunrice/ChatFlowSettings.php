@@ -22,6 +22,7 @@ final class ChatFlowSettings extends Settings {
 	public ?string $storeMeta      = null;
 	public ?string $storeUserAgent = null;
 	public ?string $respectDnt     = null;
+	public ?string $waitForConsent = null;
 
 	public ?string $retentionEnabled = null;
 	public ?int $retentionDays       = null;
@@ -81,9 +82,12 @@ final class ChatFlowSettings extends Settings {
 								'none'       => 'Do not store',
 							)
 						)->placeholder( self::inherit( $config['privacy']['ip'] ) ),
-						self::onOff( 'storeMeta', 'Store tracking details (page, referrer, UTM)', $config['privacy']['storeMeta'] ),
+						self::onOff( 'storeMeta', __( 'Store tracking details' ), $config['privacy']['storeMeta'] )
+							->help( __( 'Page, referrer, landing page, UTM, ad click IDs and the query string. Values that look like a password, code or token are left out.' ) ),
 						self::onOff( 'storeUserAgent', 'Store browser and device', $config['privacy']['storeUserAgent'] ),
 						self::onOff( 'respectDnt', 'Respect Do Not Track', $config['privacy']['respectDnt'] ),
+						self::onOff( 'waitForConsent', __( 'Wait for the visitor’s consent' ), $config['privacy']['waitForConsent'] )
+							->help( __( 'Tracking details, IP address and device are stored only after your cookie banner reports the visitor’s consent. The README shows how to connect it.' ) ),
 					)
 				),
 				Section::make( 'Retention' )->description( 'Submissions older than this are deleted by the hourly chatflow:sweep command.' )->columns( 2 )->schema(
@@ -136,6 +140,7 @@ final class ChatFlowSettings extends Settings {
 				'storeMeta'      => self::bool( $this->storeMeta ),
 				'storeUserAgent' => self::bool( $this->storeUserAgent ),
 				'respectDnt'     => self::bool( $this->respectDnt ),
+				'waitForConsent' => self::bool( $this->waitForConsent ),
 			),
 			'retention'    => array(
 				'enabled'     => self::bool( $this->retentionEnabled ),

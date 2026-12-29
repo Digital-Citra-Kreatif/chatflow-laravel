@@ -65,7 +65,7 @@ final class Export {
 		foreach ( $historic as $key ) {
 			$columns[ (string) $key ] ??= (string) $key;
 		}
-		foreach ( array( 'ip', 'browser', 'os', 'device_type', 'page_url', 'referrer', 'landing_page', 'landing_referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid', 'ttclid', 'locale', 'timezone', 'duration_ms' ) as $key ) {
+		foreach ( array( 'ip', 'browser', 'os', 'device_type', 'page_url', 'referrer', 'landing_page', 'landing_referrer', 'query', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid', 'ttclid', 'locale', 'timezone', 'duration_ms' ) as $key ) {
 			$columns[ 'meta.' . $key ] = 'Tracking: ' . $key;
 		}
 		$requested = $options['columns'] ?? array();

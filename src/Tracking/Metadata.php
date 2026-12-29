@@ -2,25 +2,111 @@
 namespace ChatFlow\Laravel\Tracking;
 
 use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Integrations\Payload;
 use ChatFlow\Laravel\Security\CookieSources;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Settings;
 
 final class Metadata {
+	private const URLS = array( 'page_url', 'referrer', 'landing_page', 'landing_referrer' );
+	private const STORED = array( 'ip', 'user_id', 'user_agent', 'browser', 'browser_version', 'os', 'os_version', 'device_type', 'device_brand', ...self::URLS, 'query', 'utm', 'click_ids', 'locale', 'timezone', 'screen', 'country' );
+	private const QUERY_MAX = 2000;
+	// Parameters that carry a login, a signed link or who received an email. Words of a name count, in any
+	// style: "code" matches code, auth_code and oobCode, not barcode.
+	private const SENSITIVE_WORDS = 'code|sig|signed|key|pwd|pass|pin|otp|auth|hash|hmac|nonce|sid|jwt|ticket|magic|invite|invitation|verify|verification|confirm|confirmation|reset|login|unsubscribe|eid|tok|hsenc';
+	private const SENSITIVE_PARTS = 'token|passw|secret|signature|credential|session|api[_-]?key|oobcode|subscriber|e-?mail';
+
+	/**
+	 * The privacy settings of a form: its own, else the site's.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function privacy( Form $form ): array {
+		return array_merge( Settings::get()['privacy'], $form->settings()['privacy'] ?? array() );
+	}
+
+	/**
+	 * What the browser needs to know to collect visitor details for this form.
+	 *
+	 * @return array{enabled:bool,consentRequired:bool,respectDnt:bool,days:int}
+	 */
+	public static function options( Form $form ): array {
+		$privacy = self::privacy( $form );
+		return array(
+			'enabled'         => (bool) $privacy['storeMeta'],
+			'consentRequired' => (bool) $privacy['waitForConsent'],
+			'respectDnt'      => (bool) $privacy['respectDnt'],
+			'days'            => (int) Settings::get()['tracking']['days'],
+		);
+	}
+
+	/**
+	 * A query string without the parameters that look like a login, a signed link or a person, at most 2000 characters.
+	 */
+	public static function cleanQuery( string $query ): string {
+		$clean = '';
+		foreach ( explode( '&', ltrim( $query, '?' ) ) as $pair ) {
+			[ $name, $value ] = array_map( static fn( $part ) => mb_scrub( urldecode( $part ) ), explode( '=', $pair, 2 ) + array( '', '' ) );
+			if ( '' === $name || self::sensitive( $name ) || preg_match( '/^eyJ[\w-]+\./', $value ) || array_filter( preg_split( '/[?&#;]/', urldecode( $value ) ) ?: array(), static fn( $part ) => str_contains( $part, '=' ) && self::sensitive( strstr( $part, '=', true ) ) ) ) {
+				continue;
+			}
+			$pair = ( '' === $clean ? '' : '&' ) . rawurlencode( $name ) . '=' . rawurlencode( $value );
+			if ( strlen( $clean . $pair ) > self::QUERY_MAX ) {
+				break;
+			}
+			$clean .= $pair;
+		}
+		return $clean;
+	}
+
+	private static function sensitive( string $name ): bool {
+		$words = preg_replace( '/(?<=[a-z0-9])(?=[A-Z])/', '_', $name );
+		return 1 === preg_match( '/' . self::SENSITIVE_PARTS . '|(?<![a-z])(' . self::SENSITIVE_WORDS . ')(?![a-z])/i', $words );
+	}
+
+	/**
+	 * The details kept with a submission: known keys, plain text, addresses without their query string.
+	 *
+	 * @param array<string,mixed> $meta
+	 * @return array<string,mixed>
+	 */
+	public static function storable( array $meta ): array {
+		$meta = array_intersect_key( $meta, array_flip( self::STORED ) );
+		foreach ( $meta as $key => $value ) {
+			if ( is_string( $value ) ) {
+				$meta[ $key ] = match ( true ) {
+					'query' === $key => self::cleanQuery( $value ),
+					in_array( $key, self::URLS, true ) => substr( Payload::publicUrl( $value ), 0, 2000 ),
+					default => substr( self::sanitizeText( $value ), 0, 2000 ),
+				};
+			}
+		}
+		return $meta;
+	}
+
 	/**
 	 * @param array<string,mixed> $input
 	 * @return array<string,mixed>|Error */
 	public function validate( array $input ): array|Error {
-		$allowed = array( 'pageUrl', 'pageTitle', 'referrer', 'landingPage', 'landingReferrer', 'utm', 'clickIds', 'urlParams', 'locale', 'timezone', 'screen', 'stepTimings' );
+		$allowed = array( 'pageUrl', 'pageTitle', 'referrer', 'landingPage', 'landingReferrer', 'utm', 'clickIds', 'urlParams', 'query', 'consentGranted', 'locale', 'timezone', 'screen', 'stepTimings' );
 		if ( array_diff( array_keys( $input ), $allowed ) ) {
 			return Database::error( 'cff_invalid_meta', 'Unknown client metadata.', 422 );
 		}
 		$result = array();
 		if ( isset( $input['pageTitle'] ) ) {
-			if ( ! is_string( $input['pageTitle'] ) || strlen( $input['pageTitle'] ) > 500 ) {
+			if ( ! is_string( $input['pageTitle'] ) ) {
 				return Database::error( 'cff_invalid_meta', 'Invalid page title.', 422 );
-			} $result['page_title'] = self::sanitizeText( $input['pageTitle'] ); }
+			} $result['page_title'] = mb_strcut( self::sanitizeText( $input['pageTitle'] ), 0, 500 ); }
+		if ( isset( $input['query'] ) ) {
+			if ( ! is_string( $input['query'] ) || strlen( $input['query'] ) > self::QUERY_MAX ) {
+				return Database::error( 'cff_invalid_meta', 'Invalid query string.', 422 );
+			}
+			$result['query'] = self::cleanQuery( $input['query'] );
+		}
+		if ( true === ( $input['consentGranted'] ?? false ) ) {
+			$result['consent_granted'] = true;
+		}
 		foreach ( array(
 			'pageUrl'         => 'page_url',
 			'referrer'        => 'referrer',
@@ -47,10 +133,10 @@ final class Metadata {
 				return Database::error( 'cff_invalid_meta', 'Invalid attribution.', 422 );
 			}
 			foreach ( $values as $name => $value ) {
-				if ( ! is_string( $value ) || strlen( $value ) > 255 ) {
+				if ( ! is_string( $value ) ) {
 					return Database::error( 'cff_invalid_meta', 'Invalid attribution value.', 422 );
 				}
-				$result[ 'utm' === $key ? 'utm' : 'click_ids' ][ $name ] = self::sanitizeText( $value );
+				$result[ 'utm' === $key ? 'utm' : 'click_ids' ][ $name ] = mb_strcut( self::sanitizeText( $value ), 0, 255 );
 			}
 		}
 		if ( isset( $input['urlParams'] ) ) {
@@ -81,10 +167,25 @@ final class Metadata {
 				$result[ $key ] = self::sanitizeText( $input[ $key ] );
 			}
 		}
-		if ( isset( $result['timezone'] ) && ! in_array( $result['timezone'], timezone_identifiers_list(), true ) ) {
-			return Database::error( 'cff_invalid_meta', 'Invalid timezone.', 422 );
+		// Browsers also report names this server may not know (Asia/Calcutta): only the shape is checked.
+		if ( isset( $result['timezone'] ) && ( 'Etc/Unknown' === $result['timezone'] || ! preg_match( '#^[A-Za-z][\w+-]*(/[\w+-]+)*$#D', $result['timezone'] ) ) ) {
+			unset( $result['timezone'] );
 		}
 		return $result;
+	}
+
+	/**
+	 * Whether this visitor's details may be stored with the form.
+	 *
+	 * @param array<string,mixed> $client
+	 * @param array<string,mixed> $server
+	 */
+	public function allowed( Form $form, array $client, array $server ): bool {
+		$privacy = self::privacy( $form );
+		return $privacy['storeMeta']
+			&& ! ( $privacy['respectDnt'] && '1' === ( $server['HTTP_DNT'] ?? '' ) )
+			&& '1' !== ( $server['HTTP_SEC_GPC'] ?? '' )
+			&& ( ! $privacy['waitForConsent'] || ! empty( $client['consent_granted'] ) );
 	}
 
 	/**
@@ -92,13 +193,12 @@ final class Metadata {
 	 * @param array<string,mixed> $server
 	 * @return array<string,mixed> */
 	public function collect( Form $form, array $client, array $server ): array {
-		$global  = Settings::get();
-		$privacy = array_merge( $global['privacy'] ?? array(), $form->settings()['privacy'] ?? array() );
-		if ( ! ( $privacy['storeMeta'] ?? true ) || ( ( $privacy['respectDnt'] ?? true ) && '1' === ( $server['HTTP_DNT'] ?? '' ) ) || '1' === ( $server['HTTP_SEC_GPC'] ?? '' ) ) {
+		if ( ! $this->allowed( $form, $client, $server ) ) {
 			return array();
 		}
-		$meta = $client;
-		$ip   = ( new IpResolver() )->resolve( $server, $global['proxy'] ?? array() );
+		$privacy = self::privacy( $form );
+		$meta    = $client;
+		$ip      = ( new IpResolver() )->resolve( $server, Settings::get()['proxy'] ?? array() );
 		$mode = $privacy['ipMode'] ?? $privacy['ip'] ?? 'anonymized';
 		if ( 'none' !== $mode && '' !== $ip ) {
 			$meta['ip'] = 'full' === $mode ? $ip : IpResolver::anonymize( $ip );

@@ -14,6 +14,7 @@ import { can, errorMessage, useAdminApi, type AdminConfig } from '@/lib/api';
 import { answerText, formatDateTime, optionLabels } from '@/lib/format';
 import { __, sprintf } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
+import { visitorDetails } from '@/lib/visitorDetails';
 
 interface Activity {
   deliveries: { id: number; channel: string; destination_id: string; status: string; attempts: number; last_error: string | null; created_at: string }[];
@@ -106,6 +107,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
 
   const steps = detail.form?.schema.steps ?? [];
   const answered = steps.filter((step) => detail.visited.includes(step.id) && Object.prototype.hasOwnProperty.call(detail.answers, step.key));
+  const visitor = visitorDetails(detail.meta as Record<string, unknown>);
   const notes = detail.notes.filter((item) => item.kind === 'note');
 
   return (
@@ -194,6 +196,18 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
           <TabsContent value="details">
             <Card>
               <CardContent className="cf:flex cf:flex-col cf:gap-4">
+                <Section title={__('Visitor')}>
+                  {visitor.length ? (
+                    <dl className="cf:divide-y cf:divide-border cf:text-sm">
+                      {visitor.map(({ label, value }) => (
+                        <div key={label} className="cf:grid cf:gap-1 cf:py-2 cf:sm:grid-cols-[minmax(0,12rem)_1fr] cf:sm:gap-4">
+                          <dt className="cf:text-muted-foreground">{label}</dt>
+                          <dd className="cf:whitespace-pre-wrap cf:break-words cf:min-w-0">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : <p className="cf:text-sm cf:text-muted-foreground">{__('Nothing was stored: tracking details are off for this form, or the visitor’s browser asks not to be tracked or they did not consent.')}</p>}
+                </Section>
                 <Section title={__('Response ID')}>
                   <code className="cf:text-sm">{detail.uuid}</code>
                 </Section>
@@ -204,7 +218,6 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
                     ))}
                   </dl>
                 </Section>
-                <Section title={__('Collected metadata')}><Json value={detail.meta} /></Section>
                 <Section title={__('Recorded consent text and version')}><Json value={detail.consent} /></Section>
               </CardContent>
             </Card>

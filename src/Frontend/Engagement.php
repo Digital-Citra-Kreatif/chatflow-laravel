@@ -15,8 +15,9 @@ final class Engagement {
 				'siteKey'  => '',
 			),
 			'analytics' => array(
-				'enabled'         => (bool) $global['tracking']['enabled'],
-				'consentRequired' => (bool) $global['tracking']['consentRequired'],
+				// Event storage is not available in this version.
+				'enabled'         => false,
+				'consentRequired' => (bool) $global['privacy']['waitForConsent'],
 				'respectDnt'      => (bool) ( $global['privacy']['respectDnt'] || ( $form->settings()['privacy']['respectDnt'] ?? false ) ),
 			),
 		);
