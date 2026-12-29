@@ -363,6 +363,13 @@ final class NotificationsTest extends AdminTestCase {
 		$this->assertSame( array( $ids[1] ), array_column( $this->api( 'GET', 'submissions?delivery=retrying' )->json( 'items' ), 'id' ) );
 		$this->api( 'GET', 'submissions?delivery=x' )->assertStatus( 422 );
 
+		// A custom action that failed is not an email.
+		$custom = $this->submission( $form );
+		self::notify( $custom, $form );
+		Database::query( 'deliveries' )->where( 'submission_id', $custom->id() )->where( 'channel', 'async' )->update( array( 'status' => 'failed', 'last_error' => 'exception' ) );
+		$this->api( 'GET', 'notifications/summary' )->assertExactJson( array( 'failed' => 1, 'retrying' => 1, 'days' => 7 ) );
+		$this->assertNotContains( $custom->id(), array_column( $this->api( 'GET', 'submissions?delivery=failed' )->json( 'items' ), 'id' ) );
+
 		// Sending the emails again replaces the failed ones; the custom action is not an email and stays.
 		$this->api( 'POST', 'submissions/' . $ids[0] . '/resend', array( 'requestId' => (string) Str::uuid() ) )->assertStatus( 202 );
 		$this->assertSame( array( 'async' ), Database::query( 'deliveries' )->where( 'submission_id', $ids[0] )->where( 'status', 'failed' )->pluck( 'channel' )->all() );

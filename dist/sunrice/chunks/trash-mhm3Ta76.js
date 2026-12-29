@@ -1,4 +1,4 @@
-import { c as e } from "./urls-vTKajMVn.js";
+import { c as e } from "./urls-BreMxfir.js";
 const a = {
   name: "trash",
   size: 24,

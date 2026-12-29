@@ -86,6 +86,10 @@ describe('checks before publishing', () => {
   it('names Turnstile that is on without the site’s keys', () => {
     const form = { settings: { ...TEAM, spam: { captcha: 'turnstile' } }, schema: { steps: [step('name')], endings: [{ id: 'end', type: 'message', messages: ['Bye'] }] } } as unknown as FormDTO;
     expect(publishChecks(form, '', false).map((check) => check.text)).toEqual(['Cloudflare Turnstile is on for this form but does nothing yet: add the site’s keys in Settings → ChatFlow.']);
+    // A form without its own choice follows the site's default; its own "off" wins.
+    const following = { ...form, settings: TEAM } as unknown as FormDTO, off = { ...form, settings: { ...TEAM, spam: { captcha: 'none' } } } as unknown as FormDTO;
+    expect(publishChecks(following, '', false, 'turnstile')).toHaveLength(1);
+    expect(publishChecks(off, '', false, 'turnstile')).toEqual([]);
     expect(publishChecks(form, '', true)).toEqual([]);
   });
 });

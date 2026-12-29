@@ -22,6 +22,8 @@ final class Outbox {
 
 	/** Days a failed delivery stays in summary(). */
 	public const SUMMARY_DAYS = 7;
+	/** The channels that are emails; "async" is a custom action. */
+	public const EMAILS = array( 'admin_mail', 'autoresponder' );
 
 	/**
 	 * Plans and stores the deliveries for a lifecycle event, in the caller's transaction. Callers
@@ -209,7 +211,7 @@ final class Outbox {
 	public static function summary(): array {
 		$submissions = new Repository();
 		$since       = gmdate( 'Y-m-d H:i:s', time() - self::SUMMARY_DAYS * 86400 );
-		$recent      = Database::query( 'deliveries' )->select( 'submission_id' )->where( 'status', 'failed' )->where( 'updated_at', '>=', $since );
+		$recent      = Database::query( 'deliveries' )->select( 'submission_id' )->whereIn( 'channel', self::EMAILS )->where( 'status', 'failed' )->where( 'updated_at', '>=', $since );
 		return array(
 			'failed'   => $submissions->where( array( 'delivery' => 'failed' ) )->whereIn( 's.id', $recent )->count(),
 			'retrying' => $submissions->where( array( 'delivery' => 'retrying' ) )->count(),

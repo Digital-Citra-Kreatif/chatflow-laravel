@@ -2,6 +2,7 @@
 namespace ChatFlow\Laravel\Submissions;
 
 use ChatFlow\Laravel\Forms\FormRepository;
+use ChatFlow\Laravel\Notifications\Outbox;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Support\Hooks;
@@ -103,8 +104,8 @@ final class Repository {
 			}
 		}
 		if ( isset( $filters['delivery'] ) ) {
-			// Submissions with a notification that gave up, or that failed and is tried again.
-			$unsent = Database::query( 'deliveries' )->select( 'submission_id' );
+			// Submissions with an email that gave up, or that failed and is tried again.
+			$unsent = Database::query( 'deliveries' )->select( 'submission_id' )->whereIn( 'channel', Outbox::EMAILS );
 			match ( $filters['delivery'] ) {
 				'failed'   => $unsent->where( 'status', 'failed' ),
 				'retrying' => $unsent->whereIn( 'status', array( 'pending', 'processing' ) )->where( 'last_error', '<>', '' ),

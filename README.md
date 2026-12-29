@@ -264,7 +264,7 @@ them. A delivery that fails is tried again for about a day (nine attempts, with 
 growing from one minute to eight hours) and is then marked failed. Its history is shown in
 the submission's activity panel, where it can be retried or resent.
 
-`GET {admin API}/notifications/summary` tells how many submissions have notifications that
+`GET {admin API}/notifications/summary` tells how many submissions have emails that
 were not sent: `{"failed": 2, "retrying": 1, "days": 7}` (`failed`: gave up in the last seven
 days; `retrying`: failed and will be tried again). The inbox API lists them with
 `?delivery=failed` or `?delivery=retrying`. **Send a test** sends at once, without the queue,
