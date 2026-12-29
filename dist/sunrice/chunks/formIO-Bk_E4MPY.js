@@ -1,4 +1,4 @@
-import { _ as o } from "./urls-DV9rYOrS.js";
+import { _ as o } from "./urls-DOum49Rv.js";
 function i(s) {
   const e = structuredClone(s.settings);
   return e.integrations?.webhooks && (e.integrations.webhooks = e.integrations.webhooks.map((t) => ({

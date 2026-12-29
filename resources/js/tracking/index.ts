@@ -28,6 +28,7 @@ export function urlSourceKeys(schema: FormSchema): string[] {
       const key = step.settings.sourceKey || step.key;
       if (queryKey.test(key)) keys.add(key);
     }
+    if (step.showIf) visit(step.showIf);
     for (const rule of [...(step.logic ?? []), ...(step.options ?? []).flatMap(option => option.logic ?? [])]) visit(rule.if);
   }
   for (const outcome of schema.outcomes ?? []) visit(outcome.if);

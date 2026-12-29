@@ -1,5 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
-import type { FormDTO } from './api';
+import { diagnoseSchema } from '../shared/logic/diagnostics';
+import { isDisplay } from '../shared/logic/fields';
+import type { Condition, FormDTO, FormSchema } from './api';
 import { endingTitle } from './labels';
 
 /** Something an admin should know before publishing; it never stops them. */
@@ -21,9 +23,73 @@ export function addressProblem(url: string, siteUrl = '', allowedHosts: readonly
   return '';
 }
 
+/** Tags an email can use beside the answers; admin_link only works in an email to the team. */
+const EMAIL_TAGS = ['all_answers', 'meta_table', 'form_title', 'submission_id', 'site_name', 'date'];
+
+/** Merge tags in these texts that name no question, so they come out empty. */
+function unknownTags(texts: readonly (string | undefined)[], schema: FormSchema, extra: readonly string[] = []): string[] {
+  const known = new Set([...schema.steps.filter((step) => !isDisplay(step.type)).map((step) => step.key), ...extra]);
+  const tags = texts.flatMap((text) => [...(text ?? '').matchAll(/\{\{\s*([^{}]*?)\s*\}\}/g)].map((match) => match[1]!));
+  return [...new Set(tags.filter((tag) => {
+    const name = tag.split('|')[0]!.trim();
+    return !/^meta:[a-z][a-z0-9_]*$/.test(name) && !known.has(name.replace(/^answer:/, ''));
+  }))].map((tag) => `{{${tag}}}`);
+}
+
+/** A comparison whose value was never filled in, or can't be equal to a Yes/No answer. */
+function incomplete(condition: Condition | undefined, schema: FormSchema): boolean {
+  if (!condition) return false;
+  if ('all' in condition) return condition.all.some((item) => incomplete(item, schema));
+  if ('any' in condition) return condition.any.some((item) => incomplete(item, schema));
+  if (condition.op === 'is_empty' || condition.op === 'is_not_empty') return false;
+  const { value } = condition;
+  const step = (condition.source ?? 'answer') === 'answer' ? schema.steps.find((item) => item.key === condition.field) : undefined;
+  if ((step?.type === 'yes_no' || step?.type === 'consent') && (condition.op === 'eq' || condition.op === 'neq')) return typeof value !== 'boolean';
+  if (condition.op === 'between') return !Array.isArray(value) || value.length < 2 || value.includes('');
+  return value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length);
+}
+
+/** Questions no visitor can get, and conditions that can't work as written. */
+function questionChecks(schema: FormSchema): string[] {
+  const issues = diagnoseSchema(schema);
+  const showsOthers = (step: FormSchema['steps'][number], id: string) => step.id !== id &&
+    [...(step.logic ?? []), ...(step.options ?? []).flatMap((option) => option.logic ?? [])].some((rule) => rule.then.action === 'show' && rule.then.to === id);
+  return schema.steps.flatMap((step, index) => {
+    const name = step.label || step.key, found: string[] = [];
+    const has = (code: string, path: string) => issues.some((issue) => issue.code === code && issue.path?.startsWith(path));
+    if (issues.some((issue) => issue.code === 'unreachable_step' && issue.path === `/steps/${index}`) || (step.hiddenByDefault && !schema.steps.some((other) => showsOthers(other, step.id))))
+      found.push(sprintf(__('“%s” is never asked: no path leads to it.', 'chatflow-forms'), name));
+    if (has('later_reference', `/steps/${index}/showIf`) || has('missing_reference', `/steps/${index}/showIf`))
+      found.push(sprintf(__('“%s” is shown only if an answer matches, but that answer is not given before it.', 'chatflow-forms'), name));
+    if ([step.showIf, ...(step.logic ?? []).map((rule) => rule.if), ...(step.options ?? []).flatMap((option) => (option.logic ?? []).map((rule) => rule.if))].some((condition) => incomplete(condition, schema)))
+      found.push(sprintf(__('“%s” has a condition without a value to compare with.', 'chatflow-forms'), name));
+    const tags = unknownTags([...step.messages, step.helpText], schema);
+    if (tags.length) found.push(emptyTags(name, tags));
+    return found;
+  });
+}
+
+const emptyTags = (where: string, tags: string[]) => sprintf(__('“%1$s” uses %2$s, but no question has that key: it stays empty.', 'chatflow-forms'), where, tags.join(', '));
+
+/** Emails that would be sent with gaps or not at all. */
+function emailChecks({ schema, settings }: FormDTO): string[] {
+  const { admin = [], autoresponders = [] } = settings.notifications ?? {};
+  const found: string[] = [...admin, ...autoresponders].filter((email) => email.enabled).flatMap((email) => {
+    const team = (admin as readonly unknown[]).includes(email);
+    const tags = unknownTags([email.subject, email.body], schema, team ? [...EMAIL_TAGS, 'admin_link'] : EMAIL_TAGS);
+    return [
+      ...(tags.length ? [emptyTags(email.subject, tags)] : []),
+      ...(incomplete(email.conditions, schema) ? [sprintf(__('“%s” has a condition without a value to compare with.', 'chatflow-forms'), email.subject)] : []),
+    ];
+  });
+  if (!admin.some((email) => email.enabled && email.to?.length))
+    found.push(__('No email goes to your team: new submissions only show in the inbox.', 'chatflow-forms'));
+  return found;
+}
+
 /** Problems that would let a form go live and quietly not do what its author meant. */
 export function publishChecks(form: FormDTO, siteUrl = ''): PublishCheck[] {
-  const checks: PublishCheck[] = [];
+  const checks: PublishCheck[] = questionChecks(form.schema).map((text) => ({ text }));
   const hosts = form.settings.completion?.allowedRedirectHosts ?? [];
   form.schema.endings.forEach((ending, index) => {
     const redirect = ending.type === 'redirect' ? addressProblem(ending.url ?? '', siteUrl, hosts) : '';
@@ -32,6 +98,8 @@ export function publishChecks(form: FormDTO, siteUrl = ''): PublishCheck[] {
       const link = button.action === 'link' ? addressProblem(button.url ?? '', siteUrl, hosts) : '';
       if (link) checks.push({ text: sprintf(__('%1$s: the button “%2$s” will not show. %3$s', 'chatflow-forms'), endingTitle(ending, index), button.label, link) });
     }
+    const tags = unknownTags([...(ending.messages ?? []), ending.url, ...(ending.buttons ?? []).flatMap((button) => [button.label, button.url])], form.schema);
+    if (tags.length) checks.push({ text: emptyTags(endingTitle(ending, index), tags) });
   });
-  return checks;
+  return [...checks, ...emailChecks(form).map((text) => ({ text }))];
 }

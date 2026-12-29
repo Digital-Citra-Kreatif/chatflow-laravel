@@ -204,7 +204,7 @@ export function editable(form: FormDTO): string {
 }
 
 /** True when a condition references a removed field key or variable key. */
-function conditionReferences(condition: Condition | undefined, key: string, source: 'answer' | 'variable' = 'answer'): boolean {
+export function conditionReferences(condition: Condition | undefined, key: string, source: 'answer' | 'variable' = 'answer'): boolean {
   if (!condition || typeof condition !== 'object') return false;
   if ('all' in condition) return condition.all.some((child) => conditionReferences(child, key, source));
   if ('any' in condition) return condition.any.some((child) => conditionReferences(child, key, source));
@@ -217,6 +217,12 @@ function keepRule(rule: NonNullable<Step['logic']>[number], stepId: string, step
   return !conditionReferences(rule.if, stepKey);
 }
 
+/** The step with this "show only if" condition; without one it is always asked. */
+export function withShowIf(step: Step, showIf: Condition | null | undefined): Step {
+  const { showIf: _replaced, ...rest } = step;
+  return (showIf ? { ...rest, showIf } : rest) as Step;
+}
+
 /** Remove a step and every schema reference to it. */
 export function removeStep(schema: FormSchema, stepId: string, stepKey: string): FormSchema {
   const next: FormSchema = {
@@ -224,7 +230,7 @@ export function removeStep(schema: FormSchema, stepId: string, stepKey: string):
     steps: schema.steps
       .filter((step) => step.id !== stepId)
       .map((step) => ({
-        ...step,
+        ...withShowIf(step, conditionReferences(step.showIf, stepKey) ? null : step.showIf),
         logic: step.logic?.filter((rule) => keepRule(rule, stepId, stepKey)),
         options: step.options?.map((option) => ({
           ...option,
@@ -248,6 +254,13 @@ export function removeStep(schema: FormSchema, stepId: string, stepKey: string):
       }),
     })) as NonNullable<FormSchema['experiments']>;
   return next;
+}
+
+/** Where an action points until its author chooses: the next step, so nothing changes yet, or an ending after the last one. */
+export function newAction(schema: FormSchema, action: Exclude<Rule['then']['action'], 'set_variable'>, after?: string): Rule['then'] {
+  const next = schema.steps[schema.steps.findIndex((step) => step.id === after) + 1];
+  if (action === 'end' || (action === 'jump' && !next)) return { action: 'end', to: schema.endings[0]?.id ?? '' };
+  return { action, to: (next ?? schema.steps.at(-1))?.id ?? '' };
 }
 
 /** Remove an ending and fix the default ending, outcomes and rule targets that used it. */
@@ -290,21 +303,21 @@ function mapCondition(condition: Condition, leaf: (predicate: Predicate) => Cond
   if ('any' in condition) return { any: condition.any.map((child) => mapCondition(child, leaf)) } as Condition;
   return leaf(condition);
 }
-/** Apply a transform to every rule (step and option) and outcome condition. */
-function mapSchemaRules(schema: FormSchema, rule: (rule: Rule) => Rule | null, outcome: (condition: Condition) => Condition | null): FormSchema {
+/** Apply a transform to every rule (step and option) and to the conditions of questions and outcomes. */
+function mapSchemaRules(schema: FormSchema, rule: (rule: Rule) => Rule | null, condition: (condition: Condition) => Condition | null): FormSchema {
   const rules = (list: Rule[] | undefined) => list?.map(rule).filter((item): item is Rule => item !== null);
   const next: FormSchema = {
     ...schema,
     steps: schema.steps.map((step) => ({
-      ...step,
+      ...withShowIf(step, step.showIf && condition(step.showIf)),
       logic: rules(step.logic),
       options: step.options?.map((option) => ({ ...option, logic: rules(option.logic) })),
     })) as FormSchema['steps'],
   };
   if (schema.outcomes)
     next.outcomes = schema.outcomes.flatMap((item) => {
-      const condition = outcome(item.if);
-      return condition ? [{ ...item, if: condition }] : [];
+      const mapped = condition(item.if);
+      return mapped ? [{ ...item, if: mapped }] : [];
     });
   return next;
 }

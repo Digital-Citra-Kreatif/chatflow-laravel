@@ -3,6 +3,7 @@ namespace ChatFlow\Laravel\Tests\Api;
 
 use ChatFlow\Laravel\Submissions\Submission;
 use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Submissions\SessionService;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Tests\TestCase;
@@ -277,5 +278,19 @@ final class VisitorJourneyTest extends TestCase {
 		$response                        = $this->submit( $this->start( $form )->json(), self::answers() );
 		$response->assertOk()->assertJsonMissingPath( 'redirectUrl' )->assertJsonPath( 'submission.status', 'completed' );
 		$this->assertDatabaseHas( 'cff_submissions', array( 'uuid' => $response->json( 'submission.uuid' ), 'status' => 'completed' ) );
+	}
+
+	public function test_a_question_with_show_if_is_only_asked_and_accepted_when_it_is_met(): void {
+		$repository                  = new FormRepository();
+		$schema                      = self::schema();
+		$schema['steps'][1]['showIf'] = array( 'all' => array( array( 'field' => 'name', 'op' => 'eq', 'value' => 'Ann' ) ) );
+		$draft                       = $repository->create( 'Conditional', $schema, array( 'spam' => array( 'minSeconds' => 0 ) ) );
+		$form                        = $repository->publish( $draft->id(), $draft->draftRevision() );
+		$this->assertSame( $schema['steps'][1]['showIf'], $form->schema()['steps'][1]['showIf'] );
+
+		$session = $this->start( $form )->json();
+		$this->submit( $session, array( 'name' => 'Ben', 'age' => 30, 'color' => 'red' ) )->assertStatus( 422 );
+		$this->submit( $session, array( 'name' => 'Ben', 'color' => 'red' ) )->assertOk();
+		$this->submit( $this->start( $form )->json(), array( 'name' => 'Ann', 'age' => 30, 'color' => 'red' ) )->assertOk();
 	}
 }

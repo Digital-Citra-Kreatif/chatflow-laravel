@@ -111,7 +111,8 @@ notifications and autoresponders with preview and test send), Share (link with p
 QR code, embed code) and Preview. The live chat is ChatFlow's own runtime in preview
 mode, so it shows exactly what visitors get.
 
-Publishing lists what would quietly not work, such as a redirect visitors can't be sent to
+Publishing lists what would quietly not work: questions nobody gets, conditions without a value,
+merge tags that match no question, redirects visitors can't be sent to and a missing email to the team
 (`resources/js/builder/publishChecks.ts`). It is a notice: the form can still be published.
 
 What each field type lets you edit is data, not code: `src/lib/fieldTypes.ts` lists every

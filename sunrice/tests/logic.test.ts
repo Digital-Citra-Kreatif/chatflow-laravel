@@ -39,5 +39,17 @@ describe('logic text', () => {
     // Added to a statement: the first answer, not the statement.
     expect(newPredicate(withIntro, 's0').field).toBe('plan');
   });
-});
 
+  it('ends after the last step instead of going back', () => {
+    expect(newRule(schema, 's2').then).toEqual({ action: 'end', to: 'e1' });
+  });
+
+  it('compares a Yes/No question with Yes, and names choices by their label', () => {
+    const asked = { ...schema, steps: [
+      { id: 'y', key: 'vip', label: 'VIP', type: 'yes_no', messages: [] },
+      { id: 'c', key: 'plan', label: 'Plan', type: 'single_choice', messages: [], options: [{ id: 'o', value: 'pro_1', label: 'Pro' }] },
+    ] } as unknown as FormSchema;
+    expect(newPredicate(asked)).toEqual({ field: 'vip', source: 'answer', op: 'eq', value: true });
+    expect(conditionText({ any: [{ field: 'vip', op: 'eq', value: true }, { field: 'plan', op: 'eq', value: 'pro_1' }] }, asked)).toBe('VIP is Yes or Plan is Pro');
+  });
+});

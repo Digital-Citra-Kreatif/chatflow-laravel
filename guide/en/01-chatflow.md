@@ -17,15 +17,18 @@ ChatFlow forms ask their questions one at a time, like a chat. You find them und
   whether an answer is required, the choices.
 - **Endings**: what the visitor sees at the end, or a page they go to. Type the page's full
   address, starting with `https://`. If visitors can't be sent there, the ending says why.
-- **Rules** (on a question) and **Logic**: skip questions or choose the ending based on
-  answers. A choice can also lead to a question of its own (option → **More**).
+- **Rules** (on a question): switch on **Show this question only if…** and pick the earlier
+  answer it depends on; everyone else skips it. Below it, **After the answer** can jump to
+  another question or end the chat. **Logic** lists every rule in words and can choose the
+  ending from the answers. A choice can also lead to a question of its own (option → **More**).
 - **Design**: colours and style, with the chat beside it as visitors will see it.
 - **Settings**: where the form shows, saving and resuming, privacy, spam protection and
   the chat's built-in texts.
 - **Emails**: emails to your team and to the visitor after a submission.
 
-Nothing reaches visitors until you click **Publish**. If something would not work, such as a
-redirect with an incomplete address, it is listed there first. After that, edits stay in the draft
+Nothing reaches visitors until you click **Publish**. If something would not work, it is listed there first: a question nobody gets, a `{{tag}}` that
+matches no question, a redirect with an incomplete address, or no email to your team. You can
+publish anyway. After that, edits stay in the draft
 until you publish again; the badge says **Unpublished changes** meanwhile.
 
 ## Sharing

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blankForm, removeField, removeVariable, renameOptionValue, renameStepKey, renameVariable } from '../../../resources/js/builder/model';
+import { blankForm, newAction, removeField, removeVariable, renameOptionValue, renameStepKey, renameVariable } from '../../../resources/js/builder/model';
 import type { FormDTO, Step } from '../../../resources/js/builder/api';
 
 /** A form whose second field is referenced from rules, outcomes, merge tags, formulas and settings. */
@@ -139,5 +139,32 @@ describe('publish change list', () => {
       'Changed the order of fields',
       'Settings changed: Privacy',
     ]);
+  });
+});
+
+describe('"show only if" conditions', () => {
+  const withShowIf = () => {
+    const form = fixture();
+    Object.assign(form.schema.steps[3]!, { showIf: { all: [{ field: 'plan', op: 'eq', value: 'pro' }, { field: 'score', source: 'variable', op: 'gt', value: 1 }] } });
+    return form;
+  };
+  const showIf = (form: FormDTO) => form.schema.steps.find((step) => step.id === 'calc')!.showIf;
+  it('follow renamed keys, choices and variables', () => {
+    const form = renameVariable(renameOptionValue(renameStepKey(withShowIf(), 'pick', 'package'), 'pick', 'pro', 'premium'), 'score', 'points');
+    expect(showIf(form)).toEqual({ all: [{ field: 'package', op: 'eq', value: 'premium' }, { field: 'points', source: 'variable', op: 'gt', value: 1 }] });
+  });
+  it('go with the question or variable they test', () => {
+    for (const form of [removeField(withShowIf(), 'pick'), removeVariable(withShowIf(), 'score')])
+      expect(form.schema.steps.find((step) => step.id === 'calc')).not.toHaveProperty('showIf');
+    expect(showIf(removeField(withShowIf(), 'first'))).toEqual(showIf(withShowIf()));
+  });
+});
+
+describe('a new rule', () => {
+  it('goes where the conversation goes anyway', () => {
+    const { schema } = fixture();
+    expect(newAction(schema, 'jump', 'mail')).toEqual({ action: 'jump', to: 'pick' });
+    expect(newAction(schema, 'jump', 'calc')).toEqual({ action: 'end', to: schema.endings[0]!.id });
+    expect(newAction(schema, 'hide', 'calc')).toEqual({ action: 'hide', to: 'calc' });
   });
 });

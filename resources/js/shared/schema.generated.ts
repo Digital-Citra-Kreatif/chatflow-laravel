@@ -176,6 +176,10 @@ export interface Step {
   required?: boolean;
   helpText?: string;
   hiddenByDefault?: boolean;
+  /**
+   * Ask this step only when the condition, on earlier answers, is met as the visitor reaches it.
+   */
+  showIf?: Condition;
   validation?: Validation;
   /**
    * @maxItems 100

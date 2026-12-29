@@ -65,7 +65,7 @@ final class Engine {
 					break;
 				}
 				$seen[ $s['id'] ] = true;
-				if ( ! $visible[ $s['id'] ] ) {
+				if ( ! $visible[ $s['id'] ] || ( isset( $s['showIf'] ) && ! Operators::evaluateCondition( $s['showIf'], $result['answers'], $result['variables'], $context ) ) ) {
 					++$index;
 					continue;
 				}
@@ -175,7 +175,8 @@ final class Engine {
 					break;
 				}
 				$estimates[ $s['id'] ] = true;
-				if ( ! $visible[ $s['id'] ] ) {
+				// A question whose condition can't be told yet counts, so progress never goes back.
+				if ( ! $visible[ $s['id'] ] || ( isset( $s['showIf'] ) && self::known( $s['showIf'], $result['answers'] ) && ! Operators::evaluateCondition( $s['showIf'], $result['answers'], $vars, $context ) ) ) {
 					++$cursor;
 					continue;
 				}

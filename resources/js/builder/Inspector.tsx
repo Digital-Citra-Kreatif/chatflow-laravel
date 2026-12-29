@@ -127,7 +127,7 @@ function OptionEditor({
         ...later.map(item => ({ value: item.id, label: item.label || item.key })),
       ]} onChange={to => onChange({ ...option, logic: to ? [{ if: { all: [] }, then: { action: 'jump', to } }] : [] })} />}
       {step.type === 'multi_choice' && <p className="description">{__('If several choices have paths, rules are evaluated in option order.', 'chatflow-forms')}</p>}
-      <details><summary>{__('Advanced choice logic', 'chatflow-forms')}</summary><RuleEditor schema={schema} rules={option.logic ?? []} onChange={(logic) => onChange({ ...option, logic })} /></details>
+      <details><summary>{__('Advanced choice logic', 'chatflow-forms')}</summary><RuleEditor schema={schema} after={step.id} rules={option.logic ?? []} onChange={(logic) => onChange({ ...option, logic })} /></details>
       <Button isDestructive onClick={onDelete}>
         {__('Remove option', 'chatflow-forms')}
       </Button>
@@ -605,6 +605,7 @@ export function Inspector({
       {tab === 'logic' && (
         <RuleEditor
           schema={schema}
+          after={step.id}
           rules={step.logic ?? []}
           onChange={(logic) => onChange({ ...step, logic })}
         />
