@@ -15,7 +15,7 @@ describe('email deliveries in words', () => {
     expect(deliveryStatus(delivery())).toEqual({ label: 'Sent', tone: 'success' });
     expect(deliveryStatus(delivery({ status: 'pending', attempts: 0 })).label).toBe('Waiting to be sent');
     expect(deliveryStatus(delivery({ status: 'pending', attempts: 2 })).label).toBe('Being tried again');
-    expect(deliveryStatus(delivery({ status: 'failed' }))).toEqual({ label: 'Not sent', tone: 'destructive' });
+    expect(deliveryStatus(delivery({ status: 'failed' }))).toEqual({ label: 'Sending failed', tone: 'destructive' });
     expect(deliveryProblem('mail_exception')).toBe('The mail server refused it or did not answer.');
     expect(deliveryProblem('mail_invalid_recipient')).toBe('The email address is not valid.');
     expect(deliveryProblem('')).toBe('');

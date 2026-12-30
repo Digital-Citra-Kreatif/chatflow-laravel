@@ -14,7 +14,8 @@ const panel = JSON.parse(read(join(__dirname, 'panel-words.json'))) as string[];
 /** Words other plugins have in the same dictionary. One that means something else in ChatFlow needs another English text there. */
 const others: Record<string, string> = {
   Any: 'Apa saja', Number: 'Nomor', Numbers: 'Penomoran', Variable: 'Bervarian', 'Send test': 'Kirim tes', // Commerce
-  contains: 'memuat', // Notifications
+  'Unsaved changes': 'Ada perubahan yang belum disimpan', 'Enter a whole number.': 'Masukkan bilangan bulat.', // Commerce
+  contains: 'memuat', 'Not sent': 'Tidak dikirim', // Notifications
   'Not published': 'Belum terbit', // AI Assistant
 };
 

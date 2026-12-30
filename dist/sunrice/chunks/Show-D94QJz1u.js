@@ -1,8 +1,8 @@
-import { c as q, _ as s, s as w, a as se, u as t, d as b, g as P, b as te, e as N, j as e, r as D } from "./urls-DE4r5kZG.js";
-import { o as ae, a as re, C as ce } from "./value-DHegwGnj.js";
-import { s as M, a as ne, S as ie, d as F, c as le, r as oe } from "./status-CnlYLaED.js";
-import { c as _, b as k, e as de, a as fe, o as V, d as U } from "./format-6SpT_Q-a.js";
-import { T as ue } from "./trash-D8jIcyLF.js";
+import { c as q, _ as s, s as w, a as se, u as t, d as b, g as P, b as te, e as N, j as e, r as D } from "./urls-oHyMR4Q9.js";
+import { o as ae, a as re, C as ce } from "./value-bgWDxQu9.js";
+import { s as M, a as ne, S as ie, d as F, c as le, r as oe } from "./status-Cxwms8N5.js";
+import { c as _, b as k, e as de, a as fe, o as V, d as U } from "./format-BZTgNY_A.js";
+import { T as ue } from "./trash-Dc3oKmeF.js";
 const Y = {
   name: "mail",
   size: 24,
@@ -71,7 +71,7 @@ function ge(r) {
     case "sent":
       return { label: s("Sent"), tone: "success" };
     case "failed":
-      return { label: s("Not sent"), tone: "destructive" };
+      return { label: s("Sending failed"), tone: "destructive" };
     case "processing":
       return { label: s("Sending…"), tone: "secondary" };
     case "cancelled":

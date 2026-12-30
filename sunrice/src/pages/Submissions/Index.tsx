@@ -389,7 +389,7 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
             <SelectTrigger id="cf-filter-emails"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="any">{__('All')}</SelectItem>
-              <SelectItem value="failed">{__('Not sent')}</SelectItem>
+              <SelectItem value="failed">{__('Sending failed')}</SelectItem>
               <SelectItem value="retrying">{__('Being tried again')}</SelectItem>
             </SelectContent>
           </Select>

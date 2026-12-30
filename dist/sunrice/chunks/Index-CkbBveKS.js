@@ -1,9 +1,9 @@
-import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, g as q, r as G, b as de } from "./urls-DE4r5kZG.js";
-import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-CnlYLaED.js";
-import { C as oe, D as fe } from "./download-Bg7m04IK.js";
-import { c as F, b as Te, d as Ie, a as ke } from "./format-6SpT_Q-a.js";
-import { T as O } from "./trash-D8jIcyLF.js";
-import { R as ce } from "./rotate-ccw-DDJHzNAI.js";
+import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, g as q, r as G, b as de } from "./urls-oHyMR4Q9.js";
+import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-Cxwms8N5.js";
+import { C as oe, D as fe } from "./download-CjTrSUJZ.js";
+import { c as F, b as Te, d as Ie, a as ke } from "./format-BZTgNY_A.js";
+import { T as O } from "./trash-Dc3oKmeF.js";
+import { R as ce } from "./rotate-ccw-DYbEHSzF.js";
 const ue = {
   name: "chevrons-up-down",
   size: 24,
@@ -507,7 +507,7 @@ function Oe({ filters: n, labels: o, onChange: l }) {
           /* @__PURE__ */ e.jsx(s.SelectTrigger, { id: "cf-filter-emails", children: /* @__PURE__ */ e.jsx(s.SelectValue, {}) }),
           /* @__PURE__ */ e.jsxs(s.SelectContent, { children: [
             /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("All") }),
-            /* @__PURE__ */ e.jsx(s.SelectItem, { value: "failed", children: t("Not sent") }),
+            /* @__PURE__ */ e.jsx(s.SelectItem, { value: "failed", children: t("Sending failed") }),
             /* @__PURE__ */ e.jsx(s.SelectItem, { value: "retrying", children: t("Being tried again") })
           ] })
         ] })

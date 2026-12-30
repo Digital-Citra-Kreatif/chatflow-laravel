@@ -39,7 +39,7 @@ What you removed is in the **Trash**, at the top right of the list. There you ca
 The dashboard and the inbox tell you when emails couldn't be sent. The answers themselves are safe.
 
 - *Being tried again*: wait; ChatFlow tries again by itself for about a day.
-- *Not sent*: click **Show the ones not sent**, open a submission, then **Emails**, and click **Try again**. If it keeps failing, ask your developer to
+- *Sending failed*: click **Show the ones not sent**, open a submission, then **Emails**, and click **Try again**. If it keeps failing, ask your developer to
   check the mail settings.
 
 ## CSV for a spreadsheet

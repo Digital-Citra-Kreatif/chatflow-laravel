@@ -30,7 +30,7 @@ export function deliveryName(delivery: Pick<Delivery, 'channel' | 'destination_i
 export function deliveryStatus(delivery: Pick<Delivery, 'status' | 'attempts'>): { label: string; tone: Tone } {
   switch (delivery.status) {
     case 'sent': return { label: __('Sent'), tone: 'success' };
-    case 'failed': return { label: __('Not sent'), tone: 'destructive' };
+    case 'failed': return { label: __('Sending failed'), tone: 'destructive' };
     case 'processing': return { label: __('Sending…'), tone: 'secondary' };
     case 'cancelled': return { label: __('Cancelled'), tone: 'secondary' };
     default: return { label: delivery.attempts > 0 ? __('Being tried again') : __('Waiting to be sent'), tone: 'secondary' };
