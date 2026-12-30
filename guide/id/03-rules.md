@@ -1,7 +1,7 @@
 # Aturan: obrolan yang menyesuaikan jawaban
 
 Tanpa aturan, semua orang mendapat pertanyaan yang sama dengan urutan yang sama. Dengan aturan, chat hanya menanyakan yang perlu.
-Aturan ada di tab **Rules** pada setiap pertanyaan. Tab **Logic** menampilkan semuanya sekaligus dalam kalimat biasa, lengkap dengan
+Aturan ada di tab **Aturan** pada setiap pertanyaan. Tab **Logika** menampilkan semuanya sekaligus dalam kalimat biasa, lengkap dengan
 peringatan kalau ada yang keliru.
 
 ## Bertanya hanya kalau perlu
@@ -10,7 +10,7 @@ peringatan kalau ada yang keliru.
 
 1. Tambahkan pertanyaan **Yes / No**: `Apakah ini untuk perusahaan?`
 2. Di bawahnya, tambahkan **Short text**: `Apa nama perusahaannya?`
-3. Pilih pertanyaan kedua, buka **Rules**, lalu aktifkan **Tampilkan pertanyaan ini hanya jika…**
+3. Pilih pertanyaan kedua, buka **Aturan**, lalu aktifkan **Tampilkan pertanyaan ini hanya jika…**
 4. Pilih pertanyaan `Apakah ini untuk perusahaan?`, lalu **is**, lalu **Ya**.
 
 ![Pertanyaan yang hanya muncul setelah jawaban tertentu](../images/rules-id.webp)
@@ -54,19 +54,19 @@ Yang perlu diingat:
 *Tutup dengan sopan kalau Anda tidak bisa membantu.*
 
 1. Buat **Single choice** `Anda di kota mana?` dengan salah satu pilihan `Kota lain`.
-2. Di **Endings**, tambahkan penutup: `Maaf, layanan kami belum sampai di sana.`
-3. Di pertanyaannya, buka **Rules**, lalu klik **Add rule**: kalau jawabannya **is** `Kota lain`, maka **End with** penutup itu.
+2. Di **Penutup**, tambahkan penutup: `Maaf, layanan kami belum sampai di sana.`
+3. Di pertanyaannya, buka **Aturan**, lalu klik **Add rule**: kalau jawabannya **is** `Kota lain`, maka **End with** penutup itu.
 
-Untuk lompatan yang bergantung pada satu pilihan ada jalan pintas: **Lainnya** pada pilihan itu, lalu **When chosen, continue to**.
+Untuk lompatan yang bergantung pada satu pilihan ada jalan pintas: **Lainnya** pada pilihan itu, lalu **Kalau dipilih, lanjut ke**.
 
 ## Menghitung skor
 
 *Sarankan paket berdasarkan beberapa jawaban.*
 
-1. Di **Logic**, klik **Add variable**: kunci `skor`, jenis **Number**, nilai awal `0`.
+1. Di **Logika**, klik **Add variable**: kunci `skor`, jenis **Number**, nilai awal `0`.
 2. Di tiap pertanyaan, tambahkan aturan, misalnya: kalau jawabannya **is** `Setiap hari`, maka **Set variable** `skor` **plus** `3`.
 3. Buat satu penutup untuk setiap saran.
-4. Di **Logic → Outcomes**, klik **Add outcome**: **End with** "Premium" kalau variabel `skor` **is at least** 6.
+4. Di **Logika → Outcomes**, klik **Add outcome**: **End with** "Premium" kalau variabel `skor` **is at least** 6.
 
 Outcomes diperiksa dari atas ke bawah, dan yang pertama cocok yang dipakai. Kalau tidak ada yang cocok, pengunjung mendapat
 penutup utama.
@@ -85,7 +85,7 @@ disimpan.
 
 ## Kalau hasilnya tidak sesuai
 
-- Lihat **Logic**: pertanyaan yang tidak pernah muncul dan syarat yang nilainya masih kosong tercantum di sana.
-- Coba setiap jalur di **Preview**. **Start over** mengulang dari awal.
+- Lihat **Logika**: pertanyaan yang tidak pernah muncul dan syarat yang nilainya masih kosong tercantum di sana.
+- Coba setiap jalur di **Pratinjau**. **Start over** mengulang dari awal.
 - Ada dua hal yang bisa menyembunyikan pertanyaan: **Tampilkan pertanyaan ini hanya jika…** dan **Hidden until a rule shows it**.
   Pertanyaan baru muncul kalau keduanya mengizinkan.

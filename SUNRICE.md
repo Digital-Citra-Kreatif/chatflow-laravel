@@ -50,7 +50,16 @@ matching tag.
 `src/lib/draft.ts` wraps ChatFlow's `DraftController` (the same one the standalone builder
 uses) for React: it holds the form's edit lock, autosaves every 3 seconds while there are
 changes, and uses the panel's `useUnsavedChanges` for Ctrl/Cmd+S and the leave prompt.
-Revision conflicts, a held lock and failed saves show as banners with their way out.
+Revision conflicts and failed saves show as banners with their way out.
+
+While someone else holds the lock, the builder is read-only: `Editable` in
+`src/components/builder/fields.tsx` disables the fields inside it, and tabs stay outside so
+everything can be read. When the lock comes free, unsaved edits are saved.
+
+A refused save is shown at the fields. `src/lib/problems.ts` turns each of the server's errors
+into a field's path (`settings.appearance.radius`, `schema.steps.{id}.key`), its tab and a text in the
+panel's language. A control takes its error with `useProblem(path)` or `<Marked path>`; the fields made from
+`SettingField` do so by themselves. The panel also refuses a form without a name.
 
 The builder's tabs: Questions (list and inspector, with each question's Rules), Endings,
 Logic (every rule in words, problems found, variables, outcomes), Design (with the live

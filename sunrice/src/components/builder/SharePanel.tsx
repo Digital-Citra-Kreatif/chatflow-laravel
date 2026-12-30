@@ -61,8 +61,8 @@ export function SharePanel({ form, config }: { form: FormDTO; config: AdminConfi
                 <div className="cf:grid cf:gap-3 cf:sm:grid-cols-2">
                   {form.schema.steps.filter((step) => !NO_PREFILL.includes(step.type)).map((step) => (
                     <div key={step.id} className="cf:flex cf:flex-col cf:gap-1.5">
-                      <Label>{step.label || step.key}</Label>
-                      <Input value={values[step.key] ?? ''} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValues({ ...values, [step.key]: event.target.value })} />
+                      <Label htmlFor={`cf-prefill-${step.id}`}>{step.label || step.key}</Label>
+                      <Input id={`cf-prefill-${step.id}`} value={values[step.key] ?? ''} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setValues({ ...values, [step.key]: event.target.value })} />
                     </div>
                   ))}
                 </div>

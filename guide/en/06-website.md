@@ -73,4 +73,4 @@ A phone number (`tel:+6281234567890`), an email address (`mailto:hello@example.c
 Visitors who leave halfway can carry on where they were, for 30 days. **Settings → General** has the choices under **Sessions and
 resume**. Switch off **Let visitors continue where they left off** for forms on a shared computer, such as a tablet at your desk.
 
-Under **Limits** a form can close by itself, on a date or after a number of submissions.
+Under **Limits** a form can close by itself, on a date and time or after a number of submissions.

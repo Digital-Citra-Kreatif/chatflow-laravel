@@ -1,8 +1,8 @@
 # Pertanyaan
 
-Pilih sebuah pertanyaan di tab **Questions**, lalu ubah di sebelah kanan. Di sana ada tab **Konten** (yang dikatakan bot),
-**Validation** (jawaban seperti apa yang diterima), **Rules** ([kapan ditanyakan dan apa kelanjutannya](03-rules.md)), dan
-**Advanced**.
+Pilih sebuah pertanyaan di tab **Pertanyaan**, lalu ubah di sebelah kanan. Di sana ada tab **Konten** (yang dikatakan bot),
+**Validasi** (jawaban seperti apa yang diterima), **Aturan** ([kapan ditanyakan dan apa kelanjutannya](03-rules.md)), dan
+**Lanjutan**.
 
 ## Pilih jenis yang tepat
 
@@ -42,7 +42,7 @@ Unggah file belum tersedia.
 
 ## Yang dikatakan bot
 
-**Bot message** adalah pertanyaannya. Dengan **Add message**, satu pertanyaan bisa punya sampai dua puluh balon chat. Dua atau tiga
+**Pesan bot** adalah pertanyaannya. Dengan **Add message**, satu pertanyaan bisa punya sampai dua puluh balon chat. Dua atau tiga
 yang pendek lebih enak dibaca daripada satu yang panjang. Di dalam pesan Anda bisa memakai:
 
 | Anda menulis | Pengunjung melihat |
@@ -63,17 +63,17 @@ pendek, **Cards** untuk yang lebih panjang, **Dropdown** untuk daftar yang banya
 Klik **Lainnya** pada sebuah pilihan untuk mengatur:
 
 - **Emoji** di depannya.
-- **Reaction text**: tanggapan bot atas pilihan ini, misalnya `Wah, itu keahlian kami!`
+- **Teks reaksi**: tanggapan bot atas pilihan ini, misalnya `Wah, itu keahlian kami!`
 - **Stored value**: nilai yang dipakai ekspor dan aturan. Biarkan saja, kecuali Anda perlu kode tertentu.
 - **Exclusive (none of the above)**, untuk multiple choice: kalau ini dipilih, pilihan lain dikosongkan.
-- **When chosen, continue to**: langsung ke pertanyaan lain.
+- **Kalau dipilih, lanjut ke**: langsung ke pertanyaan lain.
 
 Dengan **"Other": lets the visitor type an answer** pada single choice, pengunjung bisa mengetik jawaban yang tidak ada di daftar.
 
 ## Jawaban yang diterima
 
 Aktifkan **Required** kalau pertanyaannya harus dijawab. Pakai seperlunya: makin banyak yang wajib, makin banyak pengunjung yang
-berhenti di tengah jalan. Alamat email, nomor telepon, tanggal, dan angka selalu diperiksa. Di tab **Validation** Anda bisa menambahkan:
+berhenti di tengah jalan. Alamat email, nomor telepon, tanggal, dan angka selalu diperiksa. Di tab **Validasi** Anda bisa menambahkan:
 
 - **Minimum length** dan **Maximum length** untuk teks.
 - **Minimum** dan **Maximum** untuk angka, **Minimum selections** dan **Maximum selections** untuk multiple choice.
@@ -86,7 +86,7 @@ Kalau jawabannya tidak sesuai, pengunjung diberi tahu dan bisa mencoba lagi.
 ## Tab Advanced
 
 - **Label**: nama pertanyaan di kotak masuk, ekspor, dan email. Isinya mengikuti pesan pertama sampai Anda mengubahnya.
-- **Field key**: nama pendeknya untuk `{{…}}`, aturan, dan rumus. Kalau diganti, semuanya ikut menyesuaikan.
+- **Kunci isian**: nama pendeknya untuk `{{…}}`, aturan, dan rumus. Kalau diganti, semuanya ikut menyesuaikan.
 - **Hidden until a rule shows it**: pertanyaan dilewati, kecuali ada [aturan](03-rules.md) yang memunculkannya.
 - **Autocomplete** dan **Keyboard hint** membantu ponsel mengisi otomatis atau menampilkan keyboard yang cocok.
 

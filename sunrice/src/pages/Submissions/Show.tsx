@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import {
-  Badge, Button, Card, CardContent, CardHeader, CardTitle, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Badge, Button, Card, CardContent, CardHeader, CardTitle, Label, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, toast,
   useBreadcrumbs,
 } from '@imajiner/admin-sdk/ui';
@@ -258,8 +258,10 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
               ) : <p className="cf:text-sm cf:text-muted-foreground">{__('No notes yet.')}</p>}
               {canEdit && (
                 <>
-                  <Textarea aria-label={__('Add a private note')} placeholder={__('Add a private note…')} value={note} rows={3}
-                    onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setNote(event.target.value)} />
+                  <div className="cf:flex cf:flex-col cf:gap-1.5">
+                    <Label htmlFor="cf-note">{__('Add a private note')}</Label>
+                    <Textarea id="cf-note" value={note} rows={3} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setNote(event.target.value)} />
+                  </div>
                   <Button variant="outline" disabled={busy || !note.trim()} onClick={async () => { if (await update({ note }, __('Note added.'))) setNote(''); }}>
                     {__('Add note')}
                   </Button>

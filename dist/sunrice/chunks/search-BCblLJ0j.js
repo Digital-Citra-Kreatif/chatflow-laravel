@@ -1,4 +1,4 @@
-import { c as e } from "./urls-DuaWvf77.js";
+import { c as e } from "./urls-BII_qWgB.js";
 const n = {
   name: "chevron-left",
   size: 24,

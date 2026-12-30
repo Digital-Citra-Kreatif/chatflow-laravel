@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
   Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader,
@@ -7,10 +7,12 @@ import {
 import { Eye, Plus, Send, Trash2 } from 'lucide-react';
 import type { FormDTO, FormSettings } from '@chatflow/builder/api';
 import { uid } from '@chatflow/builder/model';
+import { Marked } from '@/components/builder/fields';
 import { ConditionGroup } from '@/components/builder/RuleEditor';
 import { errorMessage, type AdminApi } from '@/lib/api';
 import { __, sprintf } from '@/lib/i18n';
 import { newPredicate } from '@/lib/logic';
+import { failureText } from '@/lib/problems';
 
 type Group = NonNullable<FormSettings['notifications']>;
 type Notification = NonNullable<Group['admin']>[number];
@@ -49,7 +51,7 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
       const saved = await save();
       setPreview(await api.request<Rendered>('admin/notifications/preview', 'POST', { formId: saved.id, notificationId: notification.id, answers: {} }));
     } catch (error) {
-      toast.error(errorMessage(error));
+      toast.error(failureText(error));
     }
   };
 
@@ -63,46 +65,53 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
           <CardDescription>{description}</CardDescription>
         </CardHeader>
         <CardContent className="cf:flex cf:flex-col cf:gap-4">
-          {items.map((item, index) => (
+          {items.map((item, index) => {
+            const name = item.subject || sprintf(__('Email %d'), index + 1);
+            const at = `settings.notifications.${kind}.${item.id}`;
+            return (
             <div key={item.id} className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-4">
               <div className="cf:flex cf:items-center cf:justify-between cf:gap-2">
                 <div className="cf:flex cf:items-center cf:gap-2">
-                  <Switch checked={item.enabled} aria-label={__('Enabled')} onCheckedChange={(enabled: boolean) => set({ ...item, enabled })} />
-                  <span className="cf:font-medium">{item.subject || sprintf(__('Email %d'), index + 1)}</span>
+                  <Switch checked={item.enabled} aria-label={sprintf(__('Send “%s”'), name)} onCheckedChange={(enabled: boolean) => set({ ...item, enabled })} />
+                  <span className="cf:font-medium">{name}</span>
                 </div>
                 <div className="cf:flex cf:gap-1">
                   <Button variant="ghost" size="sm" onClick={() => void showPreview(item)}><Eye /> {__('Preview')}</Button>
                   <Button variant="ghost" size="sm" onClick={() => setTesting(item)}><Send /> {__('Send a test')}</Button>
-                  <Button variant="ghost" size="icon" className="cf:size-8" aria-label={__('Remove email')} onClick={() => setItems(kind, items.filter((other) => other.id !== item.id))}><Trash2 /></Button>
+                  <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Remove “%s”'), name)} onClick={() => setItems(kind, items.filter((other) => other.id !== item.id))}><Trash2 /></Button>
                 </div>
               </div>
               <div className="cf:grid cf:gap-3 cf:sm:grid-cols-3">
                 {kind === 'admin' ? (
-                  <Text label={__('To')} value={(item.to ?? []).join(', ')} placeholder="team@example.com" onChange={(value) => set({ ...item, to: list(value) as Notification['to'] })} />
+                  <Text at={`${at}.to`} label={__('To')} value={(item.to ?? []).join(', ')} placeholder="team@example.com" onChange={(value) => set({ ...item, to: list(value) as Notification['to'] })} />
                 ) : (
                   <div className="cf:flex cf:flex-col cf:gap-1.5">
-                    <Label>{__('Send to the address in')}</Label>
+                    <Label htmlFor={`cf-email-field-${item.id}`}>{__('Send to the address in')}</Label>
                     <Select value={item.emailField ?? ''} onValueChange={(emailField: string) => set({ ...item, emailField })}>
-                      <SelectTrigger aria-label={__('Email question')}><SelectValue placeholder={__('Choose an email question')} /></SelectTrigger>
+                      <Marked path={`${at}.emailField`}>
+                        {(field) => <SelectTrigger id={`cf-email-field-${item.id}`} {...field}><SelectValue placeholder={__('Choose an email question')} /></SelectTrigger>}
+                      </Marked>
                       <SelectContent>{emailFields.map((step) => <SelectItem key={step.id} value={step.key}>{step.label || step.key}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
                 )}
-                <Text label={__('Cc')} value={(item.cc ?? []).join(', ')} onChange={(value) => set({ ...item, cc: list(value) as Notification['cc'] })} />
-                <Text label={__('Bcc')} value={(item.bcc ?? []).join(', ')} onChange={(value) => set({ ...item, bcc: list(value) as Notification['bcc'] })} />
+                <Text at={`${at}.cc`} label={__('Cc')} value={(item.cc ?? []).join(', ')} onChange={(value) => set({ ...item, cc: list(value) as Notification['cc'] })} />
+                <Text at={`${at}.bcc`} label={__('Bcc')} value={(item.bcc ?? []).join(', ')} onChange={(value) => set({ ...item, bcc: list(value) as Notification['bcc'] })} />
               </div>
-              <Text label={__('Subject')} value={item.subject} onChange={(subject) => set({ ...item, subject })} />
+              <Text at={`${at}.subject`} label={__('Subject')} value={item.subject} onChange={(subject) => set({ ...item, subject })} />
               <div className="cf:flex cf:flex-col cf:gap-1.5">
                 <Label htmlFor={`cf-body-${item.id}`}>{__('Message')}</Label>
-                <Textarea id={`cf-body-${item.id}`} rows={6} value={item.body} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => set({ ...item, body: event.target.value })} />
+                <Marked path={`${at}.body`}>
+                  {(field) => <Textarea id={`cf-body-${item.id}`} {...field} rows={6} value={item.body} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => set({ ...item, body: event.target.value })} />}
+                </Marked>
                 <p className="cf:text-xs cf:text-muted-foreground">
                   {__('Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}')}{kind === 'admin' ? ', {{admin_link}}, {{meta_table}}' : ''}
                 </p>
               </div>
               <div className="cf:grid cf:gap-3 cf:sm:grid-cols-3">
-                <Text label={__('Reply-to')} value={item.replyTo ?? ''} onChange={(replyTo) => set({ ...item, replyTo })} />
-                <Text label={__('From name')} value={item.fromName ?? ''} placeholder={__('Site default')} onChange={(fromName) => set({ ...item, fromName })} />
-                <Text label={__('Delay (seconds)')} value={item.delaySeconds ? String(item.delaySeconds) : ''} placeholder="0"
+                <Text at={`${at}.replyTo`} label={__('Reply-to')} value={item.replyTo ?? ''} onChange={(replyTo) => set({ ...item, replyTo })} />
+                <Text at={`${at}.fromName`} label={__('From name')} value={item.fromName ?? ''} placeholder={__('Site default')} onChange={(fromName) => set({ ...item, fromName })} />
+                <Text at={`${at}.delaySeconds`} label={__('Delay (seconds)')} value={item.delaySeconds ? String(item.delaySeconds) : ''} placeholder="0"
                   onChange={(value) => set({ ...item, delaySeconds: Math.max(0, Math.min(86400, Number(value) || 0)) })} />
               </div>
               <div className="cf:flex cf:items-center cf:justify-between">
@@ -110,9 +119,10 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
                 <Switch id={`cf-conditions-${item.id}`} checked={Boolean(item.conditions)}
                   onCheckedChange={(on: boolean) => set(on ? { ...item, conditions: { all: [newPredicate(form.schema)] } } : (({ conditions: _drop, ...rest }) => rest as Notification)(item))} />
               </div>
-              {item.conditions && <ConditionGroup schema={form.schema} value={item.conditions} onChange={(conditions) => set({ ...item, conditions })} />}
+              {item.conditions && <ConditionGroup at={`${at}.conditions`} schema={form.schema} value={item.conditions} onChange={(conditions) => set({ ...item, conditions })} />}
             </div>
-          ))}
+            );
+          })}
           <Button variant="outline" size="sm" className="cf:self-start" disabled={items.length >= MAX} onClick={() => add(kind)}><Plus /> {kind === 'admin' ? __('Add admin email') : __('Add autoresponder')}</Button>
         </CardContent>
       </Card>
@@ -159,11 +169,14 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
   );
 }
 
-function Text({ label, value, placeholder, onChange }: { label: string; value: string; placeholder?: string; onChange: (value: string) => void }) {
+function Text({ at, label, value, placeholder, onChange }: { /** The field's path in the form. */ at: string; label: string; value: string; placeholder?: string; onChange: (value: string) => void }) {
+  const id = useId();
   return (
     <div className="cf:flex cf:flex-col cf:gap-1.5">
-      <Label>{label}</Label>
-      <Input aria-label={label} value={value} placeholder={placeholder} onChange={(event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value)} />
+      <Label htmlFor={id}>{label}</Label>
+      <Marked path={at}>
+        {(field) => <Input id={id} {...field} value={value} placeholder={placeholder} onChange={(event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value)} />}
+      </Marked>
     </div>
   );
 }
@@ -193,7 +206,10 @@ function TestDialog({ api, form, notification, onClose }: { api: AdminApi; form:
           <DialogTitle>{__('Send a test email')}</DialogTitle>
           <DialogDescription>{__('Uses the published version of this email, with sample answers. Publish first to test your latest changes.')}</DialogDescription>
         </DialogHeader>
-        <Input type="email" aria-label={__('Send the test to')} placeholder="you@example.com" value={to} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTo(event.target.value)} />
+        <div className="cf:flex cf:flex-col cf:gap-1.5">
+          <Label htmlFor="cf-test-to">{__('Send the test to')}</Label>
+          <Input id="cf-test-to" type="email" placeholder="you@example.com" value={to} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTo(event.target.value)} />
+        </div>
         {error && <p className="cf:text-sm cf:text-destructive" role="alert">{error}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{__('Cancel')}</Button>

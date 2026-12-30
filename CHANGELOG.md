@@ -9,6 +9,19 @@ What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#
 - **Site-wide emails** have readable names in the editor, in the panel's language: the event, the recipients and the data you can insert.
   A condition for one form is chosen from your forms by name. Needs `sunrice/notifications` 0.1.2; with 0.1.1 everything works as
   before. Rules you saved keep their names and conditions.
+- **A save that is refused shows where**, in the Sunrice panel: each wrong field is marked with what to change under it, its tab has a mark,
+  and one click in the message at the top brings you to the field. What you typed is kept.
+- **A form a colleague has open is read-only** in the Sunrice panel. It becomes editable by itself when they are done, with what you
+  typed before.
+- A form needs a name in the Sunrice panel's builder.
+- Buttons and fields in the Sunrice panel say which item they belong to, also for screen readers: "Remove rule 2" instead of "Remove".
+- More of the Sunrice panel is in Indonesian: the builder's tabs, messages and the names of its controls.
+- Developers: errors in `cff_invalid_schema` answers can also have `rule`, `limit` and `missing`, and `cff_immutable_id` has the `path` of the field.
+
+### Fixed
+
+- A form without a name could not be opened from the Sunrice panel's list. It now shows as "Untitled form".
+- **Close on** could not be saved in the Sunrice panel. It is now a date and time in your site's time zone.
 
 ## 0.3.0 (2026-12-29)
 

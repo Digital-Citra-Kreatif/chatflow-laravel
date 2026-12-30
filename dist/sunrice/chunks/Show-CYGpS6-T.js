@@ -1,9 +1,9 @@
-import { c as H, _ as s, a as Y, b as h, g as R, d as Z, u as t, e as v, j as e, r as B, s as M } from "./urls-DuaWvf77.js";
-import { o as ee, a as se, C as te } from "./value-B2ediK2_.js";
-import { r as P, s as q, S as ae, d as E, b as re, c as ce } from "./model-Cz5HqimC.js";
-import { u as ie } from "./useConfirm-CRjwZ0Mh.js";
-import { a as _, o as F, b as V } from "./format-DgQsk7L2.js";
-import { T as ne } from "./trash-DH2-Lvej.js";
+import { c as H, _ as s, a as Y, b as h, g as R, d as Z, u as t, e as v, j as e, r as B, s as M } from "./urls-BII_qWgB.js";
+import { o as ee, a as se, C as te } from "./value-w_EJ9M43.js";
+import { r as P, s as q, S as ae, d as E, b as re, c as ce } from "./model-CFWoq7kS.js";
+import { u as ie } from "./useConfirm-B0O46H_Q.js";
+import { a as _, o as F, b as V } from "./format-DAVkWiBk.js";
+import { T as ne } from "./trash-CrbiuUyC.js";
 const J = {
   name: "mail",
   size: 24,
@@ -137,7 +137,7 @@ function ve({ submissionId: c, config: l }) {
       /* @__PURE__ */ e.jsx(t.PageHeader, { title: k, back: { href: p, label: s("Submissions") } }),
       x ? /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-destructive", role: "alert", children: x }) : /* @__PURE__ */ e.jsx(t.Skeleton, { className: "cf:h-64 cf:w-full" })
     ] });
-  const A = r.form?.schema.steps ?? [], X = A.filter((a) => r.visited.includes(a.id) && Object.prototype.hasOwnProperty.call(r.answers, a.key)), L = me(r.meta), z = r.notes.filter((a) => a.kind === "note");
+  const O = r.form?.schema.steps ?? [], X = O.filter((a) => r.visited.includes(a.id) && Object.prototype.hasOwnProperty.call(r.answers, a.key)), L = me(r.meta), z = r.notes.filter((a) => a.kind === "note");
   return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(B.Head, { title: k }),
     w,
@@ -184,16 +184,16 @@ function ve({ submissionId: c, config: l }) {
           /* @__PURE__ */ e.jsx(t.TabsTrigger, { value: "activity", children: s("Emails") })
         ] }),
         /* @__PURE__ */ e.jsx(t.TabsContent, { value: "answers", children: /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsx(t.CardContent, { children: /* @__PURE__ */ e.jsxs("dl", { className: "cf:divide-y cf:divide-border", children: [
-          (r.form ? X.map((a) => [a.id, a.label || a.key, r.answers[a.key], F(a)]) : Object.entries(r.answers).map(([a, f]) => [a, a, f, void 0])).map(([a, f, y, O]) => /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:gap-1 cf:py-3 cf:sm:grid-cols-[minmax(0,14rem)_1fr] cf:sm:gap-4", children: [
+          (r.form ? X.map((a) => [a.id, a.label || a.key, r.answers[a.key], F(a)]) : Object.entries(r.answers).map(([a, f]) => [a, a, f, void 0])).map(([a, f, y, A]) => /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:gap-1 cf:py-3 cf:sm:grid-cols-[minmax(0,14rem)_1fr] cf:sm:gap-4", children: [
             /* @__PURE__ */ e.jsx("dt", { className: "cf:text-sm cf:text-muted-foreground", children: f }),
-            /* @__PURE__ */ e.jsx("dd", { className: "cf:whitespace-pre-wrap cf:break-words", children: V(y, E, O) || "—" })
+            /* @__PURE__ */ e.jsx("dd", { className: "cf:whitespace-pre-wrap cf:break-words", children: V(y, E, A) || "—" })
           ] }, a)),
           !Object.keys(r.answers).length && /* @__PURE__ */ e.jsx("p", { className: "cf:py-3 cf:text-muted-foreground", children: s("No answers yet.") })
         ] }) }) }) }),
         /* @__PURE__ */ e.jsx(t.TabsContent, { value: "conversation", children: /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsx(t.CardContent, { children: /* @__PURE__ */ e.jsx("ol", { className: "cf:flex cf:flex-col cf:gap-3", children: r.visited.map((a) => {
-          const f = A.find((y) => y.id === a);
+          const f = O.find((y) => y.id === a);
           return f ? /* @__PURE__ */ e.jsxs("li", { className: "cf:flex cf:flex-col cf:gap-2", children: [
-            f.messages.map((y, O) => /* @__PURE__ */ e.jsx("p", { className: "cf:max-w-[80%] cf:self-start cf:rounded-lg cf:bg-muted cf:px-3 cf:py-2 cf:text-sm", children: fe(y, r.answers, r.meta) }, O)),
+            f.messages.map((y, A) => /* @__PURE__ */ e.jsx("p", { className: "cf:max-w-[80%] cf:self-start cf:rounded-lg cf:bg-muted cf:px-3 cf:py-2 cf:text-sm", children: fe(y, r.answers, r.meta) }, A)),
             Object.prototype.hasOwnProperty.call(r.answers, f.key) && /* @__PURE__ */ e.jsx("p", { className: "cf:max-w-[80%] cf:self-end cf:rounded-lg cf:bg-primary cf:px-3 cf:py-2 cf:text-sm cf:text-primary-foreground", children: V(r.answers[f.key], E, F(f)) || s("Skipped") })
           ] }, a) : null;
         }) }) }) }) }),
@@ -203,7 +203,7 @@ function ve({ submissionId: c, config: l }) {
             /* @__PURE__ */ e.jsx("dd", { className: "cf:whitespace-pre-wrap cf:break-words cf:min-w-0", children: f })
           ] }, a)) }) : /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-muted-foreground", children: s("Nothing was stored: tracking details are off for this form, or the visitor’s browser asks not to be tracked or they did not consent.") }) }),
           /* @__PURE__ */ e.jsx(T, { title: s("Response ID"), children: /* @__PURE__ */ e.jsx("code", { className: "cf:text-sm", children: r.uuid }) }),
-          /* @__PURE__ */ e.jsx(T, { title: s("Field keys"), children: /* @__PURE__ */ e.jsx("dl", { className: "cf:grid cf:grid-cols-[auto_1fr] cf:gap-x-4 cf:gap-y-1 cf:text-sm", children: A.filter((a) => a.key).map((a) => /* @__PURE__ */ e.jsxs("div", { className: "cf:contents", children: [
+          /* @__PURE__ */ e.jsx(T, { title: s("Field keys"), children: /* @__PURE__ */ e.jsx("dl", { className: "cf:grid cf:grid-cols-[auto_1fr] cf:gap-x-4 cf:gap-y-1 cf:text-sm", children: O.filter((a) => a.key).map((a) => /* @__PURE__ */ e.jsxs("div", { className: "cf:contents", children: [
             /* @__PURE__ */ e.jsx("dt", { className: "cf:text-muted-foreground", children: a.label || a.key }),
             /* @__PURE__ */ e.jsx("dd", { children: /* @__PURE__ */ e.jsx("code", { children: a.key }) })
           ] }, a.id)) }) }),
@@ -229,16 +229,10 @@ function ve({ submissionId: c, config: l }) {
               /* @__PURE__ */ e.jsx("time", { className: "cf:text-xs cf:text-muted-foreground", dateTime: a.createdAt, children: _(a.createdAt) })
             ] }, a.id)) }) : /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-muted-foreground", children: s("No notes yet.") }),
             n && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-              /* @__PURE__ */ e.jsx(
-                t.Textarea,
-                {
-                  "aria-label": s("Add a private note"),
-                  placeholder: s("Add a private note…"),
-                  value: m,
-                  rows: 3,
-                  onChange: (a) => C(a.target.value)
-                }
-              ),
+              /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-1.5", children: [
+                /* @__PURE__ */ e.jsx(t.Label, { htmlFor: "cf-note", children: s("Add a private note") }),
+                /* @__PURE__ */ e.jsx(t.Textarea, { id: "cf-note", value: m, rows: 3, onChange: (a) => C(a.target.value) })
+              ] }),
               /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", disabled: d || !m.trim(), onClick: async () => {
                 await N({ note: m }, s("Note added.")) && C("");
               }, children: s("Add note") })

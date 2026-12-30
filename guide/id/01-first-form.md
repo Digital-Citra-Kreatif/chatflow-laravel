@@ -22,29 +22,29 @@ Builder pun terbuka. Isi **Form name** dengan `Kontak`.
 
 Di kiri ada pertanyaan sesuai urutannya, di kanan pengaturan pertanyaan yang sedang dipilih.
 
-1. Klik **Add field**, pilih **Short text**. Di **Bot message**, tulis `Hai! Siapa nama Anda?`, lalu aktifkan **Required**.
+1. Klik **Add field**, pilih **Short text**. Di **Pesan bot**, tulis `Hai! Siapa nama Anda?`, lalu aktifkan **Required**.
 2. Klik **Add field** lagi, pilih **Email**. Tulis `Salam kenal, {{nama}}. Apa alamat email Anda?`, lalu aktifkan **Required**.
 3. Tambahkan **Long text** dengan pesan `Apa yang bisa kami bantu?`
 
-`{{nama}}` mengulang jawaban sebelumnya. Kata di dalam kurung kurawal adalah **Field key** pertanyaan itu, yang ada di tab
-**Advanced**. Pilih pertanyaan pertama, lalu ganti kuncinya menjadi `nama`.
+`{{nama}}` mengulang jawaban sebelumnya. Kata di dalam kurung kurawal adalah **Kunci isian** pertanyaan itu, yang ada di tab
+**Lanjutan**. Pilih pertanyaan pertama, lalu ganti kuncinya menjadi `nama`.
 
 Pertanyaan baru muncul di bawah pertanyaan yang sedang dipilih. Seret pegangan di sampingnya untuk memindahkan. Tidak ada tombol
 simpan: begitu perubahan tersimpan, tulisan **Saved** muncul di bagian atas.
 
 ## 3. Tulis penutupnya
 
-Buka **Endings**, lalu tulis pesan untuk pengunjung yang sudah selesai, misalnya `Terima kasih! Kami balas paling lambat satu hari
+Buka **Penutup**, lalu tulis pesan untuk pengunjung yang sudah selesai, misalnya `Terima kasih! Kami balas paling lambat satu hari
 kerja.`
 
 ## 4. Terima lewat email
 
-Buka **Emails**. Di bagian **Admin notifications**, klik **Add admin email**, lalu isi **Ke** dengan alamat Anda. Subjek dan pesannya
+Buka **Email**. Di bagian **Notifikasi admin**, klik **Add admin email**, lalu isi **Ke** dengan alamat Anda. Subjek dan pesannya
 sudah siap pakai: semua jawaban tercantum di sana.
 
 ## 5. Coba dulu
 
-Buka **Preview**, lalu ikuti obrolannya seperti pengunjung. Jawaban di sini tidak dikirim dan tidak disimpan.
+Buka **Pratinjau**, lalu ikuti obrolannya seperti pengunjung. Jawaban di sini tidak dikirim dan tidak disimpan.
 
 ## 6. Terbitkan
 
@@ -56,7 +56,7 @@ Anda menerbitkannya lagi. Pengunjung yang sedang mengisi tetap memakai versi yan
 
 ## 7. Bagikan
 
-Buka **Share**. **Form link** adalah halaman khusus untuk formulir ini: kirim tautannya atau cetak kode QR-nya. Ingin
+Buka **Bagikan**. **Form link** adalah halaman khusus untuk formulir ini: kirim tautannya atau cetak kode QR-nya. Ingin
 menampilkan chat di website? Baca [Chat di website Anda](06-website.md).
 
 Isi sendiri formulirnya sekali lewat tautan itu. Jawabannya masuk ke **Chat submissions** dan ke email Anda.
@@ -68,7 +68,7 @@ Isi sendiri formulirnya sekali lewat tautan itu. Jawabannya masuk ke **Chat subm
   **Pindahkan ke tempat sampah**.
 - Formulir di tempat sampah langsung offline, tetapi kirimannya tetap ada. **Pulihkan** untuk mengembalikannya. Kalau tadinya live,
   formulir langsung live lagi.
-- Kalau muncul pesan bahwa orang lain sedang mengubah formulir ini, tunggu sampai selesai supaya pekerjaan Anda berdua tidak saling
-  menimpa.
+- Selama rekan kerja membuka formulir yang sama, Anda hanya bisa melihatnya. Beberapa menit setelah mereka menutupnya, formulir bisa
+  diubah lagi.
 
 Selanjutnya: [Pertanyaan](02-questions.md), semua jenisnya dan kapan memakainya.

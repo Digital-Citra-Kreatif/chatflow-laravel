@@ -3,6 +3,7 @@ namespace ChatFlow\Laravel\Forms;
 
 use Opis\JsonSchema\Validator;
 use Opis\JsonSchema\Errors\ErrorFormatter;
+use Opis\JsonSchema\Errors\ValidationError;
 
 final class SchemaValidator {
 	public const V1_TYPES      = array( 'short_text', 'long_text', 'email', 'phone', 'number', 'rating', 'scale', 'nps', 'slider', 'date', 'single_choice', 'multi_choice', 'yes_no', 'consent', 'hidden', 'statement', 'summary' );
@@ -125,8 +126,10 @@ final class SchemaValidator {
 		return $errors;
 	}
 
-	/** @param array<string,mixed>|object $document
-	 *  @return list<array{path:string,code:string,message:string}>
+	/** What the JSON schema refuses also says by which `rule` (its keyword), with the number that is the `limit` or the names that are `missing`.
+	 *
+	 *  @param array<string,mixed>|object $document
+	 *  @return list<array{path:string,code:string,message:string,rule?:string,limit?:int|float,missing?:list<string>}>
 	 */
 	private function validateDocument( array|object $document, string $kind ): array {
 		$json = json_encode( $document, JSON_THROW_ON_ERROR );
@@ -144,9 +147,23 @@ final class SchemaValidator {
 		if ( $result->isValid() ) {
 			return array();
 		}
-		$errors = array();
-		foreach ( ( new ErrorFormatter() )->format( $result->error(), false ) as $path => $message ) {
-			$errors[] = $this->error( $path, 'schema', $message );
+		$errors    = array();
+		$formatter = new ErrorFormatter();
+		$describe  = static function ( ValidationError $error, ?string $message = null ) use ( $formatter ): array {
+			$args = $error->args();
+			return array(
+				'message' => $formatter->formatErrorMessage( $error, $message ),
+				'rule'    => $error->keyword(),
+			) + array_filter(
+				array(
+					'limit'   => $args['max'] ?? $args['min'] ?? null,
+					'missing' => $args['missing'] ?? null,
+				),
+				static fn( mixed $value ): bool => null !== $value
+			);
+		};
+		foreach ( $formatter->format( $result->error(), false, $describe ) as $path => $details ) {
+			$errors[] = array_merge( $this->error( $path, 'schema', $details['message'] ), $details );
 		}
 		return $errors;
 	}

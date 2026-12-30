@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@imajiner/admin-sdk/ui';
 import { Plus, Trash2 } from 'lucide-react';
 import type { FormDTO, FormSchema, Rule } from '@chatflow/builder/api';
@@ -8,6 +8,7 @@ import { endingTitle } from '@chatflow/builder/labels';
 import { removeVariable, renameVariable } from '@chatflow/builder/model';
 import { diagnoseSchema } from '@chatflow/shared/logic/diagnostics';
 import { CommitInput } from '@/components/builder/CommitInput';
+import { Editable, Marked } from '@/components/builder/fields';
 import { ConditionGroup } from '@/components/builder/RuleEditor';
 import { __, sprintf } from '@/lib/i18n';
 import { actionText, conditionText, newPredicate } from '@/lib/logic';
@@ -75,33 +76,41 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
         </CardContent>
       </Card>
 
+      <Editable>
       <Card>
         <CardHeader>
           <CardTitle>{__('Variables')}</CardTitle>
           <CardDescription>{__('Values rules can set and add to (a score, a tag), usable in conditions, and in formulas as variable.key.')}</CardDescription>
         </CardHeader>
         <CardContent className="cf:flex cf:flex-col cf:gap-3">
-          {variables.map((variable) => (
-            <div key={variable.key} className="cf:grid cf:items-end cf:gap-2 cf:sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)_auto]">
-              <CommitInput label={__('Key')} value={variable.key}
+          {variables.map((variable, index) => (
+            <div key={variable.key} className="cf:grid cf:items-start cf:gap-2 cf:sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)_auto]">
+              <CommitInput label={__('Key')} path={`schema.variables.${index}.key`} value={variable.key}
                 validate={(key) => !/^[a-z][a-z0-9_]{0,63}$/.test(key) ? __('Lowercase letters, numbers and underscores.') : variables.some((other) => other !== variable && other.key === key) ? __('Already used.') : ''}
                 onCommit={(key) => onChange(renameVariable(form, variable.key, key))} />
+              <div className="cf:flex cf:flex-col cf:gap-1.5">
+              <Label htmlFor={`cf-variable-type-${index}`}>{__('Type')}</Label>
               <Select value={variable.type} onValueChange={(type: string) => setSchema({ variables: variables.map((item) => (item === variable ? { ...item, type: type as Variable['type'], default: type === 'number' ? 0 : type === 'boolean' ? false : '' } : item)) })}>
-                <SelectTrigger aria-label={__('Type')}><SelectValue /></SelectTrigger>
+                <SelectTrigger id={`cf-variable-type-${index}`}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="number">{__('Number')}</SelectItem>
                   <SelectItem value="string">{__('Text')}</SelectItem>
                   <SelectItem value="boolean">{__('Yes / No')}</SelectItem>
                 </SelectContent>
               </Select>
-              <Input aria-label={__('Starting value')} value={String(variable.default ?? '')}
+              </div>
+              <div className="cf:flex cf:flex-col cf:gap-1.5">
+              <Label htmlFor={`cf-variable-default-${index}`}>{__('Starting value')}</Label>
+              <Marked path={`schema.variables.${index}.default`}>{(field) => <Input id={`cf-variable-default-${index}`} {...field} value={String(variable.default ?? '')}
                 onChange={(event: React.ChangeEvent<HTMLInputElement>) => setSchema({
                   variables: variables.map((item) => (item === variable ? {
                     ...item,
                     default: variable.type === 'number' ? Number(event.target.value) || 0 : variable.type === 'boolean' ? event.target.value === 'true' : event.target.value,
                   } : item)),
-                })} />
-              <Button variant="ghost" size="icon" aria-label={sprintf(__('Remove %s'), variable.key)} onClick={() => onChange(removeVariable(form, variable.key))}><Trash2 /></Button>
+                })} />}</Marked>
+              <Marked path={`schema.variables.${index}`} exact />
+              </div>
+              <Button variant="ghost" size="icon" className="cf:sm:mt-5" aria-label={sprintf(__('Remove %s'), variable.key)} onClick={() => onChange(removeVariable(form, variable.key))}><Trash2 /></Button>
             </div>
           ))}
           <Button variant="outline" size="sm" className="cf:self-start" disabled={variables.length >= 50} onClick={() => {
@@ -126,10 +135,11 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
                   <SelectTrigger className="cf:max-w-xs" aria-label={__('Ending')}><SelectValue /></SelectTrigger>
                   <SelectContent>{schema.endings.map((ending, at) => <SelectItem key={ending.id} value={ending.id}>{endingTitle(ending, at)}</SelectItem>)}</SelectContent>
                 </Select>
-                <Button variant="ghost" size="icon" aria-label={__('Remove outcome')} onClick={() => setSchema({ outcomes: outcomes.filter((_, at) => at !== index) })}><Trash2 /></Button>
+                <Button variant="ghost" size="icon" aria-label={sprintf(__('Remove outcome %d'), index + 1)} onClick={() => setSchema({ outcomes: outcomes.filter((_, at) => at !== index) })}><Trash2 /></Button>
               </div>
               <span className="cf:text-sm cf:font-medium">{__('when')}</span>
-              <ConditionGroup schema={schema} value={outcome.if} onChange={(condition) => setSchema({ outcomes: outcomes.map((item, at) => (at === index ? { ...item, if: condition } : item)) })} />
+              <ConditionGroup at={`schema.outcomes.${index}.if`} schema={schema} value={outcome.if} onChange={(condition) => setSchema({ outcomes: outcomes.map((item, at) => (at === index ? { ...item, if: condition } : item)) })} />
+              <Marked path={`schema.outcomes.${index}`} exact />
             </div>
           ))}
           <Button variant="outline" size="sm" className="cf:self-start" disabled={outcomes.length >= 50} onClick={() => setSchema({
@@ -137,6 +147,7 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
           })}><Plus /> {__('Add outcome')}</Button>
         </CardContent>
       </Card>
+      </Editable>
     </div>
   );
 }

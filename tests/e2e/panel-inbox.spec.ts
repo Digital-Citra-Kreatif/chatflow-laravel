@@ -42,6 +42,12 @@ test('panel inbox: filter, read, annotate, export, trash', async ({ page, reques
   const rows = page.getByRole('row').filter({ hasText: 'Response #' });
   await expect(rows).toHaveCount(2);
   await expect(page.getByRole('columnheader', { name: 'Your name' })).toBeVisible();
+  await expect(rows.first()).toContainText('Unread');
+  // Every filter has the name shown above it.
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  for (const name of ['Read', 'Starred', 'Emails', 'Answer']) await expect(page.getByRole('combobox', { name, exact: true })).toBeVisible();
+  for (const name of ['From', 'To']) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('textbox', { name: 'Search answers' }).fill('Rosalind');
   await expect(rows).toHaveCount(1);
   await expect(page).toHaveURL(/search=Rosalind/);
