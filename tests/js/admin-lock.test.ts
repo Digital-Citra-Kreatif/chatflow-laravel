@@ -45,6 +45,18 @@ it('gives it back when the tab closes, and takes it again when the page returns'
   expect(asked).toHaveBeenCalledTimes(2);
 });
 
+it('gives it back when the tab closes before the answer is there', async () => {
+  let answer = () => {};
+  stop = holdLock({ request: () => new Promise((resolve) => { asked(); answer = () => resolve(true); }), leave: left } as unknown as AdminApi, 7, events);
+  window.dispatchEvent(new Event('pagehide'));
+  expect(left).toHaveBeenCalledTimes(1);
+  answer();
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(left).toHaveBeenCalledTimes(2);
+  expect(events.acquired).not.toHaveBeenCalled();
+  expect(asked).toHaveBeenCalledTimes(1);
+});
+
 it('asks often while a colleague has the form, and never gives back what it does not have', async () => {
   refused = true;
   stop = holdLock(api, 7, events);

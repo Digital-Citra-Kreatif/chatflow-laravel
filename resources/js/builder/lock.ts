@@ -22,23 +22,30 @@ export function holdLock(api: AdminApi, formId: number, on: LockEvents): () => v
   const left = `chatflow-left-${formId}`;
   let active = true;
   let mine = false;
+  /** The page went away; the browser may keep it in memory and bring it back. */
+  let hidden = false;
+  let pending = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let asking: Promise<void> = Promise.resolve();
 
   const ask = async () => {
     let wait = RENEW_MS;
+    pending++;
     try {
       await api.request(path, 'POST', {});
       mine = true;
-      if (active) await on.acquired();
+      if (hidden) release();
+      else if (active) await on.acquired();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'cff_form_locked') {
         mine = false;
         wait = WAIT_MS;
       }
-      if (active) on.refused(error);
+      if (active && !hidden) on.refused(error);
+    } finally {
+      pending--;
     }
-    if (active) next(wait);
+    if (active && !hidden) next(wait);
   };
   const acquire = () => { asking = ask(); };
   const next = (wait: number) => {
@@ -52,10 +59,16 @@ export function holdLock(api: AdminApi, formId: number, on: LockEvents): () => v
     try { localStorage.setItem(left, String(Date.now())); } catch { /* Without storage the other tab takes it again within a minute. */ }
   };
 
-  const onHide = () => { clearTimeout(timer); release(); };
+  const onHide = () => {
+    hidden = true;
+    clearTimeout(timer);
+    // A request on its way may still get the form, with nobody left here to hear so.
+    if (pending > 0) mine = true;
+    release();
+  };
   // Back from the browser's memory, as if it never left.
-  const onShow = (event: PageTransitionEvent) => { if (event.persisted) acquire(); };
-  const onStorage = (event: StorageEvent) => { if (event.key === left) next(1000); };
+  const onShow = (event: PageTransitionEvent) => { if (event.persisted) { hidden = false; acquire(); } };
+  const onStorage = (event: StorageEvent) => { if (event.key === left && !hidden) next(1000); };
   window.addEventListener('pagehide', onHide);
   window.addEventListener('pageshow', onShow);
   window.addEventListener('storage', onStorage);
