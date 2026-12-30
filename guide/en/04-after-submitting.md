@@ -69,9 +69,9 @@ so you don't have to set it up in each one.
 To make a rule:
 
 1. Click **New notification** and choose the event **ChatFlow · New chat submission**.
-2. Choose the recipients. `submission_viewers` is everyone who may see submissions in the panel.
-3. For all forms, leave the conditions empty. For one form, click **Add condition** and set `form_id` `=` the form's number. The number is at
-   the top of the form's **Emails** tab, and stays the same when you rename the form.
+2. Choose the recipients. **Staff who can see chat submissions** is everyone who may see them in the panel.
+3. For all forms, leave the conditions empty. For one form, click **Add condition**, keep **Form** **is**, and choose the form.
+   The rule keeps working when you rename the form.
 4. Check the message in both languages, switch on **Active** and save.
 
 People who are in the form's own email and in a rule get two emails. Take them out of one. Don't see the page? Ask your administrator for

@@ -34,7 +34,7 @@ The tests of the site-wide emails (`tests/Sunrice/SiteEmailsTest.php`) are skipp
 than the one the SDK copy is from, so install both for the run and undo the change to `composer.json` afterwards:
 
 ```bash
-composer require --dev -W sunrice/admin:^0.8.22 sunrice/notifications:^0.1.1
+composer require --dev -W sunrice/admin:^0.8.22 sunrice/notifications:^0.1.2
 vendor/bin/phpunit tests/Sunrice/SiteEmailsTest.php
 ```
 

@@ -2,6 +2,14 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+### Changed
+
+- **Site-wide emails** have readable names in the editor, in the panel's language: the event, the recipients and the data you can insert.
+  A condition for one form is chosen from your forms by name. Needs `sunrice/notifications` 0.1.2; with 0.1.1 everything works as
+  before. Rules you saved keep their names and conditions.
+
 ## 0.3.0 (2026-12-29)
 
 No migrations. Publish the assets again. Your `composer.json` needs `^0.3`: `^0.2` stays on 0.2.

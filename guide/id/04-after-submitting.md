@@ -69,10 +69,10 @@ baru dari formulir mana pun, jadi Anda tidak perlu mengaturnya satu per satu.
 
 Cara membuat aturan:
 
-1. Klik **Buat notifikasi**, lalu pilih pemicu **ChatFlow · New chat submission / Kiriman chat baru**.
-2. Pilih penerimanya. `submission_viewers` berarti semua orang yang boleh melihat kiriman di panel.
-3. Untuk semua formulir, biarkan kondisinya kosong. Untuk satu formulir, klik **Tambah kondisi**, lalu isi `form_id` `=` nomor formulirnya.
-   Nomor itu ada di bagian atas tab **Emails** dan tidak berubah walau nama formulir diganti.
+1. Klik **Notifikasi baru**, lalu pilih pemicu **ChatFlow · Kiriman chat baru**.
+2. Pilih penerimanya. **Staf yang bisa melihat kiriman chat** berarti semua orang yang boleh melihatnya di panel.
+3. Untuk semua formulir, biarkan syaratnya kosong. Untuk satu formulir, klik **Tambah syarat**, biarkan **Formulir** **adalah**, lalu
+   pilih formulirnya. Aturan tetap berlaku walau nama formulir diganti.
 4. Periksa pesannya dalam kedua bahasa, nyalakan **Aktif**, lalu simpan.
 
 Orang yang tercantum di email formulir dan juga di aturan akan menerima dua email. Hapus dari salah satunya. Halamannya tidak ada? Minta akses

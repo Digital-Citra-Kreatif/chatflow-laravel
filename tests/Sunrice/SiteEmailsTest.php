@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
+use Sunrice\Notifications\Definition;
 use Sunrice\Notifications\Deliver;
 use Sunrice\Notifications\NotificationsServiceProvider;
 use Sunrice\Notifications\Registry;
@@ -311,6 +312,51 @@ final class SiteEmailsTest extends SunriceTestCase {
 		$this->send( $form );
 		$this->send( $this->form( array(), 'Other' ) );
 		$this->assertSame( array( $editor->email . ': New submission: Contact form' ), $this->outbox() );
+	}
+
+	public function test_the_editor_has_names_in_the_panels_language_and_the_forms_to_choose_from(): void {
+		$contact = $this->form();
+		$first   = $this->form( array(), 'Quote' );
+		$second  = $this->form( array(), 'Quote' );
+		$trashed = $this->form( array(), 'Old' );
+		$key     = $this->rule( self::only( $trashed ) + array( 'name' => 'Our own name' ) );
+		( new FormRepository() )->trash( $trashed->id() );
+		$this->actingAs( $this->admin( 'notifications.manage', 'notifications.route' ) )->withSession( array( '_token' => 't' ) );
+		$page  = $this->get( self::EDITOR )->assertOk();
+		$event = $page->inertiaProps( 'events' )[ SiteEmails::EVENT ];
+		$this->assertSame( 'ChatFlow · New chat submission', $event['label'] );
+		$rule = $page->inertiaProps( 'rules' )[ $key ];
+		$this->assertSame( 'Our own name', $rule['name'] );
+		// A rule for a form that is gone stays as it was, and can still be saved.
+		$this->postJson( self::EDITOR, array( 'action' => 'save', 'key' => $key, 'rule' => $rule ), array( 'X-CSRF-TOKEN' => 't' ) )->assertOk();
+		$this->assertSame( self::only( $trashed )['conditions'], app( Store::class )->rules()[ $key ]['conditions'] );
+		if ( ! property_exists( Definition::class, 'choices' ) ) {
+			return; // 0.1.1 has nothing but the name.
+		}
+		$this->assertSame(
+			array(
+				array( 'value' => $contact->id(), 'label' => 'Contact form' ),
+				array( 'value' => $first->id(), 'label' => "Quote ({$first->id()})" ),
+				array( 'value' => $second->id(), 'label' => "Quote ({$second->id()})" ),
+			),
+			$event['choices']['form_id']
+		);
+		$this->assertStringContainsString( 'Each one that matches is sent', $event['overlap'] );
+		$this->app->setLocale( 'id' );
+		$event = app( Registry::class )->get( SiteEmails::EVENT )->editor();
+		$this->assertSame( 'ChatFlow · Kiriman chat baru', $event['label'] );
+		$this->assertSame( array( 'submission_viewers' => 'Staf yang bisa melihat kiriman chat' ), $event['labels']['recipients'] );
+		$words = json_decode( (string) file_get_contents( __DIR__ . '/../../lang/id.json' ), true );
+		$this->assertSame( array(), array_diff( $event['labels']['fields'], $words ) );
+		$this->assertStringContainsString( 'Semua yang syaratnya terpenuhi', $event['overlap'] );
+	}
+
+	/** As the editor says: each rule that matches sends its own. */
+	public function test_every_matching_rule_is_sent(): void {
+		$this->rule();
+		$this->rule();
+		$this->send( $this->form() );
+		$this->assertCount( 2, $this->sent() );
 	}
 
 	public function test_the_emails_tab_points_to_the_editor_for_who_may_open_it(): void {
