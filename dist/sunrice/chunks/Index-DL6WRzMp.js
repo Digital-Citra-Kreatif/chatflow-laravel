@@ -1,10 +1,10 @@
-import { c as fe, i as Mn, _ as n, s as P, f as hn, d as A, j as e, u as c, e as Ie, A as yt, r as wt, a as Pn, b as be } from "./urls-meE885o6.js";
-import { e as H, r as Ln, u as dt, n as mn, c as Rn, w as Dn, a as Fn, m as Tt, d as Et, f as qn, g as Un, D as On, p as Vn, h as zn, i as Hn, j as Kn, k as Wn, l as Yn } from "./model-DcfV78rM.js";
-import { i as gn, n as me, r as Bt, C as ut } from "./value-BM2-fUYq.js";
-import { T as J } from "./trash-C1nUnqv0.js";
-import { P as z } from "./plus-DcEALtRE.js";
-import { R as Jn } from "./rotate-ccw-CP1ASKwS.js";
-import { C as Gn, D as Qn } from "./download-Br6P8Kwh.js";
+import { c as fe, i as Mn, _ as n, s as P, f as hn, d as A, j as e, u as c, e as Ie, A as yt, r as wt, a as Pn, b as be } from "./urls-DE4r5kZG.js";
+import { e as H, r as Ln, u as dt, n as mn, c as Rn, w as Dn, a as Fn, m as Tt, d as Et, f as qn, g as Un, D as On, p as Vn, h as zn, i as Hn, j as Kn, k as Wn, l as Yn } from "./model-BvbQJIx1.js";
+import { i as gn, n as me, r as Bt, C as ut } from "./value-DHegwGnj.js";
+import { T as J } from "./trash-D8jIcyLF.js";
+import { P as z } from "./plus-PFWkia4-.js";
+import { R as Jn } from "./rotate-ccw-DDJHzNAI.js";
+import { C as Gn, D as Qn } from "./download-Bg7m04IK.js";
 const pn = {
   name: "circle-alert",
   size: 24,
@@ -609,7 +609,7 @@ function mt(t) {
   }[t] ?? t;
 }
 function Cn(t) {
-  return { answer: n("Answer"), variable: n("Variable"), hidden: n("Hidden value"), url: n("URL parameter") }[t];
+  return { answer: n("Answer"), variable: n("Form variable"), hidden: n("Hidden value"), url: n("URL parameter") }[t];
 }
 function Ce(t) {
   return {
@@ -741,7 +741,7 @@ function ys({ at: t, schema: i, value: s, onChange: a }) {
           /* @__PURE__ */ e.jsx(c.SelectContent, { children: ["answer", "variable", "hidden", "url"].map((o) => /* @__PURE__ */ e.jsx(c.SelectItem, { value: o, children: Cn(o) }, o)) })
         ] }),
         r === "answer" || r === "variable" ? /* @__PURE__ */ e.jsxs(c.Select, { value: s.field, onValueChange: (o) => a({ ...s, field: o, value: ie(s.op) || De(s.op) ? [] : r === "answer" ? X(i, o).value : "" }), children: [
-          /* @__PURE__ */ e.jsx(c.SelectTrigger, { "aria-label": r === "answer" ? n("Question") : n("Variable"), ...f.field, children: /* @__PURE__ */ e.jsx(c.SelectValue, { placeholder: n("Choose…") }) }),
+          /* @__PURE__ */ e.jsx(c.SelectTrigger, { "aria-label": r === "answer" ? n("Question") : n("Form variable"), ...f.field, children: /* @__PURE__ */ e.jsx(c.SelectValue, { placeholder: n("Choose…") }) }),
           /* @__PURE__ */ e.jsx(c.SelectContent, { children: r === "answer" ? i.steps.filter((o) => Ee(i).includes(o) || o.key === s.field).map((o) => /* @__PURE__ */ e.jsx(c.SelectItem, { value: o.key, children: o.label || o.key }, o.id)) : (i.variables ?? []).map((o) => /* @__PURE__ */ e.jsx(c.SelectItem, { value: o.key, children: o.key }, o.key)) })
         ] }) : /* @__PURE__ */ e.jsx(
           c.Input,
@@ -816,7 +816,7 @@ function ws({ at: t, schema: i, value: s, actions: a, after: r, onChange: l }) {
       ] }),
       s.action === "set_variable" ? /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:grid-cols-3 cf:gap-2", children: [
         /* @__PURE__ */ e.jsxs(c.Select, { value: s.key, onValueChange: (o) => l({ ...s, key: o }), children: [
-          /* @__PURE__ */ e.jsx(c.SelectTrigger, { "aria-label": n("Variable"), ...f, children: /* @__PURE__ */ e.jsx(c.SelectValue, { placeholder: n("Variable") }) }),
+          /* @__PURE__ */ e.jsx(c.SelectTrigger, { "aria-label": n("Form variable"), ...f, children: /* @__PURE__ */ e.jsx(c.SelectValue, { placeholder: n("Form variable") }) }),
           /* @__PURE__ */ e.jsx(c.SelectContent, { children: (i.variables ?? []).map((o) => /* @__PURE__ */ e.jsx(c.SelectItem, { value: o.key, children: o.key }, o.key)) })
         ] }),
         /* @__PURE__ */ e.jsxs(c.Select, { value: s.operation, onValueChange: (o) => l({ ...s, operation: o }), children: [
@@ -901,7 +901,7 @@ function Ct(t) {
     long_text: n("Long text"),
     email: n("Email"),
     phone: n("Phone"),
-    number: n("Number"),
+    number: n("Number (amount)"),
     rating: n("Rating (1–5)"),
     scale: n("Scale (1–10)"),
     nps: n("NPS (0–10)"),
@@ -1027,7 +1027,7 @@ function Rs() {
       fallback: "text",
       options: () => [
         { value: "text", label: n("Standard keyboard") },
-        { value: "numeric", label: n("Numbers") },
+        { value: "numeric", label: n("Number keypad") },
         { value: "tel", label: n("Telephone keypad") },
         { value: "decimal", label: n("Decimal numbers") },
         { value: "email", label: n("Email keyboard") },
@@ -1566,7 +1566,7 @@ function Gs({ form: t, onChange: i, onOpenStep: s }) {
               /* @__PURE__ */ e.jsxs(c.Select, { value: h.type, onValueChange: (g) => l({ variables: d.map((b) => b === h ? { ...b, type: g, default: g === "number" ? 0 : g === "boolean" ? !1 : "" } : b) }), children: [
                 /* @__PURE__ */ e.jsx(c.SelectTrigger, { id: `cf-variable-type-${m}`, children: /* @__PURE__ */ e.jsx(c.SelectValue, {}) }),
                 /* @__PURE__ */ e.jsxs(c.SelectContent, { children: [
-                  /* @__PURE__ */ e.jsx(c.SelectItem, { value: "number", children: n("Number") }),
+                  /* @__PURE__ */ e.jsx(c.SelectItem, { value: "number", children: n("Number (amount)") }),
                   /* @__PURE__ */ e.jsx(c.SelectItem, { value: "string", children: n("Text") }),
                   /* @__PURE__ */ e.jsx(c.SelectItem, { value: "boolean", children: n("Yes / No") })
                 ] })

@@ -34,7 +34,7 @@ Klik **Syarat** untuk menambah baris, lalu tentukan syaratnya:
 
 Yang perlu diingat:
 
-- Untuk **Pilih beberapa** pakai **mengandung**, bukan **adalah**: "minat mengandung Taman".
+- Untuk **Pilih beberapa** pakai **memuat**, bukan **adalah**: "minat memuat Taman".
 - Untuk teks, huruf besar dan kecil dibedakan: `Jakarta` tidak sama dengan `jakarta`. Kalau bisa, jadikan pilihan saja.
 - **kosong** dan **sudah dijawab** memeriksa apakah pertanyaannya dilewati.
 - **berusia minimal (tahun)** dipakai untuk tanggal lahir.

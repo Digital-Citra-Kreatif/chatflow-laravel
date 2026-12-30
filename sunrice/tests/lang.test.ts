@@ -11,6 +11,13 @@ const files = (dir: string, extensions: RegExp): string[] => readdirSync(join(ro
 /** The words the panel itself translates (its lang/id.json), which every plugin's page has too. */
 const panel = JSON.parse(read(join(__dirname, 'panel-words.json'))) as string[];
 
+/** Words other plugins have in the same dictionary. One that means something else in ChatFlow needs another English text there. */
+const others: Record<string, string> = {
+  Any: 'Apa saja', Number: 'Nomor', Numbers: 'Penomoran', Variable: 'Bervarian', 'Send test': 'Kirim tes', // Commerce
+  contains: 'memuat', // Notifications
+  'Not published': 'Belum terbit', // AI Assistant
+};
+
 /** The panel's own files and every shared module they import, directly or through another. */
 function frontend(): string[] {
   const seen = new Set<string>();
@@ -44,6 +51,10 @@ describe('the panel in Indonesian (lang/id.json)', () => {
     ];
     expect(used.length).toBeGreaterThan(500);
     expect([...new Set(used)].filter((text) => !(text in words) && !panel.includes(text))).toEqual([]);
+  });
+
+  it('gives a word it shares with another plugin the same translation', () => {
+    expect(Object.keys(others).filter((text) => text in words && words[text] !== others[text])).toEqual([]);
   });
 
   it('has no words the panel no longer uses', () => {

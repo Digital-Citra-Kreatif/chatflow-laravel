@@ -365,7 +365,7 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
             <Select value={flag(filters.isRead)} onValueChange={(value: string) => onChange({ isRead: fromFlag(value) })}>
               <SelectTrigger id="cf-filter-read"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">{__('Any')}</SelectItem>
+                <SelectItem value="any">{__('All')}</SelectItem>
                 <SelectItem value="no">{__('Unread')}</SelectItem>
                 <SelectItem value="yes">{__('Read')}</SelectItem>
               </SelectContent>
@@ -376,7 +376,7 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
             <Select value={flag(filters.isStarred)} onValueChange={(value: string) => onChange({ isStarred: fromFlag(value) })}>
               <SelectTrigger id="cf-filter-starred"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">{__('Any')}</SelectItem>
+                <SelectItem value="any">{__('All')}</SelectItem>
                 <SelectItem value="yes">{__('Starred')}</SelectItem>
                 <SelectItem value="no">{__('Not starred')}</SelectItem>
               </SelectContent>
@@ -388,7 +388,7 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
           <Select value={filters.delivery ?? 'any'} onValueChange={(value: string) => onChange({ delivery: value === 'any' ? undefined : value as Filters['delivery'] })}>
             <SelectTrigger id="cf-filter-emails"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="any">{__('Any')}</SelectItem>
+              <SelectItem value="any">{__('All')}</SelectItem>
               <SelectItem value="failed">{__('Not sent')}</SelectItem>
               <SelectItem value="retrying">{__('Being tried again')}</SelectItem>
             </SelectContent>

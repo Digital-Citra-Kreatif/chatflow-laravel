@@ -88,7 +88,7 @@ ke administrator Anda.
 
 ## Uji emailnya
 
-**Pratinjau** menampilkan email dengan jawaban contoh. **Kirim percobaan** benar-benar mengirimnya dan langsung memberi tahu apakah berhasil. Yang
+**Pratinjau** menampilkan email dengan jawaban contoh. **Kirim tes** benar-benar mengirimnya dan langsung memberi tahu apakah berhasil. Yang
 diuji adalah versi yang *sudah diterbitkan*, jadi terbitkan dulu.
 
 Kalau sebuah email gagal terkirim, ChatFlow terus mencoba selama kira-kira sehari. [Yang Anda lihat saat itu](07-submissions.md).

@@ -25,7 +25,7 @@ export function operatorLabel(op: string): string {
 }
 
 export function sourceLabel(source: Source): string {
-  return { answer: __('Answer'), variable: __('Variable'), hidden: __('Hidden value'), url: __('URL parameter') }[source];
+  return { answer: __('Answer'), variable: __('Form variable'), hidden: __('Hidden value'), url: __('URL parameter') }[source];
 }
 
 export function actionLabel(action: ActionType): string {

@@ -116,7 +116,7 @@ function PredicateEditor({ at, schema, value, onChange }: { at: string; schema: 
       </Select>
       {source === 'answer' || source === 'variable' ? (
         <Select value={value.field} onValueChange={(field: string) => onChange({ ...value, field, value: listValue(value.op) || rangeValue(value.op) ? [] : source === 'answer' ? newPredicate(schema, field).value : '' })}>
-          <SelectTrigger aria-label={source === 'answer' ? __('Question') : __('Variable')} {...field.field}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
+          <SelectTrigger aria-label={source === 'answer' ? __('Question') : __('Form variable')} {...field.field}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
           <SelectContent>
             {source === 'answer'
               // Statements take no answer to test; one a rule names already stays, so it can be seen and changed.
@@ -199,7 +199,7 @@ function ActionEditor({ at, schema, value, actions, after, onChange }: { at: str
       {value.action === 'set_variable' ? (
         <div className="cf:grid cf:grid-cols-3 cf:gap-2">
           <Select value={value.key} onValueChange={(key: string) => onChange({ ...value, key })}>
-            <SelectTrigger aria-label={__('Variable')} {...field}><SelectValue placeholder={__('Variable')} /></SelectTrigger>
+            <SelectTrigger aria-label={__('Form variable')} {...field}><SelectValue placeholder={__('Form variable')} /></SelectTrigger>
             <SelectContent>{(schema.variables ?? []).map((item) => <SelectItem key={item.key} value={item.key}>{item.key}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={value.operation} onValueChange={(operation: string) => onChange({ ...value, operation: operation as 'set' | 'add' | 'subtract' })}>

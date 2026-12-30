@@ -15,7 +15,7 @@ describe('logic text', () => {
     expect(conditionText({ all: [
       { field: 'email', op: 'is_not_empty' },
       { any: [{ field: 'plan', op: 'in', value: ['pro', 'team'] }, { field: 'score', source: 'variable', op: 'gte', value: 5 }] },
-    ] }, schema)).toBe('Email is answered and (Plan is one of pro, team or Variable score is at least 5)');
+    ] }, schema)).toBe('Email is answered and (Plan is one of pro, team or Form variable score is at least 5)');
     expect(conditionText({ all: [] }, schema)).toBe('always');
   });
 

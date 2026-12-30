@@ -12,7 +12,7 @@ Select a question under **Questions** to change it on the right. The tabs there 
 | **Long text** | A story: a question, a complaint, a wish. |
 | **Email** | An email address. Needed to email the visitor. |
 | **Phone** | A phone number, checked and stored with its country code (`+62…`). |
-| **Number** | An amount or a count. **Unit suffix** shows `kg` or `people` after it. |
+| **Number (amount)** | An amount or a count. **Unit suffix** shows `kg` or `people` after it. |
 | **Date** | A day, from a calendar. |
 
 | Choices | Use it for |

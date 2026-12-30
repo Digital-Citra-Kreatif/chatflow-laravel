@@ -10,7 +10,7 @@ import { __ } from '@/lib/i18n';
 
 export function fieldTypeLabel(type: string): string {
   const labels: Record<string, string> = {
-    short_text: __('Short text'), long_text: __('Long text'), email: __('Email'), phone: __('Phone'), number: __('Number'),
+    short_text: __('Short text'), long_text: __('Long text'), email: __('Email'), phone: __('Phone'), number: __('Number (amount)'),
     rating: __('Rating (1–5)'), scale: __('Scale (1–10)'), nps: __('NPS (0–10)'), slider: __('Slider'), calculated: __('Calculated number'),
     file_upload: __('File upload'), address: __('Address'), media: __('Media'), date: __('Date'), single_choice: __('Single choice'),
     multi_choice: __('Multiple choice'), yes_no: __('Yes / No'), consent: __('Consent'), hidden: __('Hidden field'),
@@ -133,7 +133,7 @@ export function settingDescriptors(): SettingDescriptor[] {
     {
       path: 'settings.inputMode', label: __('Keyboard hint'), kind: 'select', section: 'advanced', types: 'input', fallback: 'text',
       options: () => [
-        { value: 'text', label: __('Standard keyboard') }, { value: 'numeric', label: __('Numbers') }, { value: 'tel', label: __('Telephone keypad') },
+        { value: 'text', label: __('Standard keyboard') }, { value: 'numeric', label: __('Number keypad') }, { value: 'tel', label: __('Telephone keypad') },
         { value: 'decimal', label: __('Decimal numbers') }, { value: 'email', label: __('Email keyboard') }, { value: 'url', label: __('URL keyboard') },
         { value: 'search', label: __('Search keyboard') }, { value: 'none', label: __('No on-screen keyboard') },
       ],

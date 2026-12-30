@@ -1,9 +1,9 @@
-import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, g as q, r as G, b as de } from "./urls-meE885o6.js";
-import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-VNr9A87F.js";
-import { C as oe, D as fe } from "./download-Br6P8Kwh.js";
-import { c as F, b as Te, d as Ie, a as ke } from "./format-BcGZBXWY.js";
-import { T as O } from "./trash-C1nUnqv0.js";
-import { R as ce } from "./rotate-ccw-CP1ASKwS.js";
+import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, g as q, r as G, b as de } from "./urls-DE4r5kZG.js";
+import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-CnlYLaED.js";
+import { C as oe, D as fe } from "./download-Bg7m04IK.js";
+import { c as F, b as Te, d as Ie, a as ke } from "./format-6SpT_Q-a.js";
+import { T as O } from "./trash-D8jIcyLF.js";
+import { R as ce } from "./rotate-ccw-DDJHzNAI.js";
 const ue = {
   name: "chevrons-up-down",
   size: 24,
@@ -483,7 +483,7 @@ function Oe({ filters: n, labels: o, onChange: l }) {
           /* @__PURE__ */ e.jsxs(s.Select, { value: c(n.isRead), onValueChange: (r) => l({ isRead: h(r) }), children: [
             /* @__PURE__ */ e.jsx(s.SelectTrigger, { id: "cf-filter-read", children: /* @__PURE__ */ e.jsx(s.SelectValue, {}) }),
             /* @__PURE__ */ e.jsxs(s.SelectContent, { children: [
-              /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("Any") }),
+              /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("All") }),
               /* @__PURE__ */ e.jsx(s.SelectItem, { value: "no", children: t("Unread") }),
               /* @__PURE__ */ e.jsx(s.SelectItem, { value: "yes", children: t("Read") })
             ] })
@@ -494,7 +494,7 @@ function Oe({ filters: n, labels: o, onChange: l }) {
           /* @__PURE__ */ e.jsxs(s.Select, { value: c(n.isStarred), onValueChange: (r) => l({ isStarred: h(r) }), children: [
             /* @__PURE__ */ e.jsx(s.SelectTrigger, { id: "cf-filter-starred", children: /* @__PURE__ */ e.jsx(s.SelectValue, {}) }),
             /* @__PURE__ */ e.jsxs(s.SelectContent, { children: [
-              /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("Any") }),
+              /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("All") }),
               /* @__PURE__ */ e.jsx(s.SelectItem, { value: "yes", children: t("Starred") }),
               /* @__PURE__ */ e.jsx(s.SelectItem, { value: "no", children: t("Not starred") })
             ] })
@@ -506,7 +506,7 @@ function Oe({ filters: n, labels: o, onChange: l }) {
         /* @__PURE__ */ e.jsxs(s.Select, { value: n.delivery ?? "any", onValueChange: (r) => l({ delivery: r === "any" ? void 0 : r }), children: [
           /* @__PURE__ */ e.jsx(s.SelectTrigger, { id: "cf-filter-emails", children: /* @__PURE__ */ e.jsx(s.SelectValue, {}) }),
           /* @__PURE__ */ e.jsxs(s.SelectContent, { children: [
-            /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("Any") }),
+            /* @__PURE__ */ e.jsx(s.SelectItem, { value: "any", children: t("All") }),
             /* @__PURE__ */ e.jsx(s.SelectItem, { value: "failed", children: t("Not sent") }),
             /* @__PURE__ */ e.jsx(s.SelectItem, { value: "retrying", children: t("Being tried again") })
           ] })

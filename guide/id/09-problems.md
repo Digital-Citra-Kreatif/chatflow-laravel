@@ -16,12 +16,12 @@ developer membersihkan cache halaman.
 1. Lihat di **Kiriman chat** apakah kirimannya ada. Kalau masuk ke **Spam**, email memang tidak dikirim.
 2. Buka kirimannya, lalu lihat **Email**. Kalau tertulis terkirim, periksa folder spam di email Anda.
 3. Kalau tidak ada email yang tercantum, lihat **Email** di formulirnya: apakah tombol di sebelahnya aktif, **Ke** terisi, dan syarat di **Hanya jika jawabannya cocok** cocok?
-4. Pakai **Kirim percobaan** untuk melihat apakah situsnya memang bisa mengirim email.
+4. Pakai **Kirim tes** untuk melihat apakah situsnya memang bisa mengirim email.
 
 ## Ada pertanyaan yang tidak pernah muncul
 
 Buka **Logika**: masalahnya tercantum di bagian atas. Sering kali nilai di syaratnya keliru, atau dipakai **adalah** padahal **Pilih beberapa** perlu
-**mengandung**. [Selengkapnya tentang aturan](03-rules.md)
+**memuat**. [Selengkapnya tentang aturan](03-rules.md)
 
 ## Di pesan ada bagian kosong, bukan nama
 

@@ -93,7 +93,7 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
               <Select value={variable.type} onValueChange={(type: string) => setSchema({ variables: variables.map((item) => (item === variable ? { ...item, type: type as Variable['type'], default: type === 'number' ? 0 : type === 'boolean' ? false : '' } : item)) })}>
                 <SelectTrigger id={`cf-variable-type-${index}`}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="number">{__('Number')}</SelectItem>
+                  <SelectItem value="number">{__('Number (amount)')}</SelectItem>
                   <SelectItem value="string">{__('Text')}</SelectItem>
                   <SelectItem value="boolean">{__('Yes / No')}</SelectItem>
                 </SelectContent>
