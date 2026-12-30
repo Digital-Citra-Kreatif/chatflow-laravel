@@ -1,10 +1,10 @@
-import { c as fe, i as Mn, _ as n, s as P, f as fn, b as A, j as e, u as c, e as Be, A as hn, r as vt, a as Pn, d as be } from "./urls-BII_qWgB.js";
-import { e as H, r as Ln, u as dt, n as gn, c as Rn, w as Dn, a as Fn, m as Nt, d as Tt, f as qn, g as Un, D as On, p as Vn, h as zn, i as Hn, j as Kn, k as Wn, l as Yn } from "./model-wGp2x96P.js";
-import { i as mn, n as ge, r as Et, C as ut } from "./value-w_EJ9M43.js";
-import { T as J } from "./trash-CrbiuUyC.js";
-import { P as z, R as Jn } from "./rotate-ccw-CROOx51f.js";
-import { C as Gn, D as Qn } from "./download-Bjt7Mq9O.js";
-import { u as Xn } from "./useConfirm-B0O46H_Q.js";
+import { c as fe, i as Mn, _ as n, s as P, f as fn, b as A, j as e, u as c, e as Be, A as hn, r as vt, a as Pn, d as be } from "./urls-B4TbCOFW.js";
+import { e as H, r as Ln, u as dt, n as gn, c as Rn, w as Dn, a as Fn, m as Nt, d as Tt, f as qn, g as Un, D as On, p as Vn, h as zn, i as Hn, j as Kn, k as Wn, l as Yn } from "./model-Bcw3GQqv.js";
+import { i as mn, n as ge, r as Et, C as ut } from "./value-BBH5ZtQO.js";
+import { T as J } from "./trash-BkBxTofk.js";
+import { P as z, R as Jn } from "./rotate-ccw-BOuYAOPH.js";
+import { C as Gn, D as Qn } from "./download-DJZqlfM8.js";
+import { u as Xn } from "./useConfirm-kV3WYPuk.js";
 const pn = {
   name: "circle-alert",
   size: 24,
@@ -3997,8 +3997,14 @@ function Us({ form: t, locale: r, onChange: a }) {
 }
 const Os = 3e3, Vs = 6e4;
 function zs(t, r) {
-  const a = A.useMemo(() => new On(t, r), [t, r]), s = A.useSyncExternalStore(a.subscribe, a.snapshot), [i, l] = A.useState(!1), d = i || s.locked, [f, u] = A.useState(null), o = a.dirty();
+  const a = A.useMemo(() => new On(t, r), [t, r]), s = A.useSyncExternalStore(a.subscribe, a.snapshot), [i, l] = A.useState(!1), d = i || s.locked, [f, u] = A.useState(null), o = a.dirty(), h = A.useRef(r), [g, p] = A.useState(null);
   A.useEffect(() => {
+    let v = !1;
+    return a.subscribe(() => {
+      const { form: m, issues: y, error: j, saving: C } = a.state;
+      C && !v && (h.current = m), !C && v && (j || u(/* @__PURE__ */ new Date()), p(y.length ? { form: h.current, problems: rs(h.current, y) } : null)), v = C;
+    });
+  }, [a]), A.useEffect(() => {
     let v = !0, m = !1;
     const y = async () => {
       try {
@@ -4019,26 +4025,22 @@ function zs(t, r) {
       v = !1, window.clearInterval(j);
     };
   }, [t, a, r.id]);
-  const h = A.useCallback(() => {
+  const b = A.useCallback(() => {
     !d && !a.state.conflict && !a.state.saving && a.save().catch(() => {
     });
   }, [a, d]);
   A.useEffect(() => {
     const v = window.setInterval(() => {
       const m = a.state;
-      !d && !m.conflict && !m.error && !m.saving && a.dirty() && a.save().catch(() => {
+      !d && !m.conflict && !(m.error && m.form === h.current) && !m.saving && a.dirty() && a.save().catch(() => {
       });
     }, Os);
     return () => window.clearInterval(v);
   }, [a, d]);
-  const [g, p] = A.useState(null), b = A.useRef(!1);
-  A.useEffect(() => {
-    b.current && !s.saving && !s.error && u(/* @__PURE__ */ new Date()), s.issues.length ? p({ form: s.form, problems: rs(s.form, s.issues) }) : b.current && !s.saving && p(null), b.current = s.saving;
-  }, [s]);
   const x = A.useMemo(() => g ? ls(g.problems, g.form, s.form) : [], [g, s.form]);
-  c.useUnsavedChanges(o, h);
+  c.useUnsavedChanges(o, b);
   const I = A.useCallback((v) => a.edit(v), [a]);
-  return { controller: a, state: s, form: s.form, dirty: o, savedAt: f, locked: d, problems: x, edit: I, saveNow: h };
+  return { controller: a, state: s, form: s.form, dirty: o, savedAt: f, locked: d, problems: x, edit: I, saveNow: b };
 }
 const un = 500;
 function ti({ formId: t, title: r, config: a, siteEmails: s }) {
@@ -4328,7 +4330,7 @@ function Ws({ draft: t, onShow: r }) {
     /* @__PURE__ */ e.jsx("button", { type: "button", className: "cf:text-left cf:font-medium cf:underline cf:underline-offset-4", onClick: () => r(l), children: l.where || n("Form") }),
     ": ",
     l.text
-  ] }, d)) }) }) : s.error ? /* @__PURE__ */ e.jsx(ke, { tone: "error", title: n("The draft was not saved"), text: s.error, children: /* @__PURE__ */ e.jsx(c.Button, { variant: "outline", size: "sm", onClick: () => t.saveNow(), children: n("Try again") }) }) : null;
+  ] }, d)) }) }) : s.error && !s.issues.length ? /* @__PURE__ */ e.jsx(ke, { tone: "error", title: n("The draft was not saved"), text: s.error, children: /* @__PURE__ */ e.jsx(c.Button, { variant: "outline", size: "sm", onClick: () => t.saveNow(), children: n("Try again") }) }) : null;
 }
 function ke({ tone: t, title: r, text: a, children: s }) {
   return /* @__PURE__ */ e.jsxs("div", { role: "alert", className: `cf:flex cf:flex-wrap cf:items-center cf:gap-3 cf:rounded-lg cf:border cf:p-4 ${t === "error" ? "cf:border-destructive/50 cf:bg-destructive/5" : "cf:border-amber-500/50 cf:bg-amber-500/5"}`, children: [

@@ -39,6 +39,23 @@ export function useDraft(api: AdminApi, initial: FormDTO): Draft {
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const dirty = controller.dirty();
 
+  // What was last sent, and what of it was refused: kept while the author works on, because the
+  // draft forgets its issues at every edit, and compared with what was sent, not with later edits.
+  const sent = useRef(initial);
+  const [refused, setRefused] = useState<{ form: FormDTO; problems: Problem[] } | null>(null);
+  useEffect(() => {
+    let saving = false;
+    return controller.subscribe(() => {
+      const { form, issues, error, saving: now } = controller.state;
+      if (now && !saving) sent.current = form;
+      if (!now && saving) {
+        if (!error) setSavedAt(new Date());
+        setRefused(issues.length ? { form: sent.current, problems: problemsIn(sent.current, issues) } : null);
+      }
+      saving = now;
+    });
+  }, [controller]);
+
   // The edit lock: taken when the builder opens and renewed every minute.
   useEffect(() => {
     let active = true;
@@ -76,21 +93,11 @@ export function useDraft(api: AdminApi, initial: FormDTO): Draft {
   useEffect(() => {
     const timer = window.setInterval(() => {
       const current = controller.state;
-      if (!locked && !current.conflict && !current.error && !current.saving && controller.dirty()) void controller.save().catch(() => undefined);
+      if (!locked && !current.conflict && !(current.error && current.form === sent.current) && !current.saving && controller.dirty()) void controller.save().catch(() => undefined);
     }, AUTOSAVE_MS);
     return () => window.clearInterval(timer);
   }, [controller, locked]);
 
-  // Kept while the author works on: the draft itself forgets its issues at every edit.
-  const [refused, setRefused] = useState<{ form: FormDTO; problems: Problem[] } | null>(null);
-  const wasSaving = useRef(false);
-  useEffect(() => {
-    if (wasSaving.current && !state.saving && !state.error) setSavedAt(new Date());
-    // A save refused before it is sent can be over before it was ever shown as saving.
-    if (state.issues.length) setRefused({ form: state.form, problems: problemsIn(state.form, state.issues) });
-    else if (wasSaving.current && !state.saving) setRefused(null);
-    wasSaving.current = state.saving;
-  }, [state]);
   const problems = useMemo(() => (refused ? stillWrong(refused.problems, refused.form, state.form) : []), [refused, state.form]);
 
   // The panel's guard: asks before leaving (Inertia visits and the browser) and saves on Ctrl/Cmd+S.

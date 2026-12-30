@@ -394,7 +394,8 @@ function Notices({ draft, onShow }: { draft: ReturnType<typeof useDraft>; onShow
       </Banner>
     );
   }
-  if (state.error) {
+  // Refused values that were changed meanwhile need nothing: the draft is saved again.
+  if (state.error && !state.issues.length) {
     return (
       <Banner tone="error" title={__('The draft was not saved')} text={state.error}>
         <Button variant="outline" size="sm" onClick={() => draft.saveNow()}>{__('Try again')}</Button>
