@@ -27,7 +27,7 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
   const variables = schema.variables ?? [];
   const outcomes = schema.outcomes ?? [];
 
-  const inWords = (rule: Rule) => `${__('if')} ${conditionText(rule.if, schema)}: ${actionText(rule.then, schema)}`;
+  const inWords = (rule: Rule) => sprintf(__('if %1$s: %2$s'), conditionText(rule.if, schema), actionText(rule.then, schema));
   const rules = schema.steps.flatMap((step) => [
     ...(step.showIf ? [{ step, option: '', text: sprintf(__('only if %s'), conditionText(step.showIf, schema)) }] : []),
     ...(step.logic ?? []).map((rule) => ({ step, option: '', text: inWords(rule) })),
@@ -84,7 +84,7 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
         </CardHeader>
         <CardContent className="cf:flex cf:flex-col cf:gap-3">
           {variables.map((variable, index) => (
-            <div key={variable.key} className="cf:grid cf:items-start cf:gap-2 cf:sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)_auto]">
+            <div key={variable.key} className="cf:grid cf:grid-cols-1 cf:items-start cf:gap-2 cf:sm:grid-cols-[minmax(0,1fr)_9rem_minmax(0,1fr)_auto]">
               <CommitInput label={__('Key')} path={`schema.variables.${index}.key`} value={variable.key}
                 validate={(key) => !/^[a-z][a-z0-9_]{0,63}$/.test(key) ? __('Lowercase letters, numbers and underscores.') : variables.some((other) => other !== variable && other.key === key) ? __('Already used.') : ''}
                 onCommit={(key) => onChange(renameVariable(form, variable.key, key))} />

@@ -1,4 +1,4 @@
-import { c, _ as e } from "./urls-KgTbZiw3.js";
+import { c as l, _ as e } from "./urls-uXHZIs8f.js";
 const r = {
   name: "star",
   size: 24,
@@ -13,7 +13,7 @@ const r = {
   ]
 };
 r.node;
-const u = c(r), d = ["completed", "partial", "abandoned", "spam", "trash"];
+const u = l(r), d = ["completed", "partial", "abandoned", "spam", "trash"];
 function f(t) {
   return {
     completed: e("Completed"),
@@ -45,7 +45,7 @@ function p(t) {
     Object.entries(t).filter(([, a]) => a !== void 0 && a !== "")
   );
 }
-function h(t, a, n, o, i, l = "csv") {
+function h(t, a, n, o, i, c = "csv") {
   return {
     ...t.formId ? { formId: t.formId } : {},
     filters: p(t),
@@ -53,13 +53,10 @@ function h(t, a, n, o, i, l = "csv") {
     columns: [...n],
     headerStyle: o,
     delimiter: i,
-    format: l
+    format: c
   };
 }
 function y(t) {
-  return `${e("Response")} #${t}`;
-}
-function q(t) {
   return {
     eq: e("Equals"),
     neq: e("Does not equal"),
@@ -72,14 +69,17 @@ function q(t) {
     is_not_empty: e("Is not empty")
   }[t] ?? t;
 }
+function q(t) {
+  return t === "completed" ? "success" : t === "spam" || t === "trash" ? "destructive" : "secondary";
+}
 export {
   u as S,
-  _ as a,
-  d as b,
-  b as c,
+  q as a,
+  _ as b,
+  d as c,
   s as d,
   h as e,
-  q as o,
-  y as r,
+  y as o,
+  b as r,
   f as s
 };

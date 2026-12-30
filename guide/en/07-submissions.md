@@ -12,7 +12,6 @@
 | Partial | They started and may still come back. |
 | Abandoned | They stopped; nothing happened for 30 days. |
 | Spam | It looked like a bot, or you marked it. [More](08-privacy-spam.md) |
-| Trash | You removed it. |
 
 A partial chat can still be a customer: if they left an email address, you can write to them.
 
@@ -23,7 +22,7 @@ A partial chat can still be a customer: if they left an email address, you can w
 - **Filters** has dates, read and unread, starred, and emails that weren't sent. After you choose a form you can also filter **by an answer**, such as
   *budget is more than 50000000*.
 
-**Reset filters** shows everything again.
+**Clear filters** shows everything again.
 
 ## Read one
 
@@ -33,14 +32,14 @@ Click a submission. The tabs show the **Answers**, the whole **Conversation**, *
 
 To handle several at once, tick them in the list and use the bar that appears: mark as read, resend emails, move to the trash.
 
-In the trash you can **Restore** a submission, or **Delete permanently**. That last one can't be undone.
+What you removed is in the **Trash**, at the top right of the list. There you can **Restore** a submission, or **Permanently delete** it. That last one can't be undone.
 
 ## Emails that weren't sent
 
 The dashboard and the inbox tell you when emails couldn't be sent. The answers themselves are safe.
 
 - *Being tried again*: wait; ChatFlow tries again by itself for about a day.
-- *Not sent*: click **Show the ones not sent**, open a submission, then **Emails**, and click **Retry**. If it keeps failing, ask your developer to
+- *Not sent*: click **Show the ones not sent**, open a submission, then **Emails**, and click **Try again**. If it keeps failing, ask your developer to
   check the mail settings.
 
 ## CSV for a spreadsheet

@@ -20,7 +20,7 @@ describe('logic text', () => {
   });
 
   it('describes actions', () => {
-    expect(actionText({ action: 'jump', to: 's2' }, schema)).toBe('Go to Email');
+    expect(actionText({ action: 'jump', to: 's2' }, schema)).toBe('Continue to Email');
     expect(actionText({ action: 'end', to: 'e2' }, schema)).toBe('End with ending 2');
     expect(actionText({ action: 'set_variable', key: 'score', operation: 'add', value: 5 }, schema)).toBe('Set variable score + 5');
   });

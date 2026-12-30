@@ -22,6 +22,7 @@ use Sunrice\Notifications\Engine;
 use Sunrice\Notifications\Letter;
 use Sunrice\Notifications\Registry;
 use Sunrice\Notifications\Renderer as Template;
+use Sunrice\Notifications\Store;
 
 /**
  * A new submission as an event of sunrice/notifications (optional), for site-wide rules beside
@@ -126,19 +127,43 @@ final class SiteEmails {
 			),
 			'recipientLabels' => array( 'submission_viewers' => static fn(): string => __( 'Staff who can see chat submissions' ) ),
 			'choices'         => array( 'form_id' => self::forms( ... ) ),
-			// The package has this line in Indonesian.
-			'overlapLabel'    => 'Several active notifications use this event. Each one that matches is sent.',
+			'overlapLabel'    => static fn(): string => __( 'Every active rule that matches is sent.' ),
 		);
 	}
 
-	/** Titles by ID, without the trash; the ID behind a title that several forms have. @return array<int,string> */
+	/**
+	 * Names by ID, with the ID behind a name that several forms have. A form in the trash or deleted is
+	 * there only while a rule names it, so the rule says which form it was about.
+	 *
+	 * @return array<int,string>
+	 */
 	private static function forms(): array {
-		$titles = Database::query( 'forms' )->where( 'status', '<>', 'trash' )->orderBy( 'title' )->orderBy( 'id' )->pluck( 'title', 'id' )->all();
-		$count  = array_count_values( $titles );
-		foreach ( $titles as $id => $title ) {
-			$titles[ $id ] = $count[ $title ] > 1 ? "{$title} ({$id})" : $title;
+		$used  = self::formsInRules();
+		$rows  = Database::query( 'forms' )->where( 'status', '<>', 'trash' )->orWhereIn( 'id', $used )->orderBy( 'title' )->orderBy( 'id' )->get( array( 'id', 'title', 'status' ) );
+		$names = $rows->mapWithKeys( static fn( object $row ): array => array( (int) $row->id => '' === trim( $row->title ) ? __( 'Untitled form' ) : $row->title ) )->all();
+		$count = array_count_values( $names );
+		foreach ( $rows as $row ) {
+			$name = $names[ $row->id ];
+			$name = $count[ $name ] > 1 ? "{$name} ({$row->id})" : $name;
+			$list[ (int) $row->id ] = 'trash' === $row->status ? sprintf( __( '%s (in the trash)' ), $name ) : $name;
 		}
-		return $titles;
+		foreach ( array_diff( $used, array_keys( $names ) ) as $id ) {
+			$list[ $id ] = sprintf( __( 'Deleted form (%d)' ), $id );
+		}
+		return $list ?? array();
+	}
+
+	/** @return list<int> */
+	private static function formsInRules(): array {
+		$ids = array();
+		foreach ( app( Store::class )->rules() as $rule ) {
+			foreach ( self::EVENT === $rule['event'] ? $rule['conditions'] ?? array() : array() as $condition ) {
+				if ( 'form_id' === $condition['field'] ) {
+					$ids[] = (int) $condition['value'];
+				}
+			}
+		}
+		return array_values( array_unique( $ids ) );
 	}
 
 	/** Hands a completed submission to the site's rules. */

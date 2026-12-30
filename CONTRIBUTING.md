@@ -30,11 +30,11 @@ needs `laravel/mcp`; and `Sunrice`, the panel plugin, which needs `sunrice/admin
 and run `vendor/bin/phpunit --testsuite ChatFlow`; for the tools too, `composer require --dev laravel/mcp`
 and run `Mcp` as well.
 
-The tests of the site-wide emails (`tests/Sunrice/SiteEmailsTest.php`) are skipped without `sunrice/notifications`. It needs a newer panel
-than the one the SDK copy is from, so install both for the run and undo the change to `composer.json` afterwards:
+The tests of the site-wide emails (`tests/Sunrice/SiteEmailsTest.php`) are skipped without `sunrice/notifications`. Install it
+for the run and undo the change to `composer.json` afterwards:
 
 ```bash
-composer require --dev -W sunrice/admin:^0.8.22 sunrice/notifications:^0.1.2
+composer require --dev -W sunrice/notifications:^0.1.2
 vendor/bin/phpunit tests/Sunrice/SiteEmailsTest.php
 ```
 

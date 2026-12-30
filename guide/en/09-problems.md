@@ -39,7 +39,7 @@ mark. What you typed stays, and as soon as everything is right the form saves it
 
 ## "Another admin is editing this form"
 
-A colleague has the form open, so you can look but not change anything. A few minutes after they close it, the fields work again by
+A colleague has the form open, so you can look but not change anything. As soon as they close it, the fields work again by
 themselves. What you had already typed is still there.
 
 ## "Someone else saved this form"

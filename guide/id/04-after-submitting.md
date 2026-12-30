@@ -7,16 +7,15 @@ email, dan mereka juga. Apa pun yang terjadi berikutnya, jawabannya sudah disimp
 
 Penutup adalah hal terakhir yang dilihat pengunjung. Buka **Penutup**; satu formulir bisa punya sampai dua puluh penutup.
 
-**Ending type** ada dua:
+**Jenis penutup** ada dua:
 
-- **Show a thank-you message**: tulis pesannya di **Messages (one per line)**. `{{nama}}` juga bisa dipakai di sini.
-- **Go to a page or WhatsApp**: tulis alamat lengkapnya di **Redirect URL**, diawali `https://`.
+- **Tampilkan pesan terima kasih**: tulis pesannya di **Pesan (satu per baris)**. `{{nama}}` juga bisa dipakai di sini.
+- **Buka halaman atau WhatsApp**: tulis alamat lengkapnya di **URL tujuan**, diawali `https://`.
 
-Pengunjung mendapat penutup dari [aturan atau outcome](03-rules.md) kalau ada. Kalau tidak, dipakai **Default ending** yang
+Pengunjung mendapat penutup dari [aturan atau hasil](03-rules.md) kalau ada. Kalau tidak, dipakai **Penutup bawaan** yang
 ada di bagian atas.
 
-Di sana Anda juga memilih yang terjadi **After the last question**: **Submit automatically** (langsung terkirim), **Show a Submit
-button** (ada tombol kirim), atau **Show the answers for review, then Submit** (periksa dulu, baru kirim). Yang terakhir paling cocok untuk
+Di sana Anda juga memilih yang terjadi **Setelah pertanyaan terakhir**: **Kirim otomatis** (langsung terkirim), **Tampilkan tombol Kirim** (ada tombol kirim), atau **Tampilkan jawaban untuk diperiksa, lalu Kirim** (periksa dulu, baru kirim). Yang terakhir paling cocok untuk
 pesanan dan janji temu.
 
 ### Lanjut di WhatsApp
@@ -31,30 +30,30 @@ WhatsApp terbuka dengan pesan yang sudah terisi; pengunjung tinggal mengirimnya.
 
 ### Bawa jawaban ke halaman berikutnya
 
-Aktifkan **Add answers to the link**, lalu tulis field key-nya. Halaman tujuan menerimanya lewat alamat, misalnya `?nama=Rina`.
+Aktifkan **Tambahkan jawaban ke tautan**, lalu tulis kunci isiannya. Halaman tujuan menerimanya lewat alamat, misalnya `?nama=Rina`.
 Jangan sertakan jawaban yang bersifat pribadi, karena alamat tersimpan di riwayat browser.
 
 Kalau alamatnya tidak bisa dipakai, alasannya tertulis di penutup itu, dan pengunjung melihat pesannya sebagai gantinya.
 
 ## Email untuk tim Anda
 
-Di **Email**, bagian **Notifikasi admin**, klik **Add admin email**:
+Di **Email**, bagian **Notifikasi admin**, klik **Tambah email admin**:
 
 - **Ke**, **Cc**, dan **Bcc**: pisahkan beberapa alamat dengan koma.
-- **Subjek** dan **Message**: `{{all_answers}}` adalah tabel semua jawaban, `{{nama}}` satu jawaban, `{{admin_link}}` tautan ke
+- **Subjek** dan **Pesan**: `{{all_answers}}` adalah tabel semua jawaban, `{{nama}}` satu jawaban, `{{admin_link}}` tautan ke
   kirimannya.
 - **Balas ke**: tulis `{{email}}`, dan balasan Anda langsung sampai ke pengunjung.
 - **Jeda (detik)**: kirim belakangan, paling lama satu hari.
-- **Only when the answers match**: kirim hanya untuk jawaban tertentu.
+- **Hanya jika jawabannya cocok**: kirim hanya untuk jawaban tertentu.
 
-**Also notify when a visitor leaves contact details but does not finish** memberi tahu Anda tentang orang yang berhenti di tengah jalan.
+**Beri tahu juga saat pengunjung meninggalkan kontak tetapi tidak selesai mengisi** memberi tahu Anda tentang orang yang berhenti di tengah jalan.
 
 ## Email untuk pengunjung
 
-Di bagian **Balasan otomatis**, klik **Add autoresponder**. **Send to the address in** menunjuk ke pertanyaan email di formulir, jadi
+Di bagian **Balasan otomatis**, klik **Tambah balasan otomatis**. **Kirim ke alamat di** menunjuk ke pertanyaan email di formulir, jadi
 pertanyaan itu harus ada. Konfirmasi dengan `{{all_answers}}` memberi mereka salinan jawabannya.
 
-Dengan **Send only the first autoresponder that matches**, Anda bisa menulis satu email untuk tiap situasi dan menaruh yang umum paling bawah.
+Dengan **Kirim hanya balasan otomatis pertama yang cocok**, Anda bisa menulis satu email untuk tiap situasi dan menaruh yang umum paling bawah.
 
 ## Email untuk seluruh situs
 
@@ -82,10 +81,10 @@ ke administrator Anda.
 
 *Permintaan penawaran: tim sales menerima yang nilainya besar, pengunjung menerima konfirmasi, dan semua lanjut di WhatsApp.*
 
-1. **Penutup**: satu penutup, **Go to a page or WhatsApp**, dengan alamat WhatsApp Anda.
+1. **Penutup**: satu penutup, **Buka halaman atau WhatsApp**, dengan alamat WhatsApp Anda.
 2. **Email**: satu email admin ke kantor, tanpa syarat.
-3. Email admin kedua ke tim sales, dengan **Only when the answers match**: budget **is more than** 50000000.
-4. Satu autoresponder: `Terima kasih {{nama}}, ini yang Anda kirimkan:` dan `{{all_answers}}`.
+3. Email admin kedua ke tim sales, dengan **Hanya jika jawabannya cocok**: budget **lebih dari** 50000000.
+4. Satu balasan otomatis: `Terima kasih {{nama}}, ini yang Anda kirimkan:` dan `{{all_answers}}`.
 
 ## Uji emailnya
 

@@ -48,7 +48,7 @@ test('panel inbox: filter, read, annotate, export, trash', async ({ page, reques
   for (const name of ['Read', 'Starred', 'Emails', 'Answer']) await expect(page.getByRole('combobox', { name, exact: true })).toBeVisible();
   for (const name of ['From', 'To']) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('textbox', { name: 'Search answers' }).fill('Rosalind');
+  await page.getByRole('searchbox', { name: 'Search answers' }).fill('Rosalind');
   await expect(rows).toHaveCount(1);
   await expect(page).toHaveURL(/search=Rosalind/);
 
@@ -72,7 +72,7 @@ test('panel inbox: filter, read, annotate, export, trash', async ({ page, reques
   await expect(rows).toHaveCount(1);
 
   // Export this form's submissions as CSV.
-  await page.getByRole('textbox', { name: 'Search answers' }).fill('');
+  await page.getByRole('searchbox', { name: 'Search answers' }).fill('');
   await expect(rows).toHaveCount(2);
   await page.getByRole('button', { name: 'Export CSV' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Create export' }).click();
@@ -86,14 +86,13 @@ test('panel inbox: filter, read, annotate, export, trash', async ({ page, reques
   // Bulk: trash both, then delete them permanently from the trash.
   await page.getByRole('checkbox', { name: 'Select all rows' }).click();
   await page.getByRole('button', { name: 'Move to trash' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Move to trash' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Move to trash' }).click();
   await expect(rows).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Trash' }).click();
+  await page.getByRole('button', { name: 'Trash', exact: true }).click();
   await expect(rows).toHaveCount(2);
   await page.getByRole('checkbox', { name: 'Select all rows' }).click();
-  await page.getByRole('button', { name: 'Delete permanently' }).click();
-  await page.getByRole('textbox', { name: 'Type DELETE to confirm' }).fill('DELETE');
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete permanently' }).click();
+  await page.getByRole('button', { name: 'Permanently delete', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Permanently delete' }).click();
   await expect(rows).toHaveCount(0);
 
   expect(problems).toEqual([]);

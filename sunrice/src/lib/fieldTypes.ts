@@ -109,8 +109,8 @@ export function settingDescriptors(): SettingDescriptor[] {
     { path: 'settings.sourceKey', label: __('Parameter or cookie name (blank = field key)'), kind: 'text', section: 'content', types: ['hidden'] },
     { path: 'defaultValue', label: __('Default value'), kind: 'text', section: 'content', types: ['hidden'] },
 
-    { path: 'validation.minLength', label: __('Minimum length'), kind: 'number', section: 'validation', types: TEXT_INPUT },
-    { path: 'validation.maxLength', label: __('Maximum length'), kind: 'number', section: 'validation', types: TEXT_INPUT },
+    { path: 'validation.minLength', label: __('Minimum length'), kind: 'number', section: 'validation', min: 0, types: TEXT_INPUT },
+    { path: 'validation.maxLength', label: __('Maximum length'), kind: 'number', section: 'validation', min: 0, max: 100000, types: TEXT_INPUT },
     {
       path: 'validation.format', label: __('Format'), kind: 'select', section: 'validation', types: TEXT_INPUT, fallback: 'text',
       options: () => [{ value: 'text', label: __('Any text') }, { value: 'url', label: __('URL') }, { value: 'email', label: __('Email address') }],
@@ -122,10 +122,10 @@ export function settingDescriptors(): SettingDescriptor[] {
     { path: 'settings.unit', label: __('Unit suffix'), kind: 'text', section: 'validation', types: ['number', 'slider'] },
     { path: 'validation.min', label: __('Earliest date'), kind: 'date', section: 'validation', types: ['date'] },
     { path: 'validation.max', label: __('Latest date'), kind: 'date', section: 'validation', types: ['date'] },
-    { path: 'validation.minAge', label: __('Minimum age (years)'), kind: 'number', section: 'validation', types: ['date'] },
-    { path: 'validation.minSelections', label: __('Minimum selections'), kind: 'number', section: 'validation', types: ['multi_choice'] },
-    { path: 'validation.maxSelections', label: __('Maximum selections'), kind: 'number', section: 'validation', types: ['multi_choice'] },
-    { path: 'validation.maxBytes', label: __('Maximum bytes per file (blank = 10 MiB)'), kind: 'number', section: 'validation', types: ['file_upload'] },
+    { path: 'validation.minAge', label: __('Minimum age (years)'), kind: 'number', section: 'validation', min: 0, max: 150, types: ['date'] },
+    { path: 'validation.minSelections', label: __('Minimum selections'), kind: 'number', section: 'validation', min: 0, types: ['multi_choice'] },
+    { path: 'validation.maxSelections', label: __('Maximum selections'), kind: 'number', section: 'validation', min: 0, types: ['multi_choice'] },
+    { path: 'validation.maxBytes', label: __('Maximum bytes per file (blank = 10 MiB)'), kind: 'number', section: 'validation', min: 1, max: 52428800, types: ['file_upload'] },
     { path: 'validation.mimeTypes', label: __('Allowed file types (comma separated)'), kind: 'list', section: 'validation', types: ['file_upload'] },
 
     { path: 'hiddenByDefault', label: __('Hidden until a rule shows it'), kind: 'toggle', section: 'advanced', types: 'all', fallback: false },

@@ -65,7 +65,7 @@ export function ConditionGroup({ at, schema, value, onChange, near, depth = 0 }:
     <div className={`cf:flex cf:flex-col cf:gap-2 ${depth ? 'cf:rounded-md cf:border-l-2 cf:pl-3' : ''}`}>
       {items.length > 1 && (
         <Select value={mode} onValueChange={(next: string) => onChange(next === 'any' ? { any: items } : { all: items })}>
-          <SelectTrigger className="cf:w-48" aria-label={__('Match')}><SelectValue /></SelectTrigger>
+          <SelectTrigger className="cf:w-48" aria-label={__('Applies when')}><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{__('All of these are true')}</SelectItem>
             <SelectItem value="any">{__('Any of these is true')}</SelectItem>
@@ -105,7 +105,7 @@ function PredicateEditor({ at, schema, value, onChange }: { at: string; schema: 
   return (
     // Sized by the inspector it stands in, not by the window: four columns only when there is room for them.
     <div className="cf:@container cf:flex cf:flex-col cf:gap-1.5">
-    <div className="cf:grid cf:gap-2 cf:@sm:grid-cols-2 cf:@2xl:grid-cols-[8rem_minmax(0,1fr)_10rem_minmax(0,1fr)]">
+    <div className="cf:grid cf:grid-cols-1 cf:gap-2 cf:@sm:grid-cols-2 cf:@2xl:grid-cols-[8rem_minmax(0,1fr)_10rem_minmax(0,1fr)]">
       <Select value={source} onValueChange={(next: string) => {
         const nextSource = next as Source;
         const field = nextSource === 'answer' ? answerSteps(schema)[0]?.key : nextSource === 'variable' ? schema.variables?.[0]?.key : '';
@@ -191,7 +191,7 @@ function ActionEditor({ at, schema, value, actions, after, onChange }: { at: str
   const { field, error } = useProblem(at);
   return (
     <div className="cf:flex cf:flex-col cf:gap-1.5">
-    <div className="cf:grid cf:gap-2 cf:sm:grid-cols-[10rem_minmax(0,1fr)]">
+    <div className="cf:grid cf:grid-cols-1 cf:gap-2 cf:sm:grid-cols-[10rem_minmax(0,1fr)]">
       <Select value={value.action} onValueChange={(next: string) => change(next as ActionType)}>
         <SelectTrigger aria-label={__('Action')}><SelectValue /></SelectTrigger>
         <SelectContent>{actions.map((action) => <SelectItem key={action} value={action}>{actionLabel(action)}</SelectItem>)}</SelectContent>

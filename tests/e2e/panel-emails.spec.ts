@@ -38,7 +38,7 @@ test('panel inbox: emails that were not sent are announced, listed and can be se
   await page.getByRole('button', { name: 'Show the ones not sent' }).click();
   await expect(page).toHaveURL(/delivery=failed/);
   await expect(page.getByText('Nothing matches.')).toBeVisible();
-  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await page.getByRole('button', { name: 'Clear filters' }).first().click();
   await expect(page.getByRole('tab', { name: 'Completed' })).toHaveAttribute('aria-selected', 'true');
 
   // One that waits for its next automatic attempt can be sent right away.
@@ -47,7 +47,8 @@ test('panel inbox: emails that were not sent are announced, listed and can be se
   await page.route(`${API}/submissions/*/retry`, (route) => { retried.push(route.request().postDataJSON()); return route.fulfill({ json: { queued: true } }); });
   await page.getByRole('link', { name: /Response #\d+/ }).first().click();
   await page.getByRole('tab', { name: 'Emails' }).click();
-  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByRole('row', { name: /Email to your team.*Being tried again/ })).toContainText('The mail server refused it or did not answer.');
+  await page.getByRole('button', { name: 'Try again' }).click();
   await expect.poll(() => retried).toEqual([{ deliveryId: 5 }]);
   expect(problems).toEqual([]);
 });

@@ -17,7 +17,7 @@ test('panel forms list: create, find, duplicate, trash, restore, delete', async 
   await expect(page.getByRole('heading', { name: 'Lead capture' })).toBeVisible();
 
   await page.goto('/admin/chatflow/forms');
-  await page.getByRole('textbox', { name: 'Search forms' }).fill('lead');
+  await page.getByRole('searchbox', { name: 'Search forms' }).fill('lead');
   await expect(page).toHaveURL(/search=lead/);
   const row = () => page.getByRole('row', { name: /Lead capture/ });
   await expect(row()).toHaveCount(1);
@@ -47,9 +47,9 @@ test('panel forms list: create, find, duplicate, trash, restore, delete', async 
   await page.getByRole('menuitem', { name: 'Move to trash' }).click();
   await expect(page.getByText('Moved to the trash.')).toBeVisible();
   await page.goto('/admin/chatflow/forms?status=trash');
-  await row().getByRole('button', { name: 'Delete permanently' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete permanently' }).click();
-  await expect(page.getByText('Form deleted permanently.')).toBeVisible();
+  await row().getByRole('button', { name: 'Permanently delete' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Permanently delete' }).click();
+  await expect(page.getByText('Form permanently deleted.')).toBeVisible();
   await expect(page.getByText('The trash is empty.')).toBeVisible();
 
   expect(problems).toEqual([]);

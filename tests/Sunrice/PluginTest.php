@@ -46,6 +46,8 @@ final class PluginTest extends SunriceTestCase {
 			->assertInertia(
 				fn( Assert $page ) => $page->component( 'ChatFlow/Forms/Index', false )
 					->where( 'forms.total', 2 )
+					->where( 'forms.from', 1 )
+					->where( 'forms.to', 2 )
 					->where( 'counts.all', 2 )
 					->where( 'counts.publish', 1 )
 					->where( 'filters.search', 'form' )
@@ -109,6 +111,16 @@ final class PluginTest extends SunriceTestCase {
 		$this->assertSame( "Response #{$id}", $widgets['chatflow.latest']['rows'][0]['title'] );
 		$this->assertSame( 'Widget form', $widgets['chatflow.latest']['rows'][0]['meta'] );
 		$this->assertSame( "chatflow/submissions/{$id}", $widgets['chatflow.latest']['rows'][0]['url'] );
+
+		Database::query( 'forms' )->where( 'id', $form )->update( array( 'title' => '' ) );
+		app()->setLocale( 'id' );
+		$words = array();
+		foreach ( $panel->widgetsFor( $viewer ) as $widget ) {
+			$words[ $widget->key ] = $widget->resolve( $viewer );
+		}
+		$this->assertSame( '+1 hari ini', $words['chatflow.unread']['delta'] );
+		$this->assertSame( "Kiriman #{$id}", $words['chatflow.latest']['rows'][0]['title'] );
+		$this->assertSame( 'Formulir tanpa nama', $words['chatflow.latest']['rows'][0]['meta'] );
 	}
 
 	public function test_the_dashboard_tells_about_emails_that_were_not_sent(): void {

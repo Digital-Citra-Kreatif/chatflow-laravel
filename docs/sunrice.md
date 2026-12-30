@@ -1,6 +1,6 @@
 # ChatFlow in the Sunrice panel
 
-With [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) 0.2 or later (PHP 8.4) ChatFlow's admin lives in your panel: the
+With [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) 0.8.31 or later (PHP 8.4) ChatFlow's admin lives in your panel: the
 forms, the builder, the submissions, the settings, and tools for AI agents.
 
 ## Set up
@@ -37,7 +37,7 @@ is not used.
 
 ## Site-wide emails
 
-Optional, with `sunrice/admin` 0.8.22 or later: rules under **Settings → Email notifications** that email your team about submissions of
+Optional: rules under **Settings → Email notifications** that email your team about submissions of
 [all forms, or of some](emails.md#site-wide-emails).
 
 ```bash
@@ -56,7 +56,8 @@ php artisan sunrice:sync-permissions
 ```
 
 Restart the queue workers. In the editor choose the event **ChatFlow · New chat submission**. For one form, add the condition **Form**
-**is** and choose it. With `sunrice/notifications` 0.1.1 that is `form_id =` its number, which its **Emails** tab shows.
+**is** and choose it. With `sunrice/notifications` 0.1.1 that is `form_id =` its number: the last
+part of the form's address in the builder.
 
 | Permission | Allows |
 | --- | --- |
@@ -77,4 +78,5 @@ so give them to few people.
 - **AI access**: [tools for agents](ai-agents.md).
 - **Help → Guide**: a user guide in English and Indonesian. **Help → Developer docs**: these pages.
 
-The panel's words for ChatFlow are English; a part is translated to Indonesian (`lang/id.json`).
+The panel's words for ChatFlow are in English and Indonesian (`lang/id.json`), and follow the language of the panel. The names of your
+questions, templates' texts and what visitors typed stay as they were written.

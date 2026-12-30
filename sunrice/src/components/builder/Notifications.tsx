@@ -70,8 +70,8 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
             const at = `settings.notifications.${kind}.${item.id}`;
             return (
             <div key={item.id} className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-4">
-              <div className="cf:flex cf:items-center cf:justify-between cf:gap-2">
-                <div className="cf:flex cf:items-center cf:gap-2">
+              <div className="cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-2">
+                <div className="cf:flex cf:min-w-0 cf:items-center cf:gap-2">
                   <Switch checked={item.enabled} aria-label={sprintf(__('Send “%s”'), name)} onCheckedChange={(enabled: boolean) => set({ ...item, enabled })} />
                   <span className="cf:font-medium">{name}</span>
                 </div>
@@ -81,7 +81,7 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
                   <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Remove “%s”'), name)} onClick={() => setItems(kind, items.filter((other) => other.id !== item.id))}><Trash2 /></Button>
                 </div>
               </div>
-              <div className="cf:grid cf:gap-3 cf:sm:grid-cols-3">
+              <div className="cf:grid cf:grid-cols-1 cf:gap-3 cf:sm:grid-cols-3">
                 {kind === 'admin' ? (
                   <Text at={`${at}.to`} label={__('To')} value={(item.to ?? []).join(', ')} placeholder="team@example.com" onChange={(value) => set({ ...item, to: list(value) as Notification['to'] })} />
                 ) : (
@@ -105,10 +105,12 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
                   {(field) => <Textarea id={`cf-body-${item.id}`} {...field} rows={6} value={item.body} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => set({ ...item, body: event.target.value })} />}
                 </Marked>
                 <p className="cf:text-xs cf:text-muted-foreground">
-                  {__('Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}')}{kind === 'admin' ? ', {{admin_link}}, {{meta_table}}' : ''}
+                  {kind === 'admin'
+                    ? __('Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}, {{admin_link}}, {{meta_table}}')
+                    : __('Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}')}
                 </p>
               </div>
-              <div className="cf:grid cf:gap-3 cf:sm:grid-cols-3">
+              <div className="cf:grid cf:grid-cols-1 cf:gap-3 cf:sm:grid-cols-3">
                 <Text at={`${at}.replyTo`} label={__('Reply-to')} value={item.replyTo ?? ''} onChange={(replyTo) => set({ ...item, replyTo })} />
                 <Text at={`${at}.fromName`} label={__('From name')} value={item.fromName ?? ''} placeholder={__('Site default')} onChange={(fromName) => set({ ...item, fromName })} />
                 <Text at={`${at}.delaySeconds`} label={__('Delay (seconds)')} value={item.delaySeconds ? String(item.delaySeconds) : ''} placeholder="0"
@@ -129,12 +131,13 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
     );
   };
 
+  const [before, after] = __('These emails are sent for this form only. For one email about several forms, or all of them, make a rule under %s.').split('%s');
+
   return (
     <div className="cf:flex cf:flex-col cf:gap-4">
       {siteEmails && (
         <p className="cf:text-sm cf:text-muted-foreground">
-          {sprintf(__('These emails belong to this form alone. A rule for all forms, or for this one with the condition form_id = %d, is made under'), form.id)}{' '}
-          <Link href={siteEmails} className="cf:font-medium cf:text-foreground cf:underline cf:underline-offset-4">{__('Settings → Email notifications')}</Link>.
+          {before}<Link href={siteEmails} className="cf:font-medium cf:text-foreground cf:underline cf:underline-offset-4">{__('Settings → Email notifications')}</Link>{after}
         </p>
       )}
       {section('admin', __('Admin notifications'), __('Sent to you or your team when someone submits.'))}

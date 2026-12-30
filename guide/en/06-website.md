@@ -17,7 +17,7 @@ For the button and the pop-up you can also choose the side, let the chat **Open 
 ## Put it on the site
 
 1. **Publish** the form.
-2. Open **Share** and copy the **Embed code**.
+2. Open **Share**, then **For developers**, and copy the **Embed code**.
 3. Give it to whoever builds your website. It takes one line, in the page or in the layout that all pages share.
 
 > [!TECHNICAL]

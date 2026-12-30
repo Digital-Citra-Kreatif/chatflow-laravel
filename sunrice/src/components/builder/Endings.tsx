@@ -34,7 +34,7 @@ export function Endings({ form, siteUrl, onChange }: { form: FormDTO; siteUrl?: 
     <div className="cf:flex cf:flex-col cf:gap-4">
       <Card>
         <CardHeader><CardTitle>{__('Finishing')}</CardTitle></CardHeader>
-        <CardContent className="cf:grid cf:gap-4 cf:sm:grid-cols-2">
+        <CardContent className="cf:grid cf:grid-cols-1 cf:gap-4 cf:sm:grid-cols-2">
           <div className="cf:flex cf:flex-col cf:gap-1.5">
             <Label htmlFor="cf-default-ending">{__('Default ending')}</Label>
             <Select value={defaultId} onValueChange={(defaultEndingId: string) => setCompletion({ defaultEndingId })}>

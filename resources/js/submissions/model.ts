@@ -33,7 +33,8 @@ export interface SubmissionDTO {
   consent: Record<string, unknown>;
 }
 export interface SubmissionDetail extends SubmissionDTO {
-  form: FormDTO | null;
+  /** As it was when this was answered, with the subjects of its emails by ID. */
+  form: (Pick<FormDTO, 'id' | 'title' | 'slug' | 'version' | 'schema'> & { emailSubjects?: Record<string, string> }) | null;
   notes: { id: number; kind: string; message: string; userId: number; createdAt: string }[];
 }
 export interface Filters extends Record<string, string | number | boolean | undefined> {

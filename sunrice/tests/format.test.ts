@@ -1,6 +1,36 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { displayValue } from '@chatflow/submissions/model';
-import { answerText, optionLabels } from '@/lib/format';
+import { answerText, formatDateTime, formatDuration, formatPercent, languageName, optionLabels, relativeTime } from '@/lib/format';
+
+vi.mock('@imajiner/admin-sdk/ui', () => ({ formatDateTime: (value: Date | null) => value?.toISOString() ?? '—' }));
+afterEach(() => { document.documentElement.lang = ''; });
+
+describe('dates, times and names in the panel’s language', () => {
+  it('reads the server’s times as UTC', () => {
+    expect(formatDateTime('2026-10-19 07:30:00')).toBe('2026-10-19T07:30:00.000Z');
+    expect(formatDateTime(null)).toBe('—');
+  });
+
+  it('writes how long something took in words', () => {
+    expect(formatDuration(206_000)).toBe('3 minutes 26 seconds');
+    expect(formatDuration(1_000)).toBe('1 second');
+    expect(formatDuration(120_000)).toBe('2 minutes');
+    expect(formatDuration(0)).toBe('0 seconds');
+    expect(formatDuration(7_505_000)).toBe('2 hours 5 minutes');
+    document.documentElement.lang = 'id';
+    expect(formatDuration(206_000)).toBe('3 menit 26 detik');
+  });
+
+  it('follows the panel, not the browser', () => {
+    document.documentElement.lang = 'id';
+    expect(relativeTime('2026-10-19 07:30:00', new Date('2026-10-19T10:30:00Z'))).toBe('3 jam yang lalu');
+    expect(formatPercent(66.7)).toBe('66,7%');
+    expect(languageName('en_US')).toBe('Inggris');
+    document.documentElement.lang = 'en';
+    expect(languageName('en_US')).toBe('English');
+    expect(languageName('id')).toBe('Indonesian');
+  });
+});
 
 describe('answers for reading', () => {
   const step = { options: [{ value: 'something_else', label: 'Something else' }, { value: 'pro', label: 'Pro plan' }, { value: 'other', label: 'Other' }] };

@@ -14,7 +14,7 @@ test('panel builder: build, autosave, publish', async ({ page, browser }) => {
   await page.getByRole('textbox', { name: 'Form name' }).fill(name);
 
   // A short text question with its own message, required.
-  await page.getByRole('button', { name: 'Add field' }).click();
+  await page.getByRole('button', { name: 'Add a field' }).click();
   await page.getByRole('menuitem', { name: 'Short text' }).click();
   await page.getByRole('textbox', { name: 'Bot message' }).fill('Which city do you live in?');
   await expect(page.getByRole('button', { name: /^\d+ Which city do you live in\?/ })).toBeVisible();
@@ -24,7 +24,7 @@ test('panel builder: build, autosave, publish', async ({ page, browser }) => {
   await page.getByRole('tab', { name: 'Content' }).click();
 
   // A choice question with options added in bulk.
-  await page.getByRole('button', { name: 'Add field' }).click();
+  await page.getByRole('button', { name: 'Add a field' }).click();
   await page.getByRole('menuitem', { name: 'Single choice' }).click();
   await page.getByRole('textbox', { name: 'Bot message' }).fill('How did you hear about us?');
   // Edits less than 0.7 s apart are one undo step: let this one settle first.
@@ -45,7 +45,7 @@ test('panel builder: build, autosave, publish', async ({ page, browser }) => {
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Publish', exact: true }).click();
   await expect(page.getByText('Published. Visitors now get this version.')).toBeVisible();
-  await expect(page.getByText('Live · v1')).toBeVisible();
+  await expect(page.getByText('Live', { exact: true })).toBeVisible();
 
   // A visitor sees the new question on the live page.
   const id = page.url().split('/').pop();
@@ -144,7 +144,7 @@ test('panel builder: read-only while a colleague has the form open, then editabl
   await expect(message).toBeDisabled();
   await expect(message).toHaveValue('What may we call you?');
   await expect(page.getByRole('textbox', { name: 'Form name' })).toBeDisabled();
-  for (const action of ['Publish', 'Add field', 'Undo', 'Delete “Your name”']) await expect(page.getByRole('button', { name: action, exact: true })).toBeDisabled();
+  for (const action of ['Publish', 'Add a field', 'Undo', 'Delete “Your name”']) await expect(page.getByRole('button', { name: action, exact: true })).toBeDisabled();
   await page.getByRole('tab', { name: 'Design' }).click();
   await expect(page.getByRole('combobox', { name: 'Style', exact: true })).toBeDisabled();
   await page.getByRole('tab', { name: 'Emails' }).click();
@@ -152,9 +152,50 @@ test('panel builder: read-only while a colleague has the form open, then editabl
   await page.getByRole('tab', { name: 'Questions' }).click();
 
   held = false;
-  await page.clock.runFor(61_000);
+  await page.clock.runFor(11_000);
   await expect(page.getByText('Another admin is editing this form')).toHaveCount(0);
   await expect(message).toBeEditable();
   await expect(message).toHaveValue('What may we call you?');
   await expect.poll(async () => (await stored(page, form.id)).schema.steps[0].messages).toEqual(['What may we call you?']);
+});
+
+test('panel builder: leaving gives the form back to colleagues, also by closing the tab', async ({ page }) => {
+  const form = await publishForm(page, { title: 'Left form', schema: SCHEMA });
+  // The browser does not report a request made while a page goes away, so each page writes it down.
+  await page.context().addInitScript(() => {
+    const send = window.fetch;
+    window.fetch = (address, options) => {
+      if (String(address).endsWith('/lock')) localStorage.setItem('test-lock', String(options?.method));
+      return send(address, options);
+    };
+  });
+  const last = () => page.evaluate(() => localStorage.getItem('test-lock'));
+  await login(page, `/admin/chatflow/forms/${form.id}`);
+  await expect(page.getByRole('textbox', { name: 'Bot message' })).toBeEditable();
+  await page.getByRole('textbox', { name: 'Bot message' }).fill('What may we call you?');
+  await expect(page.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible({ timeout: 15_000 });
+  await page.locator('a[aria-label="Forms"]').click();
+  await expect(page).toHaveURL(/\/forms$/);
+  await expect.poll(last).toBe('DELETE');
+
+  const tab = await page.context().newPage();
+  await tab.goto(`/admin/chatflow/forms/${form.id}`);
+  await expect(tab.getByRole('textbox', { name: 'Bot message' })).toBeEditable();
+  await expect.poll(last).toBe('POST');
+  await tab.close();
+  await expect.poll(last).toBe('DELETE');
+});
+
+test('panel builder: the tabs and the Design tab fit a phone', async ({ page }) => {
+  const form = await publishForm(page, { title: 'Phone form', schema: SCHEMA });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, `/admin/chatflow/forms/${form.id}`);
+  await page.getByRole('tab', { name: 'Design' }).click();
+  await expect(page.getByRole('combobox', { name: 'Style', exact: true })).toBeVisible();
+  const right = await page.getByRole('combobox', { name: 'Style', exact: true }).evaluate((field) => field.getBoundingClientRect().right);
+  expect(right).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  // Every tab can be reached, also the first.
+  await page.getByRole('tab', { name: 'Questions' }).click();
+  await expect(page.getByRole('button', { name: 'Add a field' })).toBeVisible();
 });

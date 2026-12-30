@@ -30,7 +30,7 @@ export function sourceLabel(source: Source): string {
 
 export function actionLabel(action: ActionType): string {
   const labels: Record<ActionType, string> = {
-    show: __('Show'), hide: __('Hide'), jump: __('Go to'), require: __('Make required'), unrequire: __('Make optional'),
+    show: __('Show'), hide: __('Hide'), jump: __('Continue to'), require: __('Make required'), unrequire: __('Make optional'),
     end: __('End with'), set_variable: __('Set variable'),
   };
   return labels[action];
@@ -90,7 +90,7 @@ export function conditionText(condition: Condition, schema: FormSchema): string 
   return noValue(condition.op) ? `${name} ${operatorLabel(condition.op)}` : `${name} ${operatorLabel(condition.op)} ${valueText(condition.value, step)}`;
 }
 
-/** "Go to Email address", "End with Ending 2 · Thanks", "Set variable score + 5". */
+/** "Continue to Email address", "End with Ending 2 · Thanks", "Set variable score + 5". */
 export function actionText(then: Rule['then'], schema: FormSchema): string {
   if (then.action === 'set_variable') {
     const op = then.operation === 'add' ? '+' : then.operation === 'subtract' ? '−' : '=';
@@ -98,7 +98,7 @@ export function actionText(then: Rule['then'], schema: FormSchema): string {
   }
   if (then.action === 'end') {
     const index = schema.endings.findIndex((ending) => ending.id === then.to);
-    return `${actionLabel('end')} ${index >= 0 ? sprintf(__('ending %d'), index + 1) : then.to}`;
+    return index >= 0 ? sprintf(__('End with ending %d'), index + 1) : `${actionLabel('end')} ${then.to}`;
   }
   const step = schema.steps.find((item) => item.id === then.to);
   return `${actionLabel(then.action)} ${step ? step.label || step.key : then.to}`;

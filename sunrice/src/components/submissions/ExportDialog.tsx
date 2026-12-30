@@ -76,7 +76,7 @@ export function ExportDialog({ api, open, onOpenChange, filters, ids, formTitle 
                 onChange={(id, chosen) => { setFormId(id); setTitle(chosen); }} />
               <p className="cf:text-xs cf:text-muted-foreground">{__('One form per file, so the columns are its questions.')}</p>
             </div>
-            <div className="cf:grid cf:gap-4 cf:sm:grid-cols-2">
+            <div className="cf:grid cf:grid-cols-1 cf:gap-4 cf:sm:grid-cols-2">
               <div className="cf:flex cf:flex-col cf:gap-2">
                 <Label htmlFor="cf-export-headers">{__('Column headers')}</Label>
                 <Select value={headerStyle} onValueChange={(value: string) => setHeaderStyle(value as 'labels' | 'keys')}>

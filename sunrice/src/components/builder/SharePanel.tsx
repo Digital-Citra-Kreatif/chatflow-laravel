@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, toast } from '@imajiner/admin-sdk/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, CollapsibleCard, Input, Label, toast } from '@imajiner/admin-sdk/ui';
 import { Copy, Download, ExternalLink } from 'lucide-react';
 import { toDataURL } from 'qrcode';
 import { publicFormUrl, shortcode } from '@chatflow/builder/shareLinks';
@@ -43,8 +43,8 @@ export function SharePanel({ form, config }: { form: FormDTO; config: AdminConfi
         </CardHeader>
         {base && (
           <CardContent className="cf:flex cf:flex-col cf:gap-4">
-            <div className="cf:flex cf:gap-2">
-              <Input readOnly value={url} aria-label={__('Form link')} onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.target.select()} />
+            <div className="cf:flex cf:flex-wrap cf:gap-2">
+              <Input readOnly value={url} className="cf:min-w-48 cf:flex-1" aria-label={__('Form link')} onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.target.select()} />
               <Button variant="outline" onClick={() => void copy(url, __('Link copied.'))}><Copy /> {__('Copy')}</Button>
               <Button variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink /> {__('Open')}</a></Button>
             </div>
@@ -71,16 +71,15 @@ export function SharePanel({ form, config }: { form: FormDTO; config: AdminConfi
           </CardContent>
         )}
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{__('Embed in a page')}</CardTitle>
-          <CardDescription>{__('Paste this Blade component into any view of your Laravel app. It shows the form as Settings → General has it now (inline, button or pop-up). Leave out mode="…" and it follows that setting when it changes.')}</CardDescription>
-        </CardHeader>
-        <CardContent className="cf:flex cf:gap-2">
-          <Input readOnly value={embed} className="cf:font-mono cf:text-xs" aria-label={__('Embed code')} onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.target.select()} />
-          <Button variant="outline" onClick={() => void copy(embed, __('Embed code copied.'))}><Copy /> {__('Copy')}</Button>
-        </CardContent>
-      </Card>
+      <CollapsibleCard title={__('For developers')} description={__('The code that puts the form in a page of the website.')} defaultOpen={false}>
+        <div className="cf:flex cf:flex-col cf:gap-3">
+          <p className="cf:text-sm cf:text-muted-foreground">{__('Paste this Blade component into any view of your Laravel app. It shows the form as Settings → General has it now (inline, button or pop-up). Leave out mode="…" and it follows that setting when it changes.')}</p>
+          <div className="cf:flex cf:gap-2">
+            <Input readOnly value={embed} className="cf:min-w-0 cf:font-mono" aria-label={__('Embed code')} onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.target.select()} />
+            <Button variant="outline" onClick={() => void copy(embed, __('Embed code copied.'))}><Copy /> {__('Copy')}</Button>
+          </div>
+        </div>
+      </CollapsibleCard>
     </div>
   );
 }

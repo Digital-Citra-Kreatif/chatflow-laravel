@@ -5,7 +5,8 @@ import { FilePlus2, Upload } from 'lucide-react';
 import { importForm } from '@chatflow/builder/formIO';
 import { blankForm } from '@chatflow/builder/model';
 import { errorMessage, useAdminApi, type AdminConfig, type FormDTO } from '@/lib/api';
-import { __ } from '@/lib/i18n';
+import { languageName } from '@/lib/format';
+import { __, sprintf } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
 
 interface Template {
@@ -73,7 +74,7 @@ export default function FormsCreate({ templates, config }: Props) {
         <Card>
           <CardHeader>
             <CardTitle>{__('Import a form')}</CardTitle>
-            <CardDescription>{__('A JSON file exported from ChatFlow. It becomes a new draft; webhooks come in turned off.')}</CardDescription>
+            <CardDescription>{__('A file exported from ChatFlow. It becomes a new draft; connections to other systems come in turned off.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <input ref={fileInput} type="file" accept=".json,application/json" className="cf:sr-only" aria-label={__('Form JSON file')}
@@ -99,9 +100,9 @@ export default function FormsCreate({ templates, config }: Props) {
                 <CardDescription>{template.description}</CardDescription>
               </CardHeader>
               <CardContent className="cf:mt-auto cf:flex cf:items-center cf:justify-between cf:gap-2">
-                <Badge variant="outline">{template.locale.replace('_', '-')}</Badge>
+                <Badge variant="outline">{languageName(template.locale)}</Badge>
                 <Button variant="outline" onClick={() => void fromTemplate(template)} disabled={busy !== null}
-                  aria-label={`${__('Use template')}: ${template.title}`}>
+                  aria-label={sprintf(__('Use template: %s'), template.title)}>
                   {busy === template.id ? __('Creating…') : __('Use template')}
                 </Button>
               </CardContent>

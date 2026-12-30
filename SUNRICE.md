@@ -3,8 +3,8 @@
 ChatFlow's admin as a [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) panel plugin: pages in React 19, Inertia and the
 panel's own components. This page is for people who work on it; [docs/sunrice.md](docs/sunrice.md) is about using it.
 
-Requires `sunrice/admin` 0.2 or later; `composer.json` refuses older ones. The tests run against the version in `require-dev` (0.5); the plugin was
-also checked against 0.2.0, 0.3.1 and 0.4.3, which all run SDK runtime 3.
+Requires `sunrice/admin` 0.8.31 or later, for the SDK's lists, dates and confirm dialog; `composer.json` refuses older ones. The tests run
+against the version in `require-dev`.
 
 ## The choices, and why
 
@@ -30,7 +30,7 @@ The goal is low risk and easy maintenance, so nothing that is already tested is 
 src/Sunrice/            ChatFlowPlugin (permissions, navigation, routes, bundle), PagesController, SiteEmails (sunrice/notifications)
 routes/sunrice.php      the panel routes; routes/admin-api.php is shared with the standalone admin
 sunrice/                the panel frontend
-  sdk/                  @imajiner/admin-sdk, vendored from sunrice v0.5.0 (not on npm)
+  sdk/                  @imajiner/admin-sdk, vendored from sunrice v0.8.31 (not on npm)
   src/pages/            one Inertia page per screen, loaded on demand
   src/components/       pieces shared by the pages
   src/lib/              api client, i18n shim, the draft hook, field settings table, helpers
@@ -40,7 +40,7 @@ dist/sunrice/           the build (committed, published to public/vendor/chatflo
 ### The SDK
 
 `@imajiner/admin-sdk` isn't published to npm, so `sunrice/sdk/` holds its source from the
-`v0.5.0` tag of Digital-Citra-Kreatif/sunrice (commit `d3a8795`, SDK runtime 3). A bundle
+`v0.8.31` tag of Digital-Citra-Kreatif/sunrice (commit `b3002e6`, SDK runtime 3). A bundle
 built for another runtime version refuses to load with a clear error, so update the copy
 together with the `sunrice/admin` version: copy `packages/admin-sdk/src/*.ts` from the
 matching tag.
@@ -54,7 +54,11 @@ Revision conflicts and failed saves show as banners with their way out.
 
 While someone else holds the lock, the builder is read-only: `Editable` in
 `src/components/builder/fields.tsx` disables the fields inside it, and tabs stay outside so
-everything can be read. When the lock comes free, unsaved edits are saved.
+everything can be read. It asks again every 10 seconds, and when the lock comes free, unsaved edits are saved.
+
+`resources/js/builder/lock.ts` holds the lock for both admins. It gives the lock back on leaving, also when the tab closes: after
+a save that is on its way, because every save takes the lock again. The lock is a person's, not a tab's, so another tab of theirs
+with the same form takes it back at once. If the browser never says goodbye, the lock ends by itself (`EditLock::WINDOW`).
 
 A refused save is shown at the fields. `src/lib/problems.ts` turns each of the server's errors
 into a field's path (`settings.appearance.radius`, `schema.steps.{id}.key`), its tab and a text in the
@@ -88,8 +92,9 @@ status until a tab is chosen. A test email is sent at once and the dialog shows 
 
 ### Languages
 
-Panel text goes through `__()` with the English text as the key. Indonesian is in
-`lang/id.json`; words not in it yet show in English.
+Panel text goes through `__()` with the English text as the key. Indonesian is in `lang/id.json`, and
+`sunrice/tests/lang.test.ts` fails for a text that is missing there. The panel has one dictionary for itself and all its plugins, so
+a word it has already (`sunrice/tests/panel-words.json`) is left out, and one that means something else here gets another English text.
 
 ## Development
 

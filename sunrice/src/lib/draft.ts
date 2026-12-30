@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { holdLock, saved } from '@chatflow/builder/lock';
 import { DraftController, type DraftState } from '@chatflow/builder/model';
 import { useUnsavedChanges } from '@imajiner/admin-sdk/ui';
 import { ApiError, type AdminApi, type FormDTO } from '@/lib/api';
@@ -20,7 +21,6 @@ export interface Draft {
 }
 
 const AUTOSAVE_MS = 3000;
-const LOCK_MS = 60000;
 
 /**
  * The builder's draft: ChatFlow's DraftController (serialized saves, undo/redo, revision
@@ -56,35 +56,28 @@ export function useDraft(api: AdminApi, initial: FormDTO): Draft {
     });
   }, [controller]);
 
-  // The edit lock: taken when the builder opens and renewed every minute.
+  // The edit lock: taken when the builder opens, and given back when it closes.
   useEffect(() => {
-    let active = true;
     let held = false;
-    const acquire = async () => {
-      try {
-        await api.request(`admin/forms/${initial.id}/lock`, 'POST', {});
-        if (!active) return;
+    return holdLock(api, initial.id, {
+      idle: () => saved(controller),
+      acquired: async () => {
         // Refused here, or when saving or publishing.
         const waiting = held || controller.state.locked;
         if (waiting && !controller.dirty()) await controller.reload();
         held = false;
         setLockHeld(false);
         if (waiting && controller.dirty()) await controller.save();
-      } catch (error) {
+      },
+      refused: (error) => {
         // Only a lock makes the form read-only: when the connection fails, saving says so.
-        if (!active || !(error instanceof ApiError) || error.code !== 'cff_form_locked') return;
+        if (!(error instanceof ApiError) || error.code !== 'cff_form_locked') return;
         // Fields that apply when they are left must not lose what was typed so far.
         if (!held && document.activeElement instanceof HTMLElement) document.activeElement.blur();
         held = true;
         setLockHeld(true);
-      }
-    };
-    void acquire();
-    const timer = window.setInterval(() => void acquire(), LOCK_MS);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
+      },
+    });
   }, [api, controller, initial.id]);
 
   const saveNow = useCallback(() => {

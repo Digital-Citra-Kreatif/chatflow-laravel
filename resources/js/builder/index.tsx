@@ -11,6 +11,7 @@ import { diagnoseSchema } from '../shared/logic/index';
 import { Area, Button, Check, Field, MediaIdField, Notice, Select } from './controls';
 import { AdminApi, can, errorMessage } from './api';
 import type { AdminConfig, FormDTO, FormSchema, Step } from './api';
+import { holdLock, saved } from './lock';
 import {
   blankForm,
   DraftController,
@@ -342,11 +343,8 @@ function BuilderView({
   const [lockError, setLockError] = useState('');
   useEffect(() => {
     if (!form.id) return;
-    let active = true;
-    const acquire = () => { void api.request(`admin/forms/${form.id}/lock`, 'POST', {}).then(() => { if (active) setLockError(''); }).catch(err => { if (active) setLockError(errorMessage(err)); }); };
-    acquire(); const timer = setInterval(acquire, 60000);
-    return () => { active = false; clearInterval(timer); };
-  }, [api, form.id]);
+    return holdLock(api, form.id, { acquired: () => setLockError(''), refused: err => setLockError(errorMessage(err)), idle: () => saved(controller) });
+  }, [api, controller, form.id]);
   // Drafts save themselves; there is no manual Save button. A failed save pauses
   // autosave (the error is shown with a Retry) until the admin edits or retries.
   const saveNow = () => {

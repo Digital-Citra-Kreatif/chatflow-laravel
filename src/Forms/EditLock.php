@@ -27,6 +27,17 @@ final class EditLock {
 		);
 	}
 
+	/** Gives the form back when its editor leaves: only their own lock, whoever has it by now. */
+	public static function release( int $id ): true {
+		Database::query( 'forms' )->where( 'id', $id )->where( 'locked_by', (int) auth()->id() )->update(
+			array(
+				'locked_by'    => null,
+				'locked_until' => null,
+			)
+		);
+		return true;
+	}
+
 	public static function acquire( int $id ): true|Error {
 		return Database::transaction(
 			static function () use ( $id ): true|Error {

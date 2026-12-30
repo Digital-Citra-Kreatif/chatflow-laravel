@@ -2,23 +2,23 @@
 
 ## Empat cara menampilkannya
 
-Pilih **Display mode** di **Pengaturan → Umum**:
+Pilih **Cara menampilkan** di **Pengaturan → Umum**:
 
-| Display mode | Cocok untuk |
+| Cara menampilkan | Cocok untuk |
 | --- | --- |
-| **Inside the page content** | Halaman kontak: chat langsung ada di sana. |
-| **Floating chat button** | Semua halaman: tombol bulat di pojok. |
+| **Di dalam isi halaman** | Halaman kontak: chat langsung ada di sana. |
+| **Tombol chat mengambang** | Semua halaman: tombol bulat di pojok. |
 | **Pop-up** | Hal penting: jendela di tengah halaman. |
-| **Its own full page** | Tautan dari email, media sosial, dan kode QR. |
+| **Satu halaman penuh** | Tautan dari email, media sosial, dan kode QR. |
 
-Untuk tombol dan pop-up, Anda juga bisa memilih sisinya, membuat chat terbuka sendiri lewat **Open by itself after (seconds)** atau setelah
-halaman digulir, dan memakai **Space below the button (px)** kalau pojok itu sudah ditempati yang lain. Jangan terbuka terlalu cepat: beri
+Untuk tombol dan pop-up, Anda juga bisa memilih sisinya, membuat chat terbuka sendiri lewat **Terbuka sendiri setelah (detik)** atau setelah
+halaman digulir, dan memakai **Jarak di bawah tombol (px)** kalau pojok itu sudah ditempati yang lain. Jangan terbuka terlalu cepat: beri
 pengunjung waktu untuk membaca dulu.
 
 ## Pasang di website
 
 1. **Terbitkan** formulirnya.
-2. Buka **Bagikan**, lalu salin **Embed code**.
+2. Buka **Bagikan**, buka **Untuk developer**, lalu salin **Kode sematan**.
 3. Berikan kepada orang yang mengelola website Anda. Cukup satu baris, di halamannya atau di layout yang dipakai semua halaman.
 
 > [!TECHNICAL]
@@ -28,9 +28,9 @@ Ini cukup sekali. Setelahnya, isi formulir dan bahkan halaman tempat tombolnya m
 
 ## Tautan atau kode QR
 
-**Bagikan → Form link** selalu bisa dipakai, tanpa developer. **Download QR code** memberi Anda gambar untuk dicetak.
+**Bagikan → Tautan formulir** selalu bisa dipakai, tanpa developer. **Unduh kode QR** memberi Anda gambar untuk dicetak.
 
-Dengan **Prefill answers in the link**, sebagian jawaban sudah terisi, misalnya nama cabang di tautan yang dikirim cabang itu. Pengunjung
+Dengan **Isi jawaban lebih dulu lewat tautan**, sebagian jawaban sudah terisi, misalnya nama cabang di tautan yang dikirim cabang itu. Pengunjung
 tetap bisa mengubahnya. Jangan pernah menaruh data pribadi di tautan.
 
 ## Tampil di: pilih halamannya
@@ -72,7 +72,7 @@ Klik **Terbitkan** supaya perubahannya berlaku.
 ## Melanjutkan nanti
 
 Pengunjung yang pergi di tengah jalan bisa melanjutkan dari jawaban terakhirnya sampai 30 hari. Pengaturannya ada di **Pengaturan → Umum**,
-bagian **Sessions and resume**. Matikan **Let visitors continue where they left off** untuk formulir di perangkat yang dipakai bersama,
+bagian **Sesi dan lanjutan**. Matikan **Pengunjung bisa melanjutkan yang belum selesai** untuk formulir di perangkat yang dipakai bersama,
 misalnya tablet di meja resepsionis.
 
-Di bagian **Limits**, formulir bisa ditutup otomatis pada tanggal dan jam tertentu atau setelah sejumlah kiriman.
+Di bagian **Batas**, formulir bisa ditutup otomatis pada tanggal dan jam tertentu atau setelah sejumlah kiriman.

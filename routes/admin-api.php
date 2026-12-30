@@ -19,6 +19,7 @@ Route::get( 'forms/{id}', array( FormsController::class, 'show' ) )->whereNumber
 Route::put( 'forms/{id}', array( FormsController::class, 'update' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.update' );
 Route::delete( 'forms/{id}', array( FormsController::class, 'destroy' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.destroy' );
 Route::post( 'forms/{id}/lock', array( FormsController::class, 'lock' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.lock' );
+Route::delete( 'forms/{id}/lock', array( FormsController::class, 'unlock' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.unlock' );
 Route::post( 'forms/{id}/publish', array( FormsController::class, 'publish' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.publish' );
 Route::get( 'forms/{id}/published', array( FormsController::class, 'published' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.published' );
 Route::post( 'forms/{id}/duplicate', array( FormsController::class, 'duplicate' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.duplicate' );
