@@ -64,8 +64,9 @@ export function useDraft(api: AdminApi, initial: FormDTO): Draft {
       try {
         await api.request(`admin/forms/${initial.id}/lock`, 'POST', {});
         if (!active) return;
-        if (held && !controller.dirty()) await controller.reload();
+        // Refused here, or when saving or publishing.
         const waiting = held || controller.state.locked;
+        if (waiting && !controller.dirty()) await controller.reload();
         held = false;
         setLockHeld(false);
         if (waiting && controller.dirty()) await controller.save();

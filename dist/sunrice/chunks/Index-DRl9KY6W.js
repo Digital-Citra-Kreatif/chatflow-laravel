@@ -1,10 +1,10 @@
-import { c as fe, i as Mn, _ as n, s as P, f as fn, b as A, j as e, u as c, e as Be, A as hn, r as vt, a as Pn, d as be } from "./urls-B4TbCOFW.js";
-import { e as H, r as Ln, u as dt, n as gn, c as Rn, w as Dn, a as Fn, m as Nt, d as Tt, f as qn, g as Un, D as On, p as Vn, h as zn, i as Hn, j as Kn, k as Wn, l as Yn } from "./model-Bcw3GQqv.js";
-import { i as mn, n as ge, r as Et, C as ut } from "./value-BBH5ZtQO.js";
-import { T as J } from "./trash-BkBxTofk.js";
-import { P as z, R as Jn } from "./rotate-ccw-BOuYAOPH.js";
-import { C as Gn, D as Qn } from "./download-DJZqlfM8.js";
-import { u as Xn } from "./useConfirm-kV3WYPuk.js";
+import { c as fe, i as Mn, _ as n, s as P, f as fn, b as A, j as e, u as c, e as Be, A as hn, r as vt, a as Pn, d as be } from "./urls-KgTbZiw3.js";
+import { e as H, r as Ln, u as dt, n as gn, c as Rn, w as Dn, a as Fn, m as Nt, d as Tt, f as qn, g as Un, D as On, p as Vn, h as zn, i as Hn, j as Kn, k as Wn, l as Yn } from "./model-G-19uoRt.js";
+import { i as mn, n as ge, r as Et, C as ut } from "./value-DVdoFkVR.js";
+import { T as J } from "./trash-D8x2zPFD.js";
+import { P as z, R as Jn } from "./rotate-ccw-CwjblQH4.js";
+import { C as Gn, D as Qn } from "./download-ncZ220oM.js";
+import { u as Xn } from "./useConfirm-Cw-0rUn2.js";
 const pn = {
   name: "circle-alert",
   size: 24,
@@ -4009,9 +4009,8 @@ function zs(t, r) {
     const y = async () => {
       try {
         if (await t.request(`admin/forms/${r.id}/lock`, "POST", {}), !v) return;
-        m && !a.dirty() && await a.reload();
         const C = m || a.state.locked;
-        m = !1, l(!1), C && a.dirty() && await a.save();
+        C && !a.dirty() && await a.reload(), m = !1, l(!1), C && a.dirty() && await a.save();
       } catch (C) {
         if (!v || !(C instanceof hn) || C.code !== "cff_form_locked") return;
         !m && document.activeElement instanceof HTMLElement && document.activeElement.blur(), m = !0, l(!0);

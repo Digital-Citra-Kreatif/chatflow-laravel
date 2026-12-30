@@ -41,3 +41,12 @@ it('marks nothing and saves again when the value was corrected while saving', as
   await act(async () => { await vi.advanceTimersByTimeAsync(9000); });
   expect(saves).toHaveLength(2);
 });
+
+it('is editable again after a publish that met the lock, also without unsaved edits', async () => {
+  const api = { request: (path: string) => (path.endsWith('/publish') ? Promise.reject(new ApiError('cff_form_locked', 'Locked.', 409)) : Promise.resolve(path.endsWith('/lock') ? {} : structuredClone(form))) } as unknown as AdminApi;
+  const { result } = renderHook(() => useDraft(api, form));
+  await act(async () => { await result.current.controller.publish().catch(() => undefined); });
+  expect(result.current.locked).toBe(true);
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(result.current.locked).toBe(false);
+});

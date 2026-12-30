@@ -1,4 +1,4 @@
-import { _ as c, s as g, A as _ } from "./urls-B4TbCOFW.js";
+import { _ as c, s as g, A as _ } from "./urls-KgTbZiw3.js";
 function O(t) {
   let e = t.replace(/\{\{[ \t\r\n]*(?:(?:answer|meta):)?([a-z][a-z0-9_]*)[^{}]*\}\}/g, "[$1]").replace(/\{\{[^{}]*\}\}/g, "");
   if (e = e.replace(/<[^>]*>/g, " "), typeof document < "u") {
