@@ -2,7 +2,10 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
-## Unreleased
+## 0.3.1 (2026-12-30)
+
+No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run
+`php artisan sunrice:assets`.
 
 ### Changed
 
