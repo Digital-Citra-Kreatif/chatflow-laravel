@@ -5,7 +5,7 @@ email, dan mereka juga. Apa pun yang terjadi berikutnya, jawabannya sudah disimp
 
 ## Penutup
 
-Penutup adalah hal terakhir yang dilihat pengunjung. Buka **Endings**; satu formulir bisa punya sampai dua puluh penutup.
+Penutup adalah hal terakhir yang dilihat pengunjung. Buka **Penutup**; satu formulir bisa punya sampai dua puluh penutup.
 
 **Ending type** ada dua:
 
@@ -38,20 +38,20 @@ Kalau alamatnya tidak bisa dipakai, alasannya tertulis di penutup itu, dan pengu
 
 ## Email untuk tim Anda
 
-Di **Emails**, bagian **Admin notifications**, klik **Add admin email**:
+Di **Email**, bagian **Notifikasi admin**, klik **Add admin email**:
 
 - **Ke**, **Cc**, dan **Bcc**: pisahkan beberapa alamat dengan koma.
-- **Subject** dan **Message**: `{{all_answers}}` adalah tabel semua jawaban, `{{nama}}` satu jawaban, `{{admin_link}}` tautan ke
+- **Subjek** dan **Message**: `{{all_answers}}` adalah tabel semua jawaban, `{{nama}}` satu jawaban, `{{admin_link}}` tautan ke
   kirimannya.
-- **Reply-to**: tulis `{{email}}`, dan balasan Anda langsung sampai ke pengunjung.
-- **Delay (seconds)**: kirim belakangan, paling lama satu hari.
+- **Balas ke**: tulis `{{email}}`, dan balasan Anda langsung sampai ke pengunjung.
+- **Jeda (detik)**: kirim belakangan, paling lama satu hari.
 - **Only when the answers match**: kirim hanya untuk jawaban tertentu.
 
 **Also notify when a visitor leaves contact details but does not finish** memberi tahu Anda tentang orang yang berhenti di tengah jalan.
 
 ## Email untuk pengunjung
 
-Di bagian **Autoresponders**, klik **Add autoresponder**. **Send to the address in** menunjuk ke pertanyaan email di formulir, jadi
+Di bagian **Balasan otomatis**, klik **Add autoresponder**. **Send to the address in** menunjuk ke pertanyaan email di formulir, jadi
 pertanyaan itu harus ada. Konfirmasi dengan `{{all_answers}}` memberi mereka salinan jawabannya.
 
 Dengan **Send only the first autoresponder that matches**, Anda bisa menulis satu email untuk tiap situasi dan menaruh yang umum paling bawah.
@@ -82,14 +82,14 @@ ke administrator Anda.
 
 *Permintaan penawaran: tim sales menerima yang nilainya besar, pengunjung menerima konfirmasi, dan semua lanjut di WhatsApp.*
 
-1. **Endings**: satu penutup, **Go to a page or WhatsApp**, dengan alamat WhatsApp Anda.
-2. **Emails**: satu email admin ke kantor, tanpa syarat.
+1. **Penutup**: satu penutup, **Go to a page or WhatsApp**, dengan alamat WhatsApp Anda.
+2. **Email**: satu email admin ke kantor, tanpa syarat.
 3. Email admin kedua ke tim sales, dengan **Only when the answers match**: budget **is more than** 50000000.
 4. Satu autoresponder: `Terima kasih {{nama}}, ini yang Anda kirimkan:` dan `{{all_answers}}`.
 
 ## Uji emailnya
 
-**Preview** menampilkan email dengan jawaban contoh. **Send a test** benar-benar mengirimnya dan langsung memberi tahu apakah berhasil. Yang
+**Pratinjau** menampilkan email dengan jawaban contoh. **Kirim percobaan** benar-benar mengirimnya dan langsung memberi tahu apakah berhasil. Yang
 diuji adalah versi yang *sudah diterbitkan*, jadi terbitkan dulu.
 
 Kalau sebuah email gagal terkirim, ChatFlow terus mencoba selama kira-kira sehari. [Yang Anda lihat saat itu](07-submissions.md).

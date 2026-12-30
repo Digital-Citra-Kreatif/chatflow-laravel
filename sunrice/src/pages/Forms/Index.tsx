@@ -40,8 +40,10 @@ interface Props {
   config: AdminConfig;
 }
 
-export default function FormsIndex({ forms, filters, counts, config }: Props) {
+export default function FormsIndex({ forms: page, filters, counts, config }: Props) {
   useBreadcrumbs([{ label: __('Forms') }]);
+  // A form saved without a name still needs something to click.
+  const forms = { ...page, data: page.data.map((form) => ({ ...form, name: form.name.trim() || __('Untitled form') })) };
   const api = useAdminApi(config);
   const [confirm, confirmDialog] = useConfirm();
   const [search, setSearch] = useState(filters.search);
@@ -138,9 +140,9 @@ export default function FormsIndex({ forms, filters, counts, config }: Props) {
         {!trashed && (
           <Tabs value={statusTab || 'all'} onValueChange={(value: string) => visit({ status: value === 'all' ? '' : (value as Filters['status']) })}>
             <TabsList>
-              <TabsTrigger value="all">{__('All')} <Count value={counts.all} /></TabsTrigger>
-              <TabsTrigger value="publish">{__('Live')} <Count value={counts.publish} /></TabsTrigger>
-              <TabsTrigger value="draft">{__('Draft')} <Count value={counts.draft} /></TabsTrigger>
+              <TabsTrigger value="all" aria-controls={undefined}>{__('All')} <Count value={counts.all} /></TabsTrigger>
+              <TabsTrigger value="publish" aria-controls={undefined}>{__('Live')} <Count value={counts.publish} /></TabsTrigger>
+              <TabsTrigger value="draft" aria-controls={undefined}>{__('Draft')} <Count value={counts.draft} /></TabsTrigger>
             </TabsList>
           </Tabs>
         )}

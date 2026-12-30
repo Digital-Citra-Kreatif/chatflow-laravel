@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { login, watch } from './helpers';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { login, publishForm, watch } from './helpers';
 
 // The builder's other tabs in the Sunrice panel: logic, design with the live preview,
 // settings, emails (with a preview), sharing and the preview tab.
@@ -65,4 +66,53 @@ test('panel builder: logic, design, settings, emails, share, preview', async ({ 
   await expect(page.getByTestId('chat-preview').locator('.bubble.bot').first()).toBeVisible({ timeout: 15_000 });
 
   expect(problems).toEqual([]);
+});
+
+/** Controls without a name, and references to something that isn't on the page. */
+const unnamed = async (page: Page) => (await new AxeBuilder({ page }).include('main').exclude('[data-testid="chat-preview"]')
+  .withRules(['label', 'button-name', 'link-name', 'aria-input-field-name', 'aria-toggle-field-name', 'aria-valid-attr-value', 'aria-prohibited-attr']).analyze())
+  .violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id}: ${node.html}`));
+
+test('panel builder: every control says what it is and which item it belongs to', async ({ page }) => {
+  const form = await publishForm(page, {
+    title: 'Named controls',
+    schema: {
+      schemaVersion: 1, bot: { name: 'Assistant' }, variables: [{ key: 'score', type: 'number', default: 0 }],
+      steps: [
+        { id: 's1', key: 'plan', type: 'single_choice', label: 'Plan', messages: ['Which plan?', 'Take your time.'], options: [{ id: 'o1', label: 'Pro', value: 'pro' }, { id: 'o2', label: 'Team', value: 'team' }],
+          logic: [{ if: { all: [{ field: 'plan', op: 'eq', value: 'pro' }] }, then: { action: 'end', to: 'e1' } }] },
+        { id: 's2', key: 'email', type: 'email', label: 'Email', messages: ['Email?'] },
+      ],
+      endings: [{ id: 'e1', type: 'message', messages: ['Bye'] }],
+    },
+    settings: { notifications: { admin: [{ id: 'a1', enabled: true, to: ['owner@example.com'], subject: 'New lead', body: '{{all_answers}}' }] } },
+  });
+  await login(page, `/admin/chatflow/forms/${form.id}`);
+  for (const name of ['Duplicate “Plan”', 'Delete “Plan”', 'Remove Pro', 'Remove Team', 'Remove message 2']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Option 2', exact: true })).toHaveValue('Team');
+  expect(await unnamed(page)).toEqual([]);
+  await page.getByRole('tab', { name: 'Rules' }).click();
+  await expect(page.getByRole('button', { name: 'Remove rule 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove condition 1', exact: true })).toBeVisible();
+  expect(await unnamed(page)).toEqual([]);
+  for (const tab of ['Endings', 'Logic', 'Design', 'Settings', 'Emails', 'Share']) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    expect(await unnamed(page), tab).toEqual([]);
+  }
+  await page.getByRole('tab', { name: 'Emails', exact: true }).click();
+  await expect(page.getByRole('switch', { name: 'Send “New lead”' })).toBeChecked();
+  await page.goto('/admin/chatflow/forms');
+  await expect(page.getByRole('link', { name: 'Named controls' })).toBeVisible();
+  expect(await unnamed(page), 'forms').toEqual([]);
+});
+
+test('panel builder: a form can close on a date and time', async ({ page }) => {
+  const form = await publishForm(page, { title: 'Closing form', schema: { schemaVersion: 1, bot: { name: 'Assistant' }, steps: [{ id: 's1', key: 'name', type: 'short_text', label: 'Your name', messages: ['Your name?'] }], endings: [{ id: 'e1', type: 'message', messages: ['Bye'] }] } });
+  await login(page, `/admin/chatflow/forms/${form.id}`);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByLabel('Close on').fill('2031-05-01T17:00');
+  await expect(page.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await expect(page.getByLabel('Close on')).toHaveValue('2031-05-01T17:00');
 });

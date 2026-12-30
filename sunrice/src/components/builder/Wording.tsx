@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } from '@imajiner/admin-sdk/ui';
 import { english, indonesian } from '@chatflow/runtime/phrase-catalog';
 import type { FormDTO } from '@chatflow/builder/api';
+import { Marked } from '@/components/builder/fields';
 import { __, sprintf } from '@/lib/i18n';
 
 /**
@@ -38,7 +39,9 @@ export function Wording({ form, locale, onChange }: { form: FormDTO; locale: str
           {keys.map((key) => (
             <div key={key} className="cf:flex cf:flex-col cf:gap-1.5">
               <Label htmlFor={`cf-phrase-${key}`} className="cf:font-normal cf:text-muted-foreground">{english[key]}</Label>
-              <Input id={`cf-phrase-${key}`} value={overrides[key] ?? ''} placeholder={defaults[key]} onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(key, event.target.value)} />
+              <Marked path={`settings.phrases.${key}`}>
+                {(field) => <Input id={`cf-phrase-${key}`} {...field} value={overrides[key] ?? ''} placeholder={defaults[key]} onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(key, event.target.value)} />}
+              </Marked>
             </div>
           ))}
         </div>

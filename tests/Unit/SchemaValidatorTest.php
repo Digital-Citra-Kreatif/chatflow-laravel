@@ -46,4 +46,18 @@ final class SchemaValidatorTest extends TestCase {
 		$schema = json_decode( file_get_contents( dirname( __DIR__ ) . '/fixtures/schema.json' ), true, 512, JSON_THROW_ON_ERROR )[0]['schema'];
 		$this->assertNotEmpty( $v->validateSettings( array( 'completion' => array( 'defaultEndingId' => 'missing' ) ), $schema ) );
 	}
+
+	public function testSaysWhichRuleRefusedAValueAndItsLimit(): void {
+		$v      = new SchemaValidator();
+		$by     = static fn( array $errors ): array => array_column( $errors, null, 'path' );
+		$radius = $by( $v->validateSettings( array( 'appearance' => array( 'radius' => 9999 ) ) ) )['/appearance/radius'];
+		$this->assertSame( array( 'schema', 'maximum' ), array( $radius['code'], $radius['rule'] ) );
+		$this->assertEquals( 32, $radius['limit'] );
+		$this->assertNotSame( '', $radius['message'] );
+
+		$schema = json_decode( file_get_contents( dirname( __DIR__ ) . '/fixtures/schema.json' ), true, 512, JSON_THROW_ON_ERROR )[0]['schema'];
+		unset( $schema['steps'][0]['key'] );
+		$step = $by( $v->validate( $schema ) )['/steps/0'];
+		$this->assertSame( array( 'required', array( 'key' ) ), array( $step['rule'], $step['missing'] ) );
+	}
 }

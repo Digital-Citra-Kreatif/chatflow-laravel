@@ -3,7 +3,7 @@ import { elsewhereChoices, elsewhereIcons, labelHelp, linkHelp, linkProblem, MAX
 import { getPath, type SettingDescriptor } from '@/lib/fieldTypes';
 import { appearanceDefaults } from '@chatflow/shared/appearanceDefaults';
 import { languageChoices } from '@chatflow/shared/languages';
-import { __ } from '@/lib/i18n';
+import { __, sprintf } from '@/lib/i18n';
 
 /**
  * The form-level settings the builder's Design and Settings tabs show, as data (paths into
@@ -18,7 +18,7 @@ const hasOwnButton = (form: unknown) => hasOtherPages(form) && getPath(form, 'se
 
 const onOff = (value: unknown) => (typeof value === 'boolean' ? value : undefined);
 
-export function formSettingDescriptors(defaults: FormSettings = {}, languages?: string[], locale = 'en'): FormSetting[] {
+export function formSettingDescriptors(defaults: FormSettings = {}, languages?: string[], locale = 'en', timezone = 'UTC'): FormSetting[] {
   const look = __('Look');
   const colours = __('Colours');
   const text = __('Text');
@@ -118,7 +118,7 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
     { path: 'settings.sessions.deletePartialOnRestart', label: __('Delete the unfinished answers when a visitor starts over'), kind: 'toggle', group: 'general', heading: sessions, fallback: false },
     { path: 'settings.sessions.storageNotice', label: __('Tell visitors their answers are kept on their device'), kind: 'toggle', group: 'general', heading: sessions, fallback: false },
     { path: 'settings.limits.total', label: __('Close after this many submissions'), kind: 'number', group: 'general', heading: limits, min: 1 },
-    { path: 'settings.limits.closesAt', label: __('Close on'), kind: 'date', group: 'general', heading: limits },
+    { path: 'settings.limits.closesAt', label: __('Close on'), kind: 'datetime', timezone, group: 'general', heading: limits, help: () => sprintf(__('In the site’s time zone (%s).'), timezone) },
 
     { path: 'settings.privacy.storeMeta', label: __('Store tracking details'), kind: 'toggle', group: 'privacy', heading: privacy, inherited: () => onOff(p.storeMeta), help: () => __('Page, referrer, landing page, UTM, ad click IDs and the query string. Values that look like a password, code or token are left out.') },
     {
@@ -144,9 +144,9 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
 }
 
 /** One group's settings under their headings, in order. */
-export function formSettingSections(group: Group, defaults?: FormSettings, languages?: string[], locale?: string): { heading: string; settings: SettingDescriptor[] }[] {
+export function formSettingSections(group: Group, defaults?: FormSettings, languages?: string[], locale?: string, timezone?: string): { heading: string; settings: SettingDescriptor[] }[] {
   const sections = new Map<string, SettingDescriptor[]>();
-  for (const { group: own, heading, ...setting } of formSettingDescriptors(defaults, languages, locale)) {
+  for (const { group: own, heading, ...setting } of formSettingDescriptors(defaults, languages, locale, timezone)) {
     if (own !== group) continue;
     sections.set(heading, [...(sections.get(heading) ?? []), { ...setting, section: 'content', types: 'all' }]);
   }

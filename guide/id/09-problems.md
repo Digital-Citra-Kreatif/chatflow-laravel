@@ -14,28 +14,38 @@ developer membersihkan cache halaman.
 ## Saya tidak menerima email
 
 1. Lihat di **Chat submissions** apakah kirimannya ada. Kalau masuk ke **Spam**, email memang tidak dikirim.
-2. Buka kirimannya, lalu lihat **Emails**. Kalau tertulis terkirim, periksa folder spam di email Anda.
-3. Kalau tidak ada email yang tercantum, lihat **Emails** di formulirnya: apakah **Enabled** aktif, **Ke** terisi, dan syarat di **Only when the
-   answers match** cocok?
-4. Pakai **Send a test** untuk melihat apakah situsnya memang bisa mengirim email.
+2. Buka kirimannya, lalu lihat **Email**. Kalau tertulis terkirim, periksa folder spam di email Anda.
+3. Kalau tidak ada email yang tercantum, lihat **Email** di formulirnya: apakah tombol di sebelahnya aktif, **Ke** terisi, dan syarat di **Only when
+   the answers match** cocok?
+4. Pakai **Kirim percobaan** untuk melihat apakah situsnya memang bisa mengirim email.
 
 ## Ada pertanyaan yang tidak pernah muncul
 
-Buka **Logic**: masalahnya tercantum di bagian atas. Sering kali nilai di syaratnya keliru, atau dipakai **is** padahal multiple choice perlu
+Buka **Logika**: masalahnya tercantum di bagian atas. Sering kali nilai di syaratnya keliru, atau dipakai **is** padahal multiple choice perlu
 **contains**. [Selengkapnya tentang aturan](03-rules.md)
 
 ## Di pesan ada bagian kosong, bukan nama
 
-Kata di dalam `{{…}}` harus **Field key** pertanyaannya, bukan labelnya. Kalau pertanyaannya boleh dilewati, siapkan kata pengganti:
+Kata di dalam `{{…}}` harus **Kunci isian** pertanyaannya, bukan labelnya. Kalau pertanyaannya boleh dilewati, siapkan kata pengganti:
 `{{nama|Kak}}`.
 
 ## Pengunjung tidak dibawa ke halaman saya
 
 Alamatnya harus lengkap dan diawali `https://`. Kalau ada yang salah, penjelasannya tertulis di penutup itu.
 
-## "Someone else saved this form"
+## "Draf belum tersimpan"
 
-Rekan kerja, atau Anda sendiri di tab lain, menyimpan formulir yang sama. **Load their version** membuang perubahan terakhir Anda. **Keep mine**
+Ada isian yang tidak bisa disimpan. Pesannya menyebut isian mana saja: klik salah satu untuk langsung ke sana. Di isian itu tertulis apa yang perlu
+diubah, dan tabnya diberi tanda merah. Yang sudah Anda ketik tidak hilang, dan formulir tersimpan sendiri begitu semuanya benar.
+
+## "Admin lain sedang mengubah formulir ini"
+
+Rekan kerja sedang membuka formulir ini, jadi untuk sementara Anda hanya bisa melihat-lihat. Beberapa menit setelah mereka menutupnya, isian bisa
+diubah lagi dengan sendirinya. Yang sudah Anda ketik tetap ada.
+
+## "Orang lain sudah menyimpan formulir ini"
+
+Rekan kerja, atau Anda sendiri di tab lain, menyimpan formulir yang sama. **Muat versi mereka** membuang perubahan terakhir Anda. **Pertahankan versi saya**
 menimpa perubahan mereka. Kalau ragu, tanyakan dulu.
 
 ## Pengunjung diminta menunggu

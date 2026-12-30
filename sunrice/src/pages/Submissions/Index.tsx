@@ -155,7 +155,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
 
       <Tabs value={filters.status ?? ''} onValueChange={(value: string) => update({ status: value as Status })}>
         <TabsList>
-          {TABS.map((status) => <TabsTrigger key={status} value={status}>{statusLabel(status)}</TabsTrigger>)}
+          {TABS.map((status) => <TabsTrigger key={status} value={status} aria-controls={undefined}>{statusLabel(status)}</TabsTrigger>)}
         </TabsList>
       </Tabs>
 
@@ -237,7 +237,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
                   </TableCell>
                   <TableCell>
                     <div className="cf:flex cf:items-center cf:gap-2">
-                      {!item.isRead && <span className="cf:size-2 cf:shrink-0 cf:rounded-full cf:bg-primary" aria-label={__('Unread')} />}
+                      {!item.isRead && <span className="cf:size-2 cf:shrink-0 cf:rounded-full cf:bg-primary"><span className="cf:sr-only">{__('Unread')}</span></span>}
                       <Link href={urls.submission(item.id) + (backQuery ? `?back=${encodeURIComponent(backQuery)}` : '')}
                         className={`cf:underline-offset-4 cf:hover:underline ${item.isRead ? '' : 'cf:font-semibold'}`}>
                         {responseLabel(item.id)}
@@ -330,19 +330,19 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
       <PopoverContent className="cf:flex cf:w-80 cf:flex-col cf:gap-4" align="start">
         <div className="cf:grid cf:grid-cols-2 cf:gap-2">
           <div className="cf:flex cf:flex-col cf:gap-1.5">
-            <Label>{__('From')}</Label>
-            <DatePicker value={filters.from ?? null} onChange={(value: string | null) => onChange({ from: value ?? undefined })} />
+            <Label htmlFor="cf-filter-from">{__('From')}</Label>
+            <DatePicker id="cf-filter-from" value={filters.from ?? null} onChange={(value: string | null) => onChange({ from: value ?? undefined })} />
           </div>
           <div className="cf:flex cf:flex-col cf:gap-1.5">
-            <Label>{__('To')}</Label>
-            <DatePicker value={filters.to ?? null} onChange={(value: string | null) => onChange({ to: value ?? undefined })} />
+            <Label htmlFor="cf-filter-to">{__('To')}</Label>
+            <DatePicker id="cf-filter-to" value={filters.to ?? null} onChange={(value: string | null) => onChange({ to: value ?? undefined })} />
           </div>
         </div>
         <div className="cf:grid cf:grid-cols-2 cf:gap-2">
           <div className="cf:flex cf:flex-col cf:gap-1.5">
-            <Label>{__('Read')}</Label>
+            <Label htmlFor="cf-filter-read">{__('Read')}</Label>
             <Select value={flag(filters.isRead)} onValueChange={(value: string) => onChange({ isRead: fromFlag(value) })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="cf-filter-read"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="any">{__('Any')}</SelectItem>
                 <SelectItem value="no">{__('Unread')}</SelectItem>
@@ -351,9 +351,9 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
             </Select>
           </div>
           <div className="cf:flex cf:flex-col cf:gap-1.5">
-            <Label>{__('Starred')}</Label>
+            <Label htmlFor="cf-filter-starred">{__('Starred')}</Label>
             <Select value={flag(filters.isStarred)} onValueChange={(value: string) => onChange({ isStarred: fromFlag(value) })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="cf-filter-starred"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="any">{__('Any')}</SelectItem>
                 <SelectItem value="yes">{__('Starred')}</SelectItem>
@@ -363,9 +363,9 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
           </div>
         </div>
         <div className="cf:flex cf:flex-col cf:gap-1.5">
-          <Label>{__('Emails')}</Label>
+          <Label htmlFor="cf-filter-emails">{__('Emails')}</Label>
           <Select value={filters.delivery ?? 'any'} onValueChange={(value: string) => onChange({ delivery: value === 'any' ? undefined : value as Filters['delivery'] })}>
-            <SelectTrigger aria-label={__('Emails')}><SelectValue /></SelectTrigger>
+            <SelectTrigger id="cf-filter-emails"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="any">{__('Any')}</SelectItem>
               <SelectItem value="failed">{__('Not sent')}</SelectItem>
@@ -374,13 +374,13 @@ function MoreFilters({ filters, labels, onChange }: { filters: Filters; labels?:
           </Select>
         </div>
         <div className="cf:flex cf:flex-col cf:gap-1.5">
-          <Label>{__('Answer')}</Label>
+          <Label htmlFor={labels ? 'cf-filter-answer' : undefined}>{__('Answer')}</Label>
           {labels ? (
             <>
               <Select value={filters.fieldKey ?? 'none'} onValueChange={(value: string) => onChange(value === 'none'
                 ? { fieldKey: undefined, operator: undefined, value: undefined }
                 : { fieldKey: value, operator: filters.operator ?? 'eq' })}>
-                <SelectTrigger aria-label={__('Question')}><SelectValue /></SelectTrigger>
+                <SelectTrigger id="cf-filter-answer"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{__('Any answer')}</SelectItem>
                   {Object.entries(labels).map(([key, text]) => <SelectItem key={key} value={key}>{text}</SelectItem>)}

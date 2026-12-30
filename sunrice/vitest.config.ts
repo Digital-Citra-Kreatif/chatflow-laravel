@@ -9,6 +9,7 @@ export default defineConfig({
     alias: [
       { find: /^@\//, replacement: path('./src/') },
       { find: /^@chatflow\//, replacement: path('../resources/js/') },
+      { find: /^@imajiner\/admin-sdk\/ui$/, replacement: path('./sdk/ui.ts') },
       { find: /^@imajiner\/admin-sdk$/, replacement: path('./sdk/index.ts') },
       { find: /^@wordpress\/i18n$/, replacement: path('./src/lib/i18n.ts') },
     ],

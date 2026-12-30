@@ -28,7 +28,7 @@ Obrolan yang belum selesai tetap bisa jadi calon pelanggan: kalau alamat emailny
 ## Membaca satu kiriman
 
 Klik kirimannya. Tab-tabnya berisi **Answers** (jawaban), **Conversation** (seluruh obrolan), **Detail** tentang
-[asal pengunjung](08-privacy-spam.md), dan **Emails** yang sudah dikirim. Di samping, Anda bisa mengganti **Status** dan menulis
+[asal pengunjung](08-privacy-spam.md), dan **Email** yang sudah dikirim. Di samping, Anda bisa mengganti **Status** dan menulis
 **Notes** untuk rekan kerja; pengunjung tidak pernah melihatnya. Bintang menandai kiriman yang ingin Anda temukan lagi.
 
 Untuk mengurus beberapa sekaligus, centang di daftar, lalu pakai bilah yang muncul: tandai sudah dibaca, kirim ulang email, atau
@@ -41,7 +41,7 @@ Di tempat sampah, kiriman bisa Anda **Pulihkan** atau hapus dengan **Delete perm
 Dashboard dan kotak masuk memberi tahu kalau ada email yang gagal. Jawabannya sendiri aman.
 
 - *Sedang dicoba lagi*: tunggu saja. ChatFlow mencoba sendiri selama kira-kira sehari.
-- *Gagal terkirim*: klik **Lihat yang gagal terkirim**, buka kirimannya, lalu di tab **Emails** klik **Retry**. Kalau tetap gagal, minta
+- *Gagal terkirim*: klik **Lihat yang gagal terkirim**, buka kirimannya, lalu di tab **Email** klik **Retry**. Kalau tetap gagal, minta
   developer memeriksa pengaturan emailnya.
 
 ## CSV untuk spreadsheet

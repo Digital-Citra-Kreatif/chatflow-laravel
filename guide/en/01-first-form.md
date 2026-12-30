@@ -66,6 +66,7 @@ Fill in your form once through the link. The answers are in **Chat submissions**
 - In the list of forms, the menu at the end of a row can **Duplicate** a form, **Export JSON** to use it on another site, or
   **Move to trash**.
 - In the trash, a form is offline at once and its submissions are kept. **Restore** brings it back, live again if it was live.
-- If the page says someone else is editing the form, wait until they are done, so that you don't undo each other's work.
+- While a colleague has the form open, you can look but not change anything. It opens up again by itself a few minutes after they
+  close it.
 
 Next: [Questions](02-questions.md), all the kinds and when to use them.

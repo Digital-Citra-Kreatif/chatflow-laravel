@@ -9,6 +9,7 @@ import { Copy, ExternalLink, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { FormSchema, Step } from '@chatflow/builder/api';
 import { duplicateStep, makeStep, publishChanges, removeField, renameOptionValue, renameStepKey } from '@chatflow/builder/model';
 import { publishChecks } from '@chatflow/builder/publishChecks';
+import { BuilderState, Editable, focusProblem, Marked, ProblemMark } from '@/components/builder/fields';
 import { Endings } from '@/components/builder/Endings';
 import { Inspector } from '@/components/builder/Inspector';
 import { ChatPreview } from '@/components/builder/ChatPreview';
@@ -23,6 +24,7 @@ import { errorMessage, useAdminApi, type AdminConfig, type FormDTO } from '@/lib
 import { useDraft } from '@/lib/draft';
 import { fieldTypeLabel, paletteGroups } from '@/lib/fieldTypes';
 import { __, sprintf } from '@/lib/i18n';
+import { failureText, tabLabel, type Problem, type Tab } from '@/lib/problems';
 import { urls } from '@/lib/urls';
 
 const MAX_STEPS = 500;
@@ -40,7 +42,7 @@ export default function Builder({ formId, title, config, siteEmails }: Props) {
   const api = useAdminApi(config);
   const [initial, setInitial] = useState<FormDTO | null>(null);
   const [error, setError] = useState('');
-  useBreadcrumbs([{ label: __('Forms'), href: urls.forms() }, { label: initial?.title ?? title }]);
+  useBreadcrumbs([{ label: __('Forms'), href: urls.forms() }, { label: (initial?.title ?? title) || __('Untitled form') }]);
 
   useEffect(() => {
     api.request<FormDTO>(`admin/forms/${formId}`).then(setInitial).catch((failure) => setError(errorMessage(failure)));
@@ -49,8 +51,8 @@ export default function Builder({ formId, title, config, siteEmails }: Props) {
   if (!initial) {
     return (
       <div className="cf:flex cf:flex-col cf:gap-6">
-        <Head title={title} />
-        <PageHeader title={title} back={{ href: urls.forms(), label: __('Forms') }} />
+        <Head title={title || __('Untitled form')} />
+        <PageHeader title={title || __('Untitled form')} back={{ href: urls.forms(), label: __('Forms') }} />
         <p className={error ? 'cf:text-sm cf:text-destructive' : 'cf:text-sm cf:text-muted-foreground'} role={error ? 'alert' : 'status'}>{error || __('Loading…')}</p>
       </div>
     );
@@ -60,16 +62,45 @@ export default function Builder({ formId, title, config, siteEmails }: Props) {
 
 function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminApi>; initial: FormDTO; siteEmails: string | null }) {
   const draft = useDraft(api, initial);
-  const { controller, state, form, dirty, edit } = draft;
+  const { controller, state, form, dirty, edit, locked, problems } = draft;
   const schema = form.schema;
   // The title as it is being edited: a rename shows in the breadcrumb at once.
-  useBreadcrumbs([{ label: __('Forms'), href: urls.forms() }, { label: form.title || initial.title }]);
+  useBreadcrumbs([{ label: __('Forms'), href: urls.forms() }, { label: form.title || __('Untitled form') }]);
   const [confirm, confirmDialog] = useConfirm();
   const [selected, setSelected] = useState(schema.steps[0]?.id ?? '');
   const [publishing, setPublishing] = useState(false);
   const [tab, setTab] = useState('build');
+  const [settingsTab, setSettingsTab] = useState('general');
+  // The open tab of the selected question; another question starts at its content.
+  const [stepTab, setStepTab] = useState('content');
+  const [target, setTarget] = useState<Problem | null>(null);
   const [live, setLive] = useState<FormDTO | null>(null);
   const step = schema.steps.find((item) => item.id === selected);
+
+  const select = (id: string) => {
+    setSelected(id);
+    setStepTab('content');
+  };
+
+  const showProblem = (problem: Problem) => {
+    if (problem.tab) setTab(problem.tab);
+    if (problem.tab === 'settings') setSettingsTab(problem.part);
+    if (problem.stepId) {
+      setSelected(problem.stepId);
+      setStepTab(problem.part);
+    }
+    setTarget(problem);
+  };
+
+  // Once the tab with the field is on the page.
+  useEffect(() => {
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      focusProblem(target.path);
+      setTarget(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
 
   // Keep a step selected when the selected one goes away (deleted, undone).
   useEffect(() => {
@@ -94,7 +125,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
     const at = schema.steps.findIndex((item) => item.id === selected);
     const steps = at >= 0 ? [...schema.steps.slice(0, at + 1), next, ...schema.steps.slice(at + 1)] : [...schema.steps, next];
     setSchema({ ...schema, steps: steps as FormSchema['steps'] });
-    setSelected(next.id);
+    select(next.id);
   };
 
   const add = (type: string) => insertAfterSelected(makeStep(type as Step['type'], schema.steps, controller.reservedKeys()));
@@ -116,19 +147,22 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
       setPublishing(false);
       toast.success(__('Published. Visitors now get this version.'));
     } catch (failure) {
-      toast.error(errorMessage(failure));
+      // The fields to fix are on the page behind the dialog.
+      if (controller.state.issues.length) setPublishing(false);
+      toast.error(failureText(failure));
     }
   };
 
   const saveState = state.saving ? __('Saving…')
-    : state.error ? __('Not saved')
+    : dirty && (state.error || problems.length) ? __('Not saved')
       : dirty ? __('Unsaved changes')
         : draft.savedAt ? sprintf(__('Saved %s'), draft.savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
           : __('Saved');
 
   return (
+    <BuilderState value={{ problems, readOnly: locked }}>
     <div className="cf:flex cf:flex-col cf:gap-6">
-      <Head title={form.title} />
+      <Head title={form.title || __('Untitled form')} />
       {confirmDialog}
 
       <PageHeader
@@ -142,32 +176,34 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         ]}
         actions={(
           <>
-            <Button variant="ghost" size="icon" aria-label={__('Undo')} disabled={!state.history.length || state.saving} onClick={() => controller.undo()}><Undo2 /></Button>
-            <Button variant="ghost" size="icon" aria-label={__('Redo')} disabled={!state.future.length || state.saving} onClick={() => controller.redo()}><Redo2 /></Button>
+            <Button variant="ghost" size="icon" aria-label={__('Undo')} disabled={!state.history.length || state.saving || locked} onClick={() => controller.undo()}><Undo2 /></Button>
+            <Button variant="ghost" size="icon" aria-label={__('Redo')} disabled={!state.future.length || state.saving || locked} onClick={() => controller.redo()}><Redo2 /></Button>
           </>
         )}
-        primary={<Button onClick={() => setPublishing(true)} disabled={Boolean(state.conflict) || Boolean(draft.lockError)}>{__('Publish')}</Button>}
+        primary={<Button onClick={() => setPublishing(true)} disabled={Boolean(state.conflict) || locked}>{__('Publish')}</Button>}
       >
         <Badge variant="outline" role="status">{saveState}</Badge>
         {form.version > 0 ? <Badge>{sprintf(__('Live · v%d'), form.version)}</Badge> : <Badge variant="secondary">{__('Not published')}</Badge>}
         {unpublished && <Badge variant="secondary">{__('Unpublished changes')}</Badge>}
       </PageHeader>
 
-      <Notices draft={draft} />
+      <Notices draft={draft} onShow={showProblem} />
 
       <div className="cf:flex cf:max-w-xl cf:flex-col cf:gap-1.5">
-        <Label htmlFor="cf-form-title">{__('Form name')}</Label>
-        <Input id="cf-form-title" value={form.title} maxLength={500} onChange={(event: React.ChangeEvent<HTMLInputElement>) => edit((value) => ({ ...value, title: event.target.value }))} />
+        <Label htmlFor="cf-form-title">{__('Form name')} <span aria-hidden="true" className="cf:text-destructive">*</span></Label>
+        <Marked path="title">
+          {(field) => (
+            <Input id="cf-form-title" value={form.title} maxLength={500} aria-required="true" disabled={locked} {...field}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => edit((value) => ({ ...value, title: event.target.value }))} />
+          )}
+        </Marked>
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="build">{__('Questions')}</TabsTrigger>
-          <TabsTrigger value="endings">{__('Endings')}</TabsTrigger>
-          <TabsTrigger value="logic">{__('Logic')}</TabsTrigger>
-          <TabsTrigger value="design">{__('Design')}</TabsTrigger>
-          <TabsTrigger value="settings">{__('Settings')}</TabsTrigger>
-          <TabsTrigger value="emails">{__('Emails')}</TabsTrigger>
+          {(['build', 'endings', 'logic', 'design', 'settings', 'emails'] as Tab[]).map((name) => (
+            <TabsTrigger key={name} value={name}>{tabLabel(name)}<ProblemMark on={(problem) => problem.tab === name} /></TabsTrigger>
+          ))}
           <TabsTrigger value="share">{__('Share')}</TabsTrigger>
           <TabsTrigger value="preview">{__('Preview')}</TabsTrigger>
         </TabsList>
@@ -177,18 +213,19 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
             <div className="cf:flex cf:flex-col cf:gap-3">
               <div className="cf:flex cf:items-center cf:justify-between">
                 <h2 className="cf:text-sm cf:font-medium">{sprintf(__('Conversation · %d fields'), schema.steps.length)}</h2>
-                <AddField available={api.config.features.fieldTypes} disabled={schema.steps.length >= MAX_STEPS} onAdd={add} />
+                <AddField available={api.config.features.fieldTypes} disabled={locked || schema.steps.length >= MAX_STEPS} onAdd={add} />
               </div>
-              <SortableList items={schema.steps} getId={(item: Step) => item.id} getLabel={(item: Step) => item.label || item.key}
+              <SortableList items={schema.steps} disabled={locked} getId={(item: Step) => item.id} getLabel={(item: Step) => item.label || item.key}
                 onReorder={(steps: Step[]) => setSchema({ ...schema, steps: steps as FormSchema['steps'] })}>
                 {(item: Step, { handle, index }) => (
                   <div className={`cf:flex cf:items-center cf:gap-2 cf:rounded-md cf:border cf:bg-card cf:p-2 ${item.id === selected ? 'cf:border-primary cf:ring-1 cf:ring-primary' : ''}`}>
                     <SortableHandle {...handle} label={sprintf(__('Move %s'), item.label || item.key)} />
-                    <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => setSelected(item.id)}
+                    <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => select(item.id)}
                       className="cf:flex cf:min-w-0 cf:flex-1 cf:flex-col cf:items-start cf:text-left">
                       <span className="cf:flex cf:w-full cf:items-center cf:gap-2">
                         <span className="cf:text-xs cf:text-muted-foreground cf:tabular-nums">{String(index + 1).padStart(2, '0')}</span>
                         <span className="cf:truncate cf:font-medium">{item.label || item.key}</span>
+                        <ProblemMark on={(problem) => problem.stepId === item.id} />
                       </span>
                       <span className="cf:text-xs cf:text-muted-foreground">
                         {fieldTypeLabel(item.type)}{item.required ? ` · ${__('Required')}` : ''}{item.hiddenByDefault ? ` · ${__('Hidden')}` : ''}{item.showIf ? ` · ${__('Only if…')}` : ''}
@@ -203,6 +240,8 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
               <Inspector
                 key={step.id}
                 step={step}
+                tab={stepTab}
+                onTab={setStepTab}
                 schema={schema}
                 reservedValues={controller.reservedOptionValues(step.id)}
                 onChange={setStep}
@@ -210,9 +249,9 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
                 onRenameOption={(optionId, value) => edit((current) => renameOptionValue(current, step.id, optionId, value))}
                 actions={(
                   <div className="cf:flex cf:gap-1">
-                    <Button variant="ghost" size="icon" className="cf:size-8" aria-label={__('Duplicate field')} disabled={schema.steps.length >= MAX_STEPS}
+                    <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Duplicate “%s”'), step.label || step.key)} disabled={schema.steps.length >= MAX_STEPS}
                       onClick={() => insertAfterSelected(duplicateStep(step, schema.steps, controller.reservedKeys()))}><Copy /></Button>
-                    <Button variant="ghost" size="icon" className="cf:size-8 cf:text-destructive" aria-label={__('Delete field')} disabled={schema.steps.length <= 1}
+                    <Button variant="ghost" size="icon" className="cf:size-8 cf:text-destructive" aria-label={sprintf(__('Delete “%s”'), step.label || step.key)} disabled={schema.steps.length <= 1}
                       onClick={() => void remove(step)}><Trash2 /></Button>
                   </div>
                 )}
@@ -222,40 +261,40 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsContent>
 
         <TabsContent value="endings" className="cf:mt-4">
-          <Endings form={form} siteUrl={api.config.siteUrl} onChange={(next) => edit(() => next)} />
+          <Editable><Endings form={form} siteUrl={api.config.siteUrl} onChange={(next) => edit(() => next)} /></Editable>
         </TabsContent>
 
         <TabsContent value="design" className="cf:mt-4">
           <div className="cf:grid cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_26rem]">
             <div className="cf:flex cf:flex-col cf:gap-4">
-              <PalettePicker form={form} onChange={(next) => edit(() => next)} />
-              <SettingSections form={form} group="design" defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} onChange={(next) => edit(() => next)} />
+              <Editable><PalettePicker form={form} onChange={(next) => edit(() => next)} /></Editable>
+              <Editable><SettingSections form={form} group="design" defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} onChange={(next) => edit(() => next)} /></Editable>
             </div>
             <div className="cf:xl:sticky cf:xl:top-4 cf:xl:self-start"><ChatPreview form={form} config={api.config} /></div>
           </div>
         </TabsContent>
 
         <TabsContent value="settings" className="cf:mt-4">
-          <Tabs defaultValue="general">
+          <Tabs value={settingsTab} onValueChange={setSettingsTab}>
             <TabsList>
-              <TabsTrigger value="general">{__('General')}</TabsTrigger>
-              <TabsTrigger value="privacy">{__('Privacy')}</TabsTrigger>
-              <TabsTrigger value="spam">{__('Spam')}</TabsTrigger>
-              <TabsTrigger value="wording">{__('Texts')}</TabsTrigger>
+              <TabsTrigger value="general">{__('General')}<ProblemMark on={(problem) => problem.part === 'general'} /></TabsTrigger>
+              <TabsTrigger value="privacy">{__('Privacy')}<ProblemMark on={(problem) => problem.part === 'privacy'} /></TabsTrigger>
+              <TabsTrigger value="spam">{__('Spam')}<ProblemMark on={(problem) => problem.part === 'spam'} /></TabsTrigger>
+              <TabsTrigger value="wording">{__('Texts')}<ProblemMark on={(problem) => problem.part === 'wording'} /></TabsTrigger>
             </TabsList>
             {(['general', 'privacy', 'spam'] as const).map((group) => (
               <TabsContent key={group} value={group} className="cf:mt-4">
-                <SettingSections form={form} group={group} defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} onChange={(next) => edit(() => next)} />
+                <Editable><SettingSections form={form} group={group} defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} timezone={api.config.timezone} onChange={(next) => edit(() => next)} /></Editable>
               </TabsContent>
             ))}
             <TabsContent value="wording" className="cf:mt-4">
-              <Wording form={form} locale={api.config.locale} onChange={(next) => edit(() => next)} />
+              <Editable><Wording form={form} locale={api.config.locale} onChange={(next) => edit(() => next)} /></Editable>
             </TabsContent>
           </Tabs>
         </TabsContent>
 
         <TabsContent value="emails" className="cf:mt-4">
-          <Notifications api={api} form={form} siteEmails={siteEmails} onChange={(next) => edit(() => next)} save={() => controller.save()} />
+          <Editable><Notifications api={api} form={form} siteEmails={siteEmails} onChange={(next) => edit(() => next)} save={() => controller.save()} /></Editable>
         </TabsContent>
 
         <TabsContent value="share" className="cf:mt-4">
@@ -267,7 +306,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsContent>
 
         <TabsContent value="logic" className="cf:mt-4">
-          <LogicPanel form={form} onChange={(next) => edit(() => next)} onOpenStep={(id) => { setSelected(id); setTab('build'); }} />
+          <LogicPanel form={form} onChange={(next) => edit(() => next)} onOpenStep={(id) => { select(id); setTab('build'); }} />
         </TabsContent>
       </Tabs>
 
@@ -294,11 +333,12 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setPublishing(false)}>{__('Cancel')}</Button>
-            <Button onClick={() => void publish()} disabled={state.saving}>{state.saving ? __('Publishing…') : form.version > 0 ? __('Publish new version') : __('Publish')}</Button>
+            <Button onClick={() => void publish()} disabled={state.saving || locked}>{state.saving ? __('Publishing…') : form.version > 0 ? __('Publish new version') : __('Publish')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
+    </BuilderState>
   );
 }
 
@@ -322,9 +362,16 @@ function AddField({ available, disabled, onAdd }: { available: string[]; disable
   );
 }
 
-/** Save problems, the edit lock, a revision conflict and validation issues, each with its way out. */
-function Notices({ draft }: { draft: ReturnType<typeof useDraft> }) {
-  const { controller, state } = draft;
+/** The edit lock, a revision conflict, the fields a save was refused for, and other save problems, each with its way out. */
+function Notices({ draft, onShow }: { draft: ReturnType<typeof useDraft>; onShow: (problem: Problem) => void }) {
+  const { controller, state, problems } = draft;
+  // First: while someone else has the form, nothing else can be solved.
+  if (draft.locked) {
+    return (
+      <Banner tone="warning" title={__('Another admin is editing this form')}
+        text={__('You can look around, but not change anything yet. What you typed before is kept. A few minutes after they close the form, you can edit it here again.')} />
+    );
+  }
   if (state.conflict) {
     return (
       <Banner tone="error" title={__('Someone else saved this form')}
@@ -334,14 +381,24 @@ function Notices({ draft }: { draft: ReturnType<typeof useDraft> }) {
       </Banner>
     );
   }
-  if (draft.lockError) return <Banner tone="warning" title={__('Another admin is editing this form')} text={draft.lockError} />;
-  if (state.error) {
+  if (problems.length) {
+    return (
+      <Banner tone="error" title={draft.dirty ? __('The draft was not saved') : __('The form was not published')} text={__('Check the marked fields. What you typed is kept.')}>
+        <ul className="cf:w-full cf:list-disc cf:pl-5 cf:text-sm">
+          {problems.slice(0, 10).map((problem, index) => (
+            <li key={index}>
+              <button type="button" className="cf:text-left cf:font-medium cf:underline cf:underline-offset-4" onClick={() => onShow(problem)}>{problem.where || __('Form')}</button>: {problem.text}
+            </li>
+          ))}
+        </ul>
+      </Banner>
+    );
+  }
+  // Refused values that were changed meanwhile need nothing: the draft is saved again.
+  if (state.error && !state.issues.length) {
     return (
       <Banner tone="error" title={__('The draft was not saved')} text={state.error}>
         <Button variant="outline" size="sm" onClick={() => draft.saveNow()}>{__('Try again')}</Button>
-        {state.issues.length > 0 && (
-          <ul className="cf:mt-2 cf:w-full cf:list-disc cf:pl-5 cf:text-sm">{state.issues.slice(0, 10).map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>
-        )}
       </Banner>
     );
   }

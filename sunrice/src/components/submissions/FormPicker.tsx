@@ -15,7 +15,9 @@ export interface FormOption {
  * A searchable form choice: the newest 100 forms, searched on the server as you type.
  * `allLabel` adds an "All forms" entry (value undefined).
  */
-export function FormPicker({ api, value, label, onChange, allLabel, className }: {
+export function FormPicker({ id, api, value, label, onChange, allLabel, className }: {
+  /** For a visible label; without one the button is named "Form". */
+  id?: string;
   api: AdminApi;
   value: number | undefined;
   /** The chosen form's title when known (it may not be among the loaded ones). */
@@ -35,7 +37,7 @@ export function FormPicker({ api, value, label, onChange, allLabel, className }:
     const timer = window.setTimeout(() => {
       setLoading(true);
       api.request<{ items: FormOption[] }>(`admin/analytics/forms?page=1&search=${encodeURIComponent(search)}`, 'GET', undefined, abort.signal)
-        .then((result) => setForms(result.items))
+        .then((result) => setForms(result.items.map((form) => ({ ...form, title: form.title.trim() || __('Untitled form') }))))
         .catch(() => !abort.signal.aborted && setForms([]))
         .finally(() => !abort.signal.aborted && setLoading(false));
     }, search ? 250 : 0);
@@ -50,7 +52,7 @@ export function FormPicker({ api, value, label, onChange, allLabel, className }:
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" aria-expanded={open} aria-label={__('Form')} className={className ?? 'cf:w-56 cf:justify-between'}>
+        <Button variant="outline" role="combobox" aria-expanded={open} id={id} aria-label={id ? undefined : __('Form')} className={className ?? 'cf:w-56 cf:justify-between'}>
           <span className="cf:truncate">{current}</span>
           <ChevronsUpDown className="cf:opacity-50" />
         </Button>

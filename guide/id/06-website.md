@@ -18,7 +18,7 @@ pengunjung waktu untuk membaca dulu.
 ## Pasang di website
 
 1. **Terbitkan** formulirnya.
-2. Buka **Share**, lalu salin **Embed code**.
+2. Buka **Bagikan**, lalu salin **Embed code**.
 3. Berikan kepada orang yang mengelola website Anda. Cukup satu baris, di halamannya atau di layout yang dipakai semua halaman.
 
 > [!TECHNICAL]
@@ -28,7 +28,7 @@ Ini cukup sekali. Setelahnya, isi formulir dan bahkan halaman tempat tombolnya m
 
 ## Tautan atau kode QR
 
-**Share → Form link** selalu bisa dipakai, tanpa developer. **Download QR code** memberi Anda gambar untuk dicetak.
+**Bagikan → Form link** selalu bisa dipakai, tanpa developer. **Download QR code** memberi Anda gambar untuk dicetak.
 
 Dengan **Prefill answers in the link**, sebagian jawaban sudah terisi, misalnya nama cabang di tautan yang dikirim cabang itu. Pengunjung
 tetap bisa mengubahnya. Jangan pernah menaruh data pribadi di tautan.
@@ -75,4 +75,4 @@ Pengunjung yang pergi di tengah jalan bisa melanjutkan dari jawaban terakhirnya 
 bagian **Sessions and resume**. Matikan **Let visitors continue where they left off** untuk formulir di perangkat yang dipakai bersama,
 misalnya tablet di meja resepsionis.
 
-Di bagian **Limits**, formulir bisa ditutup otomatis pada tanggal tertentu atau setelah sejumlah kiriman.
+Di bagian **Limits**, formulir bisa ditutup otomatis pada tanggal dan jam tertentu atau setelah sejumlah kiriman.

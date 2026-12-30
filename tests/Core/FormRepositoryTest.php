@@ -90,10 +90,13 @@ final class FormRepositoryTest extends TestCase {
 		$result                     = $this->forms->saveDraft( $form->id(), $schema, array(), 1 );
 		$this->assertSame( 'cff_immutable_id', $result->code() );
 		$this->assertSame( 422, $result->status() );
+		$this->assertSame( '/steps/0/key', $result->data()['path'] );
 
 		$schema = self::schema();
 		$schema['steps'][2]['options'][0]['id'] = 'opt_other';
-		$this->assertSame( 'cff_immutable_id', $this->forms->saveDraft( $form->id(), $schema, array(), 1 )->code() );
+		$result                                 = $this->forms->saveDraft( $form->id(), $schema, array(), 1 );
+		$this->assertSame( 'cff_immutable_id', $result->code() );
+		$this->assertSame( '/steps/2/options/0/value', $result->data()['path'] );
 
 		// Remove the "age" step, then try to reuse its ID for a different field.
 		$schema = self::schema();

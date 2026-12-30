@@ -108,16 +108,16 @@ final class FormRepository {
 					}
 					$identity[ $key ] = $entity;
 				}
-				foreach ( $schema['steps'] as $step ) {
+				foreach ( $schema['steps'] as $index => $step ) {
 					$key = 'step:' . $step['key'];
 					if ( isset( $identity[ $key ] ) && $identity[ $key ] !== $step['id'] ) {
-						return Database::error( 'cff_immutable_id', 'Existing field keys must keep their immutable step IDs.', 422, array( 'id' => $identity[ $key ], 'used' => $step['key'] ) );
+						return Database::error( 'cff_immutable_id', 'Existing field keys must keep their immutable step IDs.', 422, array( 'id' => $identity[ $key ], 'used' => $step['key'], 'path' => "/steps/{$index}/key" ) );
 					}
 					$identity[ $key ] = $step['id'];
-					foreach ( $step['options'] ?? array() as $option ) {
+					foreach ( $step['options'] ?? array() as $at => $option ) {
 						$key = 'option:' . $step['id'] . ':' . $option['value'];
 						if ( isset( $identity[ $key ] ) && $identity[ $key ] !== $option['id'] ) {
-							return Database::error( 'cff_immutable_id', 'Existing options must keep their immutable IDs.', 422, array( 'id' => $identity[ $key ], 'used' => $option['value'] ) );
+							return Database::error( 'cff_immutable_id', 'Existing options must keep their immutable IDs.', 422, array( 'id' => $identity[ $key ], 'used' => $option['value'], 'path' => "/steps/{$index}/options/{$at}/value" ) );
 						}
 						$identity[ $key ] = $option['id'];
 					}

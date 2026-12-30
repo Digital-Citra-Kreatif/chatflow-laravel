@@ -1,6 +1,6 @@
 # Desain
 
-Buka **Design** untuk memberi chat warna Anda. Chat di sebelahnya langsung ikut berubah; jawab beberapa pertanyaan supaya semua
+Buka **Tampilan** untuk memberi chat warna Anda. Chat di sebelahnya langsung ikut berubah; jawab beberapa pertanyaan supaya semua
 bagiannya kelihatan.
 
 ![Tab Design dengan chat di sebelahnya](../images/design-id.webp)
