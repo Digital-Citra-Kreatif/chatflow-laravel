@@ -1,7 +1,7 @@
-import { c as x, u as s, b as c, _ as a, a as k, d as u, j as e, r as h, s as v, e as N } from "./urls-oHyMR4Q9.js";
-import { i as w } from "./formIO-Ceqtlcrk.js";
-import { b as F } from "./model-BUHhl-AH.js";
-import { l as T } from "./format-BZTgNY_A.js";
+import { c as x, u as s, b as c, _ as a, a as k, d as u, j as e, r as h, s as N, A as w, e as F } from "./urls-AemMtOzo.js";
+import { i as _ } from "./formIO-CnXdvHoY.js";
+import { b as T } from "./model-CIx0JvBj.js";
+import { l as S } from "./format-BGIouTKl.js";
 const p = {
   name: "file-plus-corner",
   size: 24,
@@ -20,7 +20,7 @@ const p = {
   aliases: ["file-plus-2"]
 };
 p.node;
-const _ = x(p);
+const A = x(p);
 const j = {
   name: "upload",
   size: 24,
@@ -32,22 +32,23 @@ const j = {
 };
 j.node;
 const B = x(j);
-function A({ templates: C, config: d }) {
+function D({ templates: C, config: d }) {
   s.useBreadcrumbs([{ label: a("Forms"), href: c.forms() }, { label: a("New form") }]);
-  const n = k(d), [t, f] = u.useState(null), m = u.useRef(null), l = async (r, i) => {
-    if (!t) {
+  const o = k(d), [i, f] = u.useState(null), m = u.useRef(null), l = async (r, n) => {
+    if (!i) {
       f(r);
       try {
-        const o = await i();
-        h.router.visit(c.form(o.id));
-      } catch (o) {
-        s.toast.error(N(o)), f(null);
+        const t = await n();
+        h.router.visit(c.form(t.id));
+      } catch (t) {
+        const y = t instanceof SyntaxError || t instanceof w && t.code === "cff_invalid_schema";
+        s.toast.error(y ? a("Invalid ChatFlow form file.") : F(t)), f(null);
       }
     }
   }, g = () => l("blank", () => {
-    const r = F(d.defaults);
-    return n.request("admin/forms", "POST", { title: r.title, schema: r.schema, settings: r.settings });
-  }), b = (r) => l(r.id, () => n.request(`admin/templates/${r.id}`, "POST", {})), y = (r) => l("import", async () => w(await r.text(), n));
+    const r = T(d.defaults);
+    return o.request("admin/forms", "POST", { title: r.title, schema: r.schema, settings: r.settings });
+  }), b = (r) => l(r.id, () => o.request(`admin/templates/${r.id}`, "POST", {})), v = (r) => l("import", async () => _(await r.text(), o));
   return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(h.Head, { title: a("New form") }),
     /* @__PURE__ */ e.jsx(
@@ -66,10 +67,10 @@ function A({ templates: C, config: d }) {
         ] }),
         /* @__PURE__ */ e.jsx(s.CardContent, { children: /* @__PURE__ */ e.jsxs(s.Button, { onClick: () => {
           g();
-        }, disabled: t !== null, children: [
-          /* @__PURE__ */ e.jsx(_, {}),
+        }, disabled: i !== null, children: [
+          /* @__PURE__ */ e.jsx(A, {}),
           " ",
-          t === "blank" ? a("Creating…") : a("Start blank")
+          i === "blank" ? a("Creating…") : a("Start blank")
         ] }) })
       ] }),
       /* @__PURE__ */ e.jsxs(s.Card, { children: [
@@ -79,23 +80,23 @@ function A({ templates: C, config: d }) {
         ] }),
         /* @__PURE__ */ e.jsxs(s.CardContent, { children: [
           /* @__PURE__ */ e.jsx(
-            "input",
+            s.Input,
             {
               ref: m,
               type: "file",
               accept: ".json,application/json",
-              className: "cf:sr-only",
+              hidden: !0,
               "aria-label": a("Form JSON file"),
               onChange: (r) => {
-                const i = r.currentTarget.files?.[0];
-                r.currentTarget.value = "", i && y(i);
+                const n = r.currentTarget.files?.[0];
+                r.currentTarget.value = "", n && v(n);
               }
             }
           ),
-          /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", onClick: () => m.current?.click(), disabled: t !== null, children: [
+          /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", onClick: () => m.current?.click(), disabled: i !== null, children: [
             /* @__PURE__ */ e.jsx(B, {}),
             " ",
-            t === "import" ? a("Importing…") : a("Choose a file")
+            i === "import" ? a("Importing…") : a("Choose a file")
           ] })
         ] })
       ] })
@@ -108,7 +109,7 @@ function A({ templates: C, config: d }) {
           /* @__PURE__ */ e.jsx(s.CardDescription, { children: r.description })
         ] }),
         /* @__PURE__ */ e.jsxs(s.CardContent, { className: "cf:mt-auto cf:flex cf:items-center cf:justify-between cf:gap-2", children: [
-          /* @__PURE__ */ e.jsx(s.Badge, { variant: "outline", children: T(r.locale) }),
+          /* @__PURE__ */ e.jsx(s.Badge, { variant: "outline", children: S(r.locale) }),
           /* @__PURE__ */ e.jsx(
             s.Button,
             {
@@ -116,9 +117,9 @@ function A({ templates: C, config: d }) {
               onClick: () => {
                 b(r);
               },
-              disabled: t !== null,
-              "aria-label": v(a("Use template: %s"), r.title),
-              children: t === r.id ? a("Creating…") : a("Use template")
+              disabled: i !== null,
+              "aria-label": N(a("Use template: %s"), r.title),
+              children: i === r.id ? a("Creating…") : a("Use template")
             }
           )
         ] })
@@ -127,5 +128,5 @@ function A({ templates: C, config: d }) {
   ] });
 }
 export {
-  A as default
+  D as default
 };
