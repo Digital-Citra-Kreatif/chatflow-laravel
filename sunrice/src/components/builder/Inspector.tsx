@@ -1,14 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import {
-  Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  SortableHandle, SortableList, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
+  Button, CollapsibleCard, CollapsibleCardGroup, Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  SortableHandle, SortableList, Switch, Textarea,
 } from '@imajiner/admin-sdk/ui';
 import { Plus, Trash2 } from 'lucide-react';
 import type { FormSchema, Option, Step } from '@chatflow/builder/api';
 import { withStepMessages } from '@chatflow/builder/labels';
 import { conditionReferences, makeOption, uniqueOptionValue, withShowIf } from '@chatflow/builder/model';
 import { CommitInput } from '@/components/builder/CommitInput';
-import { Editable, Marked, ProblemMark } from '@/components/builder/fields';
+import { BuilderState, Editable, Marked } from '@/components/builder/fields';
 import { ConditionGroup, RuleEditor } from '@/components/builder/RuleEditor';
 import { SettingField } from '@/components/builder/SettingField';
 import { acceptsInput, fieldTypeLabel, settingsFor } from '@/lib/fieldTypes';
@@ -19,10 +19,8 @@ const KEY = /^[a-z][a-z0-9_]{0,63}$/;
 const MAX_OPTIONS = 200;
 
 /** Edits one step: what the bot says, the question's settings, its validation and advanced options. */
-export function Inspector({ step, tab, onTab, schema, reservedValues, onChange, onRenameKey, onRenameOption, actions }: {
+export function Inspector({ step, schema, reservedValues, onChange, onRenameKey, onRenameOption, actions }: {
   step: Step;
-  tab: string;
-  onTab: (tab: string) => void;
   schema: FormSchema;
   /** Stored values this step's options have used before (kept unique across renames). */
   reservedValues: string[];
@@ -36,91 +34,78 @@ export function Inspector({ step, tab, onTab, schema, reservedValues, onChange, 
   const input = acceptsInput(step.type);
   const validation = settingsFor(step.type, 'validation');
   const at = `schema.steps.${step.id}`;
-  const mark = (part: string) => <ProblemMark on={(problem) => problem.stepId === step.id && problem.part === part} />;
+  const { problems } = useContext(BuilderState);
+  const card = (part: string) => ({
+    storageKey: `chatflow:question:${part}`,
+    titleClassName: 'cf:text-base',
+    contentClassName: 'cf:flex cf:flex-col cf:gap-4',
+    defaultOpen: part === 'content',
+    hasErrors: problems.some((problem) => problem.stepId === step.id && problem.part === part),
+  });
+  const rules = (step.logic?.length ?? 0) + (step.showIf ? 1 : 0);
 
   return (
-    <Card className="cf:gap-4">
-      <CardHeader className="cf:flex cf:flex-row cf:items-start cf:justify-between cf:gap-2">
-        <div className="cf:min-w-0">
-          <CardTitle className="cf:truncate">{step.label || step.key}</CardTitle>
-          <p className="cf:text-xs cf:text-muted-foreground">{fieldTypeLabel(step.type)}</p>
-          <Marked path={`${at}.type`} />
-        </div>
-        <Editable>{actions}</Editable>
-      </CardHeader>
-      <CardContent>
-        <Tabs value={tab} onValueChange={onTab}>
-          <TabsList className="cf:justify-start!">
-            <TabsTrigger value="content">{__('Content')}{mark('content')}</TabsTrigger>
-            {validation.length > 0 && <TabsTrigger value="validation">{__('Validation')}{mark('validation')}</TabsTrigger>}
-            <TabsTrigger value="logic">{__('Rules')}{(step.logic?.length ?? 0) + (step.showIf ? 1 : 0) ? ` · ${(step.logic?.length ?? 0) + (step.showIf ? 1 : 0)}` : ''}{mark('logic')}</TabsTrigger>
-            <TabsTrigger value="advanced">{__('Advanced')}{mark('advanced')}</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="logic" className="cf:mt-4 cf:flex cf:flex-col cf:gap-3">
-            <Editable>
-            <ShowIf step={step} schema={schema} onChange={onChange} />
-            <h3 className="cf:mt-2 cf:text-sm cf:font-medium">{__('After the answer')}</h3>
-            <p className="cf:text-xs cf:text-muted-foreground">{__('Rules run after this question is answered, in order. A choice can also lead somewhere on its own (Content → option → More).')}</p>
-            <RuleEditor at={`${at}.logic`} schema={schema} rules={step.logic ?? []} after={step.id} onChange={(logic) => onChange({ ...step, logic })} />
-            </Editable>
-          </TabsContent>
-
-          <TabsContent value="content" className="cf:mt-4 cf:flex cf:flex-col cf:gap-4">
-            <Editable>
-            <Messages step={step} onChange={onChange} />
-            {input && (
-              <div className="cf:flex cf:items-center cf:justify-between">
-                <Label htmlFor={`cf-required-${step.id}`}>{__('Required')}</Label>
-                <Switch id={`cf-required-${step.id}`} checked={step.required || step.type === 'consent'} disabled={step.type === 'consent'}
-                  onCheckedChange={(required: boolean) => onChange({ ...step, required })} />
-              </div>
-            )}
-            {settingsFor(step.type, 'content').map((setting) => <SettingField key={setting.path} at={at} target={step} setting={setting} onChange={onChange} />)}
-            {(step.type === 'single_choice' || step.type === 'multi_choice') && (
-              <Options step={step} schema={schema} reservedValues={reservedValues} onChange={onChange} onRenameOption={onRenameOption} />
-            )}
-            {['rating', 'scale', 'nps'].includes(step.type) && (
-              <p className="cf:text-xs cf:text-muted-foreground">{__('Rating: 1–5, scale: 1–10, NPS: 0–10. Answers are stored as numbers.')}</p>
-            )}
-            </Editable>
-          </TabsContent>
-
-          {validation.length > 0 && (
-            <TabsContent value="validation" className="cf:mt-4 cf:flex cf:flex-col cf:gap-4">
-              <Editable>{validation.map((setting) => <SettingField key={`${setting.path}-${setting.label}`} at={at} target={step} setting={setting} onChange={onChange} />)}</Editable>
-            </TabsContent>
-          )}
-
-          <TabsContent value="advanced" className="cf:mt-4 cf:flex cf:flex-col cf:gap-4">
-            <Editable>
-            <div className="cf:flex cf:flex-col cf:gap-1.5">
-              <Label htmlFor={`cf-label-${step.id}`}>{__('Label')}</Label>
-              <Marked path={`${at}.label`}>
-                {(field) => (
-                  <>
-                    <Input id={`cf-label-${step.id}`} {...field} value={step.label} onChange={(event: React.ChangeEvent<HTMLInputElement>) => onChange({ ...step, label: event.target.value })} />
-                    <p className="cf:text-xs cf:text-muted-foreground">{__('How the question is named in the inbox, exports and emails. Follows the first message until you change it.')}</p>
-                  </>
-                )}
-              </Marked>
+    <CollapsibleCardGroup className="cf:gap-6">
+      <CollapsibleCard {...card('content')} title={step.label || step.key} description={fieldTypeLabel(step.type)} headerAction={<Editable>{actions}</Editable>}>
+        <Marked path={`${at}.type`} />
+        <Editable>
+          <Messages step={step} onChange={onChange} />
+          {input && (
+            <div className="cf:flex cf:items-center cf:gap-3">
+              <Switch id={`cf-required-${step.id}`} checked={step.required || step.type === 'consent'} disabled={step.type === 'consent'}
+                onCheckedChange={(required: boolean) => onChange({ ...step, required })} />
+              <Label htmlFor={`cf-required-${step.id}`}>{__('Required')}</Label>
             </div>
-            <CommitInput
-              label={__('Field key')}
-              path={`${at}.key`}
-              value={step.key}
-              onCommit={onRenameKey}
-              validate={(key) => !KEY.test(key)
-                ? __('Start with a lowercase letter; use only lowercase letters, numbers and underscores (64 max).')
-                : schema.steps.some((item) => item.id !== step.id && item.key === key) ? __('Another field already uses this key.') : ''}
-              help={__('Applied when you leave the field. Rules, merge tags, formulas and notifications that use the old key are updated.')}
-            />
-            {settingsFor(step.type, 'advanced').map((setting) => <SettingField key={setting.path} at={at} target={step} setting={setting} onChange={onChange} />)}
-            </Editable>
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+          )}
+          {settingsFor(step.type, 'content').map((setting) => <SettingField key={setting.path} at={at} target={step} setting={setting} onChange={onChange} />)}
+          {(step.type === 'single_choice' || step.type === 'multi_choice') && (
+            <Options step={step} schema={schema} reservedValues={reservedValues} onChange={onChange} onRenameOption={onRenameOption} />
+          )}
+          {['rating', 'scale', 'nps'].includes(step.type) && (
+            <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('Rating: 1–5, scale: 1–10, NPS: 0–10. Answers are stored as numbers.')}</p>
+          )}
+        </Editable>
+      </CollapsibleCard>
+      {validation.length > 0 && (
+        <CollapsibleCard {...card('validation')} title={__('Validation')}>
+          <Editable>{validation.map((setting) => <SettingField key={`${setting.path}-${setting.label}`} at={at} target={step} setting={setting} onChange={onChange} />)}</Editable>
+        </CollapsibleCard>
+      )}
+      <CollapsibleCard {...card('logic')} title={rules ? `${__('Rules')} · ${rules}` : __('Rules')}>
+        <Editable>
+          <ShowIf step={step} schema={schema} onChange={onChange} />
+          <h3 className="cf:mt-2 cf:text-sm cf:font-medium">{__('After the answer')}</h3>
+          <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('Rules run after this question is answered, in order. A choice can also lead somewhere on its own (option → More).')}</p>
+          <RuleEditor at={`${at}.logic`} schema={schema} rules={step.logic ?? []} after={step.id} onChange={(logic) => onChange({ ...step, logic })} />
+        </Editable>
+      </CollapsibleCard>
+      <CollapsibleCard {...card('advanced')} title={__('Advanced')}>
+        <Editable>
+          <div className="cf:flex cf:flex-col cf:gap-1.5">
+            <Label htmlFor={`cf-label-${step.id}`}>{__('Label')}</Label>
+            <Marked path={`${at}.label`}>
+              {(field) => (
+                <>
+                  <Input id={`cf-label-${step.id}`} {...field} value={step.label} onChange={(event: React.ChangeEvent<HTMLInputElement>) => onChange({ ...step, label: event.target.value })} />
+                  <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('How the question is named in the inbox, exports and emails. Follows the first message until you change it.')}</p>
+                </>
+              )}
+            </Marked>
+          </div>
+          <CommitInput
+            label={__('Field key')}
+            path={`${at}.key`}
+            value={step.key}
+            onCommit={onRenameKey}
+            validate={(key) => !KEY.test(key)
+              ? __('Start with a lowercase letter; use only lowercase letters, numbers and underscores (64 max).')
+              : schema.steps.some((item) => item.id !== step.id && item.key === key) ? __('Another field already uses this key.') : ''}
+            help={__('Applied when you leave the field. Rules, merge tags, formulas and notifications that use the old key are updated.')}
+          />
+          {settingsFor(step.type, 'advanced').map((setting) => <SettingField key={setting.path} at={at} target={step} setting={setting} onChange={onChange} />)}
+        </Editable>
+      </CollapsibleCard>
+    </CollapsibleCardGroup>
   );
 }
 
@@ -134,14 +119,14 @@ function ShowIf({ step, schema, onChange }: { step: Step; schema: FormSchema; on
   const set = (showIf: Step['showIf'] | null) => onChange(withShowIf(step, showIf));
   return (
     <div className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-3">
-      <div className="cf:flex cf:items-center cf:justify-between cf:gap-3">
-        <Label htmlFor={`cf-show-if-${step.id}`}>{__('Show this question only if…')}</Label>
+      <div className="cf:flex cf:items-center cf:gap-3">
         <Switch id={`cf-show-if-${step.id}`} checked={Boolean(step.showIf)} disabled={!step.showIf && !near}
           onCheckedChange={(on: boolean) => set(on ? { all: [newPredicate(earlier, near)] } : null)} />
+        <Label htmlFor={`cf-show-if-${step.id}`}>{__('Show this question only if…')}</Label>
       </div>
       {step.showIf
         ? <ConditionGroup at={`schema.steps.${step.id}.showIf`} schema={earlier} value={step.showIf} near={near} onChange={(next) => set(isPredicate(next) || ('any' in next ? next.any : next.all).length ? next : null)} />
-        : <p className="cf:text-xs cf:text-muted-foreground">{near ? __('Off: every visitor who gets here is asked.') : __('Add a question before this one to use its answer here.')}</p>}
+        : <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{near ? __('Off: every visitor who gets here is asked.') : __('Add a question before this one to use its answer here.')}</p>}
     </div>
   );
 }
@@ -170,7 +155,7 @@ function Messages({ step, onChange }: { step: Step; onChange: (step: Step) => vo
         </div>
       ))}
       <div className="cf:flex cf:items-center cf:justify-between cf:gap-2">
-        <p className="cf:text-xs cf:text-muted-foreground">{__('Use {{field_key}} to repeat an earlier answer.')}</p>
+        <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('Use {{field_key}} to repeat an earlier answer.')}</p>
         <Button variant="outline" size="sm" disabled={step.messages.length >= 20} onClick={() => set([...step.messages, ''])}><Plus /> {__('Add message')}</Button>
       </div>
     </div>
@@ -291,7 +276,7 @@ function OptionPath({ option, step, schema, onChange }: { option: Option; step: 
   const simple = only && 'all' in only.if && only.if.all.length === 0 && only.then.action === 'jump' ? only.then.to : '';
   const at = `schema.steps.${step.id}.options.${option.id}.logic`;
   if (logic.length && !simple) {
-    return <><p className="cf:text-xs cf:text-muted-foreground">{sprintf(__('This choice has %d rules of its own.'), logic.length)}</p><Marked path={at} /></>;
+    return <><p className="cf:text-[0.8125rem] cf:text-muted-foreground">{sprintf(__('This choice has %d rules of its own.'), logic.length)}</p><Marked path={at} /></>;
   }
   const later = schema.steps.slice(schema.steps.findIndex((item) => item.id === step.id) + 1);
   return (

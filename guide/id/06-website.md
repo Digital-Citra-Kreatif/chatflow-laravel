@@ -2,7 +2,7 @@
 
 ## Empat cara menampilkannya
 
-Pilih **Cara menampilkan** di **Pengaturan → Umum**:
+Pilih **Cara menampilkan** di **Pengaturan → Tempat tampil**:
 
 | Cara menampilkan | Cocok untuk |
 | --- | --- |
@@ -35,7 +35,7 @@ tetap bisa mengubahnya. Jangan pernah menaruh data pribadi di tautan.
 
 ## Tampil di: pilih halamannya
 
-Tombol chat atau pop-up biasanya muncul di semua halaman. Untuk mengubahnya, buka **Pengaturan → Umum**, lalu cari **Tampil di**:
+Tombol chat atau pop-up biasanya muncul di semua halaman. Untuk mengubahnya, buka **Pengaturan**, lalu cari **Tampil di**:
 
 - **Semua halaman**
 - **Halaman tertentu saja**: hanya halaman yang Anda tulis.
@@ -71,7 +71,7 @@ Klik **Terbitkan** supaya perubahannya berlaku.
 
 ## Melanjutkan nanti
 
-Pengunjung yang pergi di tengah jalan bisa melanjutkan dari jawaban terakhirnya sampai 30 hari. Pengaturannya ada di **Pengaturan → Umum**,
+Pengunjung yang pergi di tengah jalan bisa melanjutkan dari jawaban terakhirnya sampai 30 hari. Pengaturannya ada di **Pengaturan**,
 bagian **Sesi dan lanjutan**. Matikan **Pengunjung bisa melanjutkan yang belum selesai** untuk formulir di perangkat yang dipakai bersama,
 misalnya tablet di meja resepsionis.
 

@@ -1,6 +1,6 @@
 # Spam protection
 
-Every form starts with three quiet checks. A form can change them under Settings → Spam; the site's defaults are under
+Every form starts with three quiet checks. A form can change them under Settings → Spam protection; the site's defaults are under
 `defaults.spam`, and in the Sunrice panel under Settings → ChatFlow.
 
 | Key | Default | |
@@ -21,7 +21,7 @@ Off by default.
 1. Create a widget in the Cloudflare dashboard.
 2. Enter its site key and secret key under Settings → ChatFlow in the Sunrice panel (the secret is stored encrypted), or in
    `.env` as `CHATFLOW_TURNSTILE_SITE_KEY` and `CHATFLOW_TURNSTILE_SECRET_KEY`.
-3. Turn it on for a form under Settings → Spam, or for every form that doesn't choose for itself with
+3. Turn it on for a form under Settings → Spam protection, or for every form that doesn't choose for itself with
    `'captcha' => 'turnstile'` under `defaults.spam`.
 
 The check runs when the visitor sends the form, and the server confirms it with Cloudflare first. If it fails or can't load,

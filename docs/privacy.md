@@ -13,7 +13,7 @@ has a column for each.
 | `privacy.waitForConsent` | `false` | [Wait for consent](#only-with-consent). |
 | `tracking.days` | `30` | How long the browser remembers a visitor's first page and campaign, 1 to 90 days. |
 
-The first four can be set per form, under Settings → Privacy. Whatever you choose:
+The first four can be set per form, under Settings → Privacy and retention. Whatever you choose:
 
 - `storeMeta` off means none of this is stored, the IP address and device included.
 - Nothing is stored for a visitor who sends Global Privacy Control.
@@ -34,7 +34,7 @@ Until then the form works as usual and the details stay empty.
 
 ## Retention
 
-Off by default: submissions stay until someone deletes them. Site-wide, or per form under Settings → Privacy:
+Off by default: submissions stay until someone deletes them. Site-wide, or per form under Settings → Privacy and retention:
 
 | Key under `defaults` | Default | |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ keeps its own setting.
 
 With "Let visitors continue where they left off" on, the browser's local storage holds the unfinished answers, and a cookie
 (`cff_s_{form id}`) the key to the session. Both go when the chat is sent, started over or expired. On shared computers, turn it off, or switch
-on the notice that tells visitors about it (Settings → General → Sessions and resume).
+on the notice that tells visitors about it (Settings → Sessions and resume).
 
 The first page and campaign are kept in local storage (`cff_ft`) under the rules above. Inter, Roboto and Open Sans load from
 Google Fonts when a form's design uses them; the default font makes no outside request. Cloudflare Turnstile loads from Cloudflare.

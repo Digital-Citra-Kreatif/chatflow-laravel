@@ -80,6 +80,24 @@ export const CollapsibleCard = m.CollapsibleCard as ComponentType<{
     children: ReactNode;
 }>;
 
+/**
+ * A colour as "#1e66f5": a picker, the code to type or paste, and a sample
+ * of text on it. Empty means none. While someone types, `onChange` gives
+ * what they typed so far: check it on the server. Its label is a
+ * <Label htmlFor={id}>, its error your own text under it, with `invalid`.
+ */
+export const ColorInput = m.ColorInput as ComponentType<{
+    id?: string;
+    value: string | null;
+    onChange: (value: string) => void;
+    disabled?: boolean;
+    invalid?: boolean;
+    required?: boolean;
+    placeholder?: string;
+    'aria-describedby'?: string;
+    className?: string;
+}>;
+
 /** The panel's command list (a filterable list of items with a search box), for comboboxes and pickers. */
 export const Command = m.Command as AnyComponent;
 export const CommandEmpty = m.CommandEmpty as AnyComponent;
@@ -92,6 +110,7 @@ export const CommandSeparator = m.CommandSeparator as AnyComponent;
 /**
  * A calendar in a popover, with a time input when `withTime`. The value is
  * what a native date input gives: "2026-10-19", or "2026-10-19T14:30".
+ * `aria-describedby`: the ids of its help and its error.
  */
 export const DatePicker = m.DatePicker as ComponentType<{
     id?: string;
@@ -102,9 +121,24 @@ export const DatePicker = m.DatePicker as ComponentType<{
     invalid?: boolean;
     required?: boolean;
     placeholder?: string;
+    'aria-describedby'?: string;
     className?: string;
 }>;
+
+/**
+ * A dialog. One with fields says when something was typed or changed in it,
+ * with `dirty`, and has its Cancel in a DialogClose: Esc, a click outside,
+ * the × and Cancel then ask "Discard what you typed?" before it closes.
+ *
+ *     <Dialog open={open} onOpenChange={setOpen} dirty={form.isDirty}>
+ *         …
+ *         <DialogClose asChild><Button variant="outline">{t('Cancel')}</Button></DialogClose>
+ *
+ * `dirty` needs `open` and `onOpenChange`. Closing it yourself, such as
+ * after saving, doesn't ask.
+ */
 export const Dialog = m.Dialog as AnyComponent;
+export const DialogClose = m.DialogClose as AnyComponent;
 export const DialogContent = m.DialogContent as AnyComponent;
 export const DialogDescription = m.DialogDescription as AnyComponent;
 export const DialogFooter = m.DialogFooter as AnyComponent;
@@ -320,6 +354,9 @@ export const PageHeader = m.PageHeader as ComponentType<{
     className?: string;
 }>;
 
+/** A button of the rich text editor's toolbar that `hideTools` can leave out (images have `images`). */
+export type RichTextTool = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'h2' | 'h3' | 'bulletList' | 'orderedList' | 'quote' | 'divider' | 'link';
+
 /**
  * The panel's rich text editor (TipTap): headings, lists, quotes, code,
  * links and, with `images` (the default), media library images. Its code
@@ -338,6 +375,11 @@ export const RichTextEditor = m.RichTextEditor as ComponentType<{
     images?: boolean;
     /** The image styles to offer in an image's toolbar ({class, label}; the CMS's and RichText's fields carry them as `imageStyles`). */
     imageStyles?: { class: string; label: string }[];
+    /**
+     * Buttons to leave out of the toolbar, when your server doesn't keep what they make: `['link', 'divider']`.
+     * Only the buttons: what the text holds already, or someone pastes, is your server's to clean.
+     */
+    hideTools?: RichTextTool[];
     /** Enable audience tools when the panel supplies roles. */
     audienceControls?: boolean;
     disabled?: boolean;
@@ -503,8 +545,9 @@ export const useTablePreferences = m.useTablePreferences as (key: string, initia
 };
 
 /**
- * Guards a form with unsaved edits: asks before leaving the page and saves
- * on Ctrl/Cmd+S. useUnsavedChanges(form.isDirty, () => form.put(url)).
+ * Guards a form with unsaved edits: asks before leaving the page, with a
+ * link or the browser's Back, and saves on Ctrl/Cmd+S.
+ * useUnsavedChanges(form.isDirty, () => form.put(url)).
  */
 export const useUnsavedChanges = m.useUnsavedChanges as (dirty: boolean, onSave?: () => void) => void;
 

@@ -320,7 +320,7 @@ function UnsentEmails({ api, revision, onShow }: { api: ReturnType<typeof useAdm
   if (!summary.failed && !summary.retrying) return null;
   const row = 'cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-x-4 cf:gap-y-2';
   return (
-    <div role="status" className={`cf:flex cf:flex-col cf:gap-2 cf:rounded-lg cf:border cf:p-4 cf:text-sm ${summary.failed ? 'cf:border-destructive/50 cf:bg-destructive/5' : 'cf:border-amber-500/50 cf:bg-amber-500/5'}`}>
+    <div role="status" className={`cf:flex cf:flex-col cf:gap-2 cf:rounded-lg cf:border cf:p-3 cf:text-sm ${summary.failed ? 'cf:border-destructive cf:text-destructive' : 'cf:border-amber-500/40 cf:bg-amber-500/10'}`}>
       {summary.failed > 0 && (
         <div className={row}>
           <span>{sprintf(__('Submissions with an email that could not be sent in the last %1$d days: %2$d.'), summary.days, summary.failed)}</span>

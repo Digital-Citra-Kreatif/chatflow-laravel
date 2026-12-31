@@ -29,6 +29,6 @@ In the messaging style, start with one of the **Palettes**: they are matched, li
 
 ## The chat's own words
 
-**Settings → Texts** has every button and notice, such as "Continue" and "Please answer this question." Fill in only what you
-want to change. **Language of built-in texts** under **Settings → General** switches them all between English and Indonesian. It
+**Settings → Chat texts** has every button and notice, such as "Continue" and "Please answer this question." Fill in only what you
+want to change. **Language of built-in texts** under **Settings → Where it shows** switches them all between English and Indonesian. It
 doesn't translate your questions: make a form for each language.

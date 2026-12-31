@@ -1,7 +1,7 @@
 # Rules: a different chat for each answer
 
-Without rules everyone gets the same questions in the same order. With rules, a chat only asks what matters. Rules are on the
-**Rules** tab of a question. **Logic** shows all of them together in plain words, and warns about problems.
+Without rules everyone gets the same questions in the same order. With rules, a chat only asks what matters. Open the
+**Rules** card for a question. **Logic** shows all of them together in plain words, and warns about problems.
 
 ## Ask a question only when it matters
 

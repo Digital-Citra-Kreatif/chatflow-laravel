@@ -2,7 +2,7 @@
 
 ## Four ways to show it
 
-Choose the **Display mode** under **Settings → General**:
+Choose the **Display mode** under **Settings → Where it shows**:
 
 | Display mode | Good for |
 | --- | --- |
@@ -34,7 +34,7 @@ branch. Visitors can change them. Never put personal details in a link.
 
 ## Show on: choose the pages
 
-A chat button or pop-up normally shows on every page. To change that, open **Settings → General** and find **Show on**:
+A chat button or pop-up normally shows on every page. To change that, open **Settings → Where it shows** and find **Show on**:
 
 - **All pages**
 - **Only these pages**: just the ones you list.
@@ -70,7 +70,7 @@ A phone number (`tel:+6281234567890`), an email address (`mailto:hello@example.c
 
 ## Coming back later
 
-Visitors who leave halfway can carry on where they were, for 30 days. **Settings → General** has the choices under **Sessions and
+Visitors who leave halfway can carry on where they were, for 30 days. **Settings** has the choices under **Sessions and
 resume**. Switch off **Let visitors continue where they left off** for forms on a shared computer, such as a tablet at your desk.
 
 Under **Limits** a form can close by itself, on a date and time or after a number of submissions.

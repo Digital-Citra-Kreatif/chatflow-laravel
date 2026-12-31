@@ -2,6 +2,17 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+### Changed
+
+- The Sunrice builder groups question options and settings in folding cards. It uses the panel calendar for dates and closing times.
+  Builder and submission links now remember the open tab.
+- Template descriptions, server errors and spam limits follow the Indonesian panel language.
+
+The optional panel integration needs `sunrice/admin` 0.8.33 or later. Republish the assets with
+`php artisan vendor:publish --tag=chatflow-assets --force` and `php artisan sunrice:assets` after upgrading.
+
 ## 0.3.2 (2026-12-31)
 
 No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run

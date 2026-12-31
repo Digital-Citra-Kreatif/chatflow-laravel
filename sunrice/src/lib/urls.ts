@@ -1,3 +1,4 @@
+import { router, usePage } from '@inertiajs/react';
 import { adminUrl } from '@imajiner/admin-sdk';
 
 /** Panel addresses of ChatFlow's pages. */
@@ -17,4 +18,16 @@ export function withQuery(base: string, query: Record<string, string | number | 
   }
   const search = params.toString();
   return search ? `${base}?${search}` : base;
+}
+
+/** Replace just this view, keeping the draft, scroll position and inbox return address. */
+export function usePageTab(first: string, others: string[]) {
+  const url = new URL(usePage().url, window.location.origin);
+  const value = url.searchParams.get('tab') ?? '';
+  const onValueChange = (tab: string) => {
+    if (tab === first) url.searchParams.delete('tab');
+    else url.searchParams.set('tab', tab);
+    router.replace({ url: url.pathname + url.search + url.hash, preserveState: true, preserveScroll: true });
+  };
+  return { value: others.includes(value) ? value : first, onValueChange };
 }

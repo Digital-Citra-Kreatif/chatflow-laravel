@@ -64,6 +64,8 @@ test('panel inbox: filter, read, annotate, export, trash', async ({ page, reques
   await page.getByRole('button', { name: 'Star', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Starred' })).toBeVisible();
   await page.getByRole('tab', { name: 'Conversation' }).click();
+  await expect(page).toHaveURL(/tab=conversation/);
+  await page.reload();
   await expect(page.getByText('What should we call you?')).toBeVisible();
 
   // Back keeps the inbox's filters.

@@ -29,6 +29,6 @@ kalau perlu. **Aksen (tombol, tautan)** paling terlihat: pakai warna merek Anda,
 
 ## Teks bawaan chat
 
-**Pengaturan → Teks** berisi semua tombol dan pemberitahuan, seperti "Lanjut" dan "Mohon jawab pertanyaan ini." Isi hanya yang ingin Anda
-ganti. **Bahasa teks bawaan** di **Pengaturan → Umum** mengganti semuanya sekaligus antara bahasa Inggris dan Indonesia.
+**Pengaturan → Teks chat** berisi semua tombol dan pemberitahuan, seperti "Lanjut" dan "Mohon jawab pertanyaan ini." Isi hanya yang ingin Anda
+ganti. **Bahasa teks bawaan** di **Pengaturan → Tempat tampil** mengganti semuanya sekaligus antara bahasa Inggris dan Indonesia.
 Pertanyaan Anda sendiri tidak ikut diterjemahkan: buat satu formulir untuk tiap bahasa.

@@ -90,7 +90,7 @@ export function ConditionGroup({ at, schema, value, onChange, near, depth = 0 }:
         <Button variant="ghost" size="sm" onClick={() => set([...items, newPredicate(schema, near)])}><Plus /> {__('Condition')}</Button>
         {depth < 2 && <Button variant="ghost" size="sm" onClick={() => set([...items, { any: [newPredicate(schema, near)] }])}><Plus /> {__('Group')}</Button>}
       </div>
-      {!items.length && <p className="cf:text-xs cf:text-muted-foreground">{__('No conditions: the rule always applies.')}</p>}
+      {!items.length && <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('No conditions: the rule always applies.')}</p>}
     </div>
   );
 }

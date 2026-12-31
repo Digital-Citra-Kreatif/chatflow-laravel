@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {
-  Badge, Button, Card, CardContent, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Badge, Button, Card, CardContent, CollapsibleCardGroup, Skeleton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
   formatTime, Input, Label, PageHeader, SortableHandle, SortableList, Tabs, TabsContent, TabsList, TabsTrigger, toast, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
@@ -24,7 +24,7 @@ import { useDraft } from '@/lib/draft';
 import { fieldTypeLabel, paletteGroups } from '@/lib/fieldTypes';
 import { __, sprintf } from '@/lib/i18n';
 import { failureText, tabLabel, type Problem, type Tab } from '@/lib/problems';
-import { urls } from '@/lib/urls';
+import { urls, usePageTab } from '@/lib/urls';
 
 const MAX_STEPS = 500;
 
@@ -52,7 +52,13 @@ export default function Builder({ formId, title, config, siteEmails }: Props) {
       <div className="cf:flex cf:flex-col cf:gap-6">
         <Head title={title || __('Untitled form')} />
         <PageHeader title={title || __('Untitled form')} back={{ href: urls.forms(), label: __('Forms') }} />
-        <p className={error ? 'cf:text-sm cf:text-destructive' : 'cf:text-sm cf:text-muted-foreground'} role={error ? 'alert' : 'status'}>{error || __('Loading…')}</p>
+        {error ? <p role="alert" className="cf:rounded-lg cf:border cf:border-destructive cf:p-3 cf:text-sm cf:text-destructive">{error}</p> : (
+          <div role="status" aria-label={__('Loading…')} className="cf:grid cf:gap-6">
+            <Skeleton className="cf:h-10 cf:w-full cf:max-w-md" />
+            <Skeleton className="cf:h-10 cf:w-full cf:max-w-2xl" />
+            <Skeleton className="cf:h-64 cf:w-full" />
+          </div>
+        )}
       </div>
     );
   }
@@ -68,38 +74,26 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
   const [confirm, confirmDialog] = useConfirm();
   const [selected, setSelected] = useState(schema.steps[0]?.id ?? '');
   const [publishing, setPublishing] = useState(false);
-  const [tab, setTab] = useState('build');
-  const [settingsTab, setSettingsTab] = useState('general');
-  // The open tab of the selected question; another question starts at its content.
-  const [stepTab, setStepTab] = useState('content');
+  const tabs = usePageTab('build', ['endings', 'logic', 'design', 'settings', 'emails', 'share', 'preview']);
   const [target, setTarget] = useState<Problem | null>(null);
   const [live, setLive] = useState<FormDTO | null>(null);
   const step = schema.steps.find((item) => item.id === selected);
 
-  const select = (id: string) => {
-    setSelected(id);
-    setStepTab('content');
-  };
-
   const showProblem = (problem: Problem) => {
-    if (problem.tab) setTab(problem.tab);
-    if (problem.tab === 'settings') setSettingsTab(problem.part);
-    if (problem.stepId) {
-      setSelected(problem.stepId);
-      setStepTab(problem.part);
-    }
+    if (problem.tab && problem.tab !== tabs.value) tabs.onValueChange(problem.tab);
+    if (problem.stepId) setSelected(problem.stepId);
     setTarget(problem);
   };
 
   // Once the tab with the field is on the page.
   useEffect(() => {
-    if (!target) return;
+    if (!target || (target.tab && target.tab !== tabs.value)) return;
     const frame = requestAnimationFrame(() => {
       focusProblem(target.path);
       setTarget(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [target]);
+  }, [target, tabs.value]);
 
   // Keep a step selected when the selected one goes away (deleted, undone).
   useEffect(() => {
@@ -124,7 +118,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
     const at = schema.steps.findIndex((item) => item.id === selected);
     const steps = at >= 0 ? [...schema.steps.slice(0, at + 1), next, ...schema.steps.slice(at + 1)] : [...schema.steps, next];
     setSchema({ ...schema, steps: steps as FormSchema['steps'] });
-    select(next.id);
+    setSelected(next.id);
   };
 
   const add = (type: string) => insertAfterSelected(makeStep(type as Step['type'], schema.steps, controller.reservedKeys()));
@@ -193,7 +187,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </Marked>
       </div>
 
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs {...tabs}>
         {/* The panel's list is centred: too wide for a phone, its first tabs would be out of reach. */}
         <TabsList className="cf:justify-start!">
           {(['build', 'endings', 'logic', 'design', 'settings', 'emails'] as Tab[]).map((name) => (
@@ -215,7 +209,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
                 {(item: Step, { handle, index }) => (
                   <div className={`cf:flex cf:items-center cf:gap-2 cf:rounded-md cf:border cf:bg-card cf:p-2 ${item.id === selected ? 'cf:border-primary cf:ring-1 cf:ring-primary' : ''}`}>
                     <SortableHandle {...handle} label={sprintf(__('Move %s'), item.label || item.key)} />
-                    <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => select(item.id)}
+                    <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => setSelected(item.id)}
                       className="cf:flex cf:min-w-0 cf:flex-1 cf:flex-col cf:items-start cf:text-left">
                       <span className="cf:flex cf:w-full cf:items-center cf:gap-2">
                         <span className="cf:text-xs cf:text-muted-foreground cf:tabular-nums">{String(index + 1).padStart(2, '0')}</span>
@@ -235,8 +229,6 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
               <Inspector
                 key={step.id}
                 step={step}
-                tab={stepTab}
-                onTab={setStepTab}
                 schema={schema}
                 reservedValues={controller.reservedOptionValues(step.id)}
                 onChange={setStep}
@@ -261,31 +253,21 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
         <TabsContent value="design" className="cf:mt-4">
           <div className="cf:grid cf:grid-cols-[minmax(0,1fr)] cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_26rem]">
-            <div className="cf:flex cf:flex-col cf:gap-4">
+            <CollapsibleCardGroup className="cf:gap-6">
               <Editable><PalettePicker form={form} onChange={(next) => edit(() => next)} /></Editable>
-              <Editable><SettingSections form={form} group="design" defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} onChange={(next) => edit(() => next)} /></Editable>
-            </div>
+              <SettingSections form={form} group="design" defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} onChange={(next) => edit(() => next)} />
+            </CollapsibleCardGroup>
             <div className="cf:xl:sticky cf:xl:top-4 cf:xl:self-start"><ChatPreview form={form} config={api.config} /></div>
           </div>
         </TabsContent>
 
         <TabsContent value="settings" className="cf:mt-4">
-          <Tabs value={settingsTab} onValueChange={setSettingsTab}>
-            <TabsList className="cf:justify-start!">
-              <TabsTrigger value="general">{__('General')}<ProblemMark on={(problem) => problem.part === 'general'} /></TabsTrigger>
-              <TabsTrigger value="privacy">{__('Privacy')}<ProblemMark on={(problem) => problem.part === 'privacy'} /></TabsTrigger>
-              <TabsTrigger value="spam">{__('Spam')}<ProblemMark on={(problem) => problem.part === 'spam'} /></TabsTrigger>
-              <TabsTrigger value="wording">{__('Texts')}<ProblemMark on={(problem) => problem.part === 'wording'} /></TabsTrigger>
-            </TabsList>
+          <CollapsibleCardGroup className="cf:gap-6">
             {(['general', 'privacy', 'spam'] as const).map((group) => (
-              <TabsContent key={group} value={group} className="cf:mt-4">
-                <Editable><SettingSections form={form} group={group} defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} timezone={api.config.timezone} onChange={(next) => edit(() => next)} /></Editable>
-              </TabsContent>
+              <SettingSections key={group} form={form} group={group} defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} timezone={api.config.timezone} onChange={(next) => edit(() => next)} />
             ))}
-            <TabsContent value="wording" className="cf:mt-4">
-              <Editable><Wording form={form} locale={api.config.locale} onChange={(next) => edit(() => next)} /></Editable>
-            </TabsContent>
-          </Tabs>
+            <Wording form={form} locale={api.config.locale} onChange={(next) => edit(() => next)} />
+          </CollapsibleCardGroup>
         </TabsContent>
 
         <TabsContent value="emails" className="cf:mt-4">
@@ -301,7 +283,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsContent>
 
         <TabsContent value="logic" className="cf:mt-4">
-          <LogicPanel form={form} onChange={(next) => edit(() => next)} onOpenStep={(id) => { select(id); setTab('build'); }} />
+          <LogicPanel form={form} onChange={(next) => edit(() => next)} onOpenStep={(id) => { setSelected(id); tabs.onValueChange('build'); }} />
         </TabsContent>
       </Tabs>
 
@@ -321,7 +303,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
             ) : <p className="cf:text-sm cf:text-muted-foreground">{__('Nothing changed since the live version.')}</p>
           )}
           {checks.length > 0 && (
-            <div role="status" className="cf:rounded-md cf:border cf:border-amber-500/50 cf:bg-amber-500/5 cf:p-3 cf:text-sm">
+            <div role="status" className="cf:rounded-lg cf:border cf:border-amber-500/40 cf:bg-amber-500/10 cf:p-3 cf:text-sm">
               <p className="cf:font-medium">{__('Check before you publish')}</p>
               <ul className="cf:mt-1 cf:list-disc cf:pl-5">{checks.map((check) => <li key={check.text}>{check.text}</li>)}</ul>
             </div>
@@ -342,7 +324,7 @@ function AddField({ available, disabled, onAdd }: { available: string[]; disable
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="sm" disabled={disabled}><Plus /> {__('Add a field')}</Button>
+        <Button variant="outline" size="sm" disabled={disabled}><Plus /> {__('Add a field')}</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="cf:max-h-96 cf:overflow-y-auto">
         {paletteGroups(available).map((group, index) => (
@@ -402,10 +384,10 @@ function Notices({ draft, onShow }: { draft: ReturnType<typeof useDraft>; onShow
 
 function Banner({ tone, title, text, children }: { tone: 'error' | 'warning'; title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div role="alert" className={`cf:flex cf:flex-wrap cf:items-center cf:gap-3 cf:rounded-lg cf:border cf:p-4 ${tone === 'error' ? 'cf:border-destructive/50 cf:bg-destructive/5' : 'cf:border-amber-500/50 cf:bg-amber-500/5'}`}>
+    <div role="alert" className={`cf:flex cf:flex-wrap cf:items-center cf:gap-3 cf:rounded-lg cf:border cf:p-3 cf:text-sm ${tone === 'error' ? 'cf:border-destructive cf:text-destructive' : 'cf:border-amber-500/40 cf:bg-amber-500/10'}`}>
       <div className="cf:min-w-0 cf:flex-1">
         <p className="cf:font-medium">{title}</p>
-        <p className="cf:text-sm cf:text-muted-foreground">{text}</p>
+        <p className="cf:text-sm">{text}</p>
       </div>
       {children}
     </div>

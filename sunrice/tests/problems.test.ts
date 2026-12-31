@@ -21,6 +21,16 @@ const issue = (path: string, code: string, extra: Partial<Issue> = {}): Issue =>
 const one = (problem: Issue) => problemsIn(form, [problem])[0]!;
 
 describe('what a refused save says is wrong', () => {
+  it('names the submit limit text in the panel language even for an English form', () => {
+    const lang = document.documentElement.lang;
+    try {
+      document.documentElement.lang = 'id';
+      expect(one(issue('/phrases/submitRateLimited', 'schema')).where).toContain('Terlalu banyak kiriman dari jaringan Anda');
+    } finally {
+      document.documentElement.lang = lang;
+    }
+  });
+
   it('finds the field, its tab and its name', () => {
     expect(one(issue('/appearance/radius', 'schema', { rule: 'maximum', limit: 32 }))).toMatchObject({ path: 'settings.appearance.radius', tab: 'design', where: 'Design · Corner radius (px)', text: 'Enter 32 or less.' });
     expect(one(issue('/steps/0/key', 'immutable'))).toMatchObject({ path: 'schema.steps.s1.key', tab: 'build', part: 'advanced', stepId: 's1', where: 'Questions · Your name · Field key' });

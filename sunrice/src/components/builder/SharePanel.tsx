@@ -57,7 +57,7 @@ export function SharePanel({ form, config }: { form: FormDTO; config: AdminConfi
               )}
               <details className="cf:min-w-64 cf:flex-1 cf:text-sm">
                 <summary className="cf:cursor-pointer cf:font-medium">{__('Prefill answers in the link')}</summary>
-                <p className="cf:my-2 cf:text-xs cf:text-muted-foreground">{__('Visitors see these as suggested answers they can change. Links end up in browser history and logs: never put personal or secret data in them.')}</p>
+                <p className="cf:my-2 cf:text-[0.8125rem] cf:text-muted-foreground">{__('Visitors see these as suggested answers they can change. Links end up in browser history and logs: never put personal or secret data in them.')}</p>
                 <div className="cf:grid cf:gap-3 cf:sm:grid-cols-2">
                   {form.schema.steps.filter((step) => !NO_PREFILL.includes(step.type)).map((step) => (
                     <div key={step.id} className="cf:flex cf:flex-col cf:gap-1.5">
@@ -73,7 +73,7 @@ export function SharePanel({ form, config }: { form: FormDTO; config: AdminConfi
       </Card>
       <CollapsibleCard title={__('For developers')} description={__('The code that puts the form in a page of the website.')} defaultOpen={false}>
         <div className="cf:flex cf:flex-col cf:gap-3">
-          <p className="cf:text-sm cf:text-muted-foreground">{__('Paste this Blade component into any view of your Laravel app. It shows the form as Settings → General has it now (inline, button or pop-up). Leave out mode="…" and it follows that setting when it changes.')}</p>
+          <p className="cf:text-sm cf:text-muted-foreground">{__('Paste this Blade component into any view of your Laravel app. It shows the form as Settings → Where it shows has it now (inline, button or pop-up). Leave out mode="…" and it follows that setting when it changes.')}</p>
           <div className="cf:flex cf:gap-2">
             <Input readOnly value={embed} className="cf:min-w-0 cf:font-mono" aria-label={__('Embed code')} onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.target.select()} />
             <Button variant="outline" onClick={() => void copy(embed, __('Embed code copied.'))}><Copy /> {__('Copy')}</Button>

@@ -21,7 +21,7 @@ network tab.
 | 403 `cff_origin_rejected` | The page's address and `APP_URL` differ: `www` or not, `http` or `https`. Fix `APP_URL`, or trust your [proxy](spam.md#behind-a-proxy) so Laravel knows the visitor uses https. |
 | 429 | A [limit](spam.md) was reached. When many visitors get it at once, they probably all seem to have your proxy's address. |
 | 404 | The form isn't published any more. |
-| 409 `cff_form_limit`, `cff_form_closed` | The form reached its number of submissions or its closing date (Settings → General). |
+| 409 `cff_form_limit`, `cff_form_closed` | The form reached its number of submissions or its closing date (Settings → Limits). |
 | 419 | Something added CSRF protection to the API. It needs none; keep `web` out of `api.middleware`. |
 
 **Emails don't arrive.** Open the submission's **Emails** tab.
@@ -32,7 +32,7 @@ network tab.
 - *sent*: the mail server took it. Check the spam folder and the sender domain's SPF and DKIM.
 
 **Real submissions land in Spam.** They were sent faster than `minSeconds`, or a browser extension filled the hidden field. Lower or
-switch off the check for that form under Settings → Spam, and mark the submission **Not spam**.
+switch off the check for that form under Settings → Spam protection, and mark the submission **Not spam**.
 
 **Unfinished chats never become abandoned, or old submissions stay.** `chatflow:sweep` isn't scheduled. Abandoned
 means idle for the form's "Mark unfinished as abandoned after", 30 days by default.

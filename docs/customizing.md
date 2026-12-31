@@ -81,8 +81,8 @@ only knows the built-in ones.
 
 ## The chat's words and languages
 
-The chat speaks English and Indonesian: the form's language (Settings → General), or the app's current locale when the form follows
-the site. Change words for one form under Settings → Texts, or for the whole site in language files:
+The chat speaks English and Indonesian: the form's language (Settings → Where it shows), or the app's current locale when the form follows
+the site. Change words for one form under Settings → Chat texts, or for the whole site in language files:
 
 ```bash
 php artisan vendor:publish --tag=chatflow-lang

@@ -70,6 +70,24 @@ final class PluginTest extends SunriceTestCase {
 		$this->actingAs( $admin )->get( '/admin/chatflow/submissions/999' )->assertNotFound();
 	}
 
+	public function test_panel_template_names_and_descriptions_follow_the_panel_language(): void {
+		config( array( 'sunrice-admin.locale' => 'id' ) );
+		$items = $this->actingAs( $this->admin( 'chatflow.manage-forms' ) )->getJson( '/admin/chatflow/api/admin/templates' )->assertOk()->json( 'items' );
+		$contact = collect( $items )->firstWhere( 'id', 'contact-request' );
+		$this->assertSame( 'Permintaan kontak', $contact['title'] );
+		$this->assertSame( 'Minta nama, email, topik, pesan, dan izin untuk membalas.', $contact['description'] );
+		$this->assertSame( 'en_US', $contact['locale'] );
+	}
+
+	public function test_a_repeated_trash_action_reports_the_error_in_the_panel_language(): void {
+		config( array( 'sunrice-admin.locale' => 'id' ) );
+		$this->actingAs( $this->admin( 'chatflow.manage-forms' ) );
+		$form = $this->form();
+		$this->assertTrue( ( new FormRepository() )->trash( $form ) );
+		$this->withSession( array( '_token' => 'token-1' ) )->withHeader( 'X-CSRF-TOKEN', 'token-1' );
+		$this->post( "/admin/chatflow/forms/{$form}/trash" )->assertSessionHas( 'error', 'Formulir tidak ditemukan.' );
+	}
+
 	public function test_the_admin_api_works_under_the_panel(): void {
 		$admin = $this->admin( 'chatflow.manage-forms' );
 		$this->actingAs( $admin )->getJson( '/admin/chatflow/api/admin/templates' )->assertOk()->assertJsonStructure( array( 'items' ) );

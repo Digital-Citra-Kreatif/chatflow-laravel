@@ -5,7 +5,7 @@
 Selain jawaban, tab **Detail** pada sebuah kiriman bisa menunjukkan halaman yang sedang dibuka, situs atau kampanye yang membawa pengunjung,
 dan alamat IP yang disingkat. Dari situ Anda tahu iklan mana yang berhasil.
 
-Anda mengaturnya per formulir di **Pengaturan → Privasi**. Yang tidak Anda ubah mengikuti pengaturan situs.
+Anda mengaturnya per formulir di **Pengaturan → Privasi dan masa simpan**. Yang tidak Anda ubah mengikuti pengaturan situs.
 
 - **Simpan detail pelacakan**: halaman, situs asal, dan kampanyenya.
 - **Alamat IP**: disimpan lengkap, disingkat (**Simpan tersamar**), atau tidak sama sekali.
@@ -31,7 +31,7 @@ Tanyakan hanya yang Anda perlukan. Formulir pendek juga lebih banyak diisi.
 
 ## Spam
 
-Perlindungan ini aktif sejak awal tanpa terasa oleh pengunjung. Letaknya di **Pengaturan → Spam**:
+Perlindungan ini aktif sejak awal tanpa terasa oleh pengunjung. Letaknya di **Pengaturan → Perlindungan spam**:
 
 - **Isian jebakan tersembunyi (honeypot)**: kolom yang hanya diisi bot.
 - **Waktu pengisian minimum (detik)**: tidak ada orang yang selesai mengisi dalam waktu kurang dari dua detik.

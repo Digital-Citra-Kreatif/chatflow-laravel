@@ -15,7 +15,7 @@ test('panel builder: logic, design, settings, emails, share, preview', async ({ 
 
   // A rule on "Reason for contact": Partnership skips to the message.
   await page.getByRole('button', { name: /^\d+ Reason for contact/ }).click();
-  await page.getByRole('tab', { name: 'Rules' }).click();
+  await page.getByRole('button', { name: /^Rules/ }).click();
   await page.getByRole('button', { name: 'Add rule' }).click();
   await page.getByRole('combobox', { name: 'Question' }).click();
   await page.getByRole('option', { name: 'Reason for contact' }).click();
@@ -33,7 +33,7 @@ test('panel builder: logic, design, settings, emails, share, preview', async ({ 
 
   // Settings: override the site's IP default for this form.
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await page.getByRole('tab', { name: 'Privacy' }).click();
+  await page.getByRole('button', { name: 'Privacy and retention' }).click();
   await page.getByRole('combobox', { name: 'IP addresses' }).click();
   await page.getByRole('option', { name: 'Do not store' }).click();
 
@@ -92,7 +92,7 @@ test('panel builder: every control says what it is and which item it belongs to'
   for (const name of ['Duplicate “Plan”', 'Delete “Plan”', 'Remove Pro', 'Remove Team', 'Remove message 2']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Option 2', exact: true })).toHaveValue('Team');
   expect(await unnamed(page)).toEqual([]);
-  await page.getByRole('tab', { name: 'Rules' }).click();
+  await page.getByRole('button', { name: /^Rules/ }).click();
   await expect(page.getByRole('button', { name: 'Remove rule 1', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove condition 1', exact: true })).toBeVisible();
   expect(await unnamed(page)).toEqual([]);
@@ -108,12 +108,18 @@ test('panel builder: every control says what it is and which item it belongs to'
 });
 
 test('panel builder: a form can close on a date and time', async ({ page }) => {
-  const form = await publishForm(page, { title: 'Closing form', schema: { schemaVersion: 1, bot: { name: 'Assistant' }, steps: [{ id: 's1', key: 'name', type: 'short_text', label: 'Your name', messages: ['Your name?'] }], endings: [{ id: 'e1', type: 'message', messages: ['Bye'] }] } });
+  const form = await publishForm(page, { title: 'Closing form', settings: { limits: { closesAt: '2031-05-02T12:00:00Z' } }, schema: { schemaVersion: 1, bot: { name: 'Assistant' }, steps: [{ id: 's1', key: 'name', type: 'short_text', label: 'Your name', messages: ['Your name?'] }], endings: [{ id: 'e1', type: 'message', messages: ['Bye'] }] } });
   await login(page, `/admin/chatflow/forms/${form.id}`);
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await page.getByLabel('Close on').fill('2031-05-01T17:00');
+  await expect(page).toHaveURL(/tab=settings/);
+  await expect(page.getByRole('tablist')).toHaveCount(1);
+  await page.getByLabel('Close on').click();
+  await page.locator('[data-day="2031-05-01"]').click();
+  await page.getByLabel('Time (24h)').fill('17:00');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('status').filter({ hasText: /^Saved/ })).toBeVisible({ timeout: 15_000 });
   await page.reload();
-  await page.getByRole('tab', { name: 'Settings' }).click();
-  await expect(page.getByLabel('Close on')).toHaveValue('2031-05-01T17:00');
+  await expect(page.getByLabel('Close on')).toContainText('1 May 2031, 17:00');
+  const draft = await (await page.request.get(`/admin/chatflow/api/admin/forms/${form.id}`)).json();
+  expect(draft.settings.limits.closesAt).toBe('2031-05-01T17:00:00Z');
 });

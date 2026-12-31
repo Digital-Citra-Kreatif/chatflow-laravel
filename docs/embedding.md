@@ -20,7 +20,7 @@ the chat can't be embedded on another domain.
 
 ## Options
 
-What you leave out follows the form's own settings (Settings → General), so the owner can change it without you.
+What you leave out follows the form's own settings (Settings → Where it shows), so the owner can change it without you.
 
 | Component | Directive and function | |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ document.addEventListener('cff:complete', (event) => console.log(event.detail.fo
 ## Choosing the pages a launcher or pop-up shows on
 
 Place the component once in the layout. The owner then chooses the pages, without code: **Show on**, under
-Settings → General → Where it shows in the Sunrice panel, or Publish & share → How the form appears in the standalone
+Settings → Where it shows in the Sunrice panel, or Publish & share → How the form appears in the standalone
 admin. Like every setting it reaches visitors when the form is published.
 
 | Show on | |
