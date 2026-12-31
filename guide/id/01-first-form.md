@@ -11,7 +11,7 @@ jawabannya.
 Buka **Formulir chat**, lalu klik **Formulir baru**. Pilihannya:
 
 - **Mulai dari kosong**: sapaan dan penutup sudah ada, tinggal ditambah pertanyaan. Untuk sekarang, pilih yang ini.
-- **Pakai templat**: contoh yang sudah jadi, misalnya permintaan kontak atau janji temu. Ubah sesuka Anda.
+- **Pakai template**: contoh yang sudah jadi, misalnya permintaan kontak atau janji temu. Ubah sesuka Anda.
 - **Pilih file**: formulir yang pernah diekspor dari ChatFlow.
 
 Builder pun terbuka. Isi **Nama formulir** dengan `Kontak`.

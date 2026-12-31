@@ -6,7 +6,7 @@ export const statuses: Status[] = ['completed', 'partial', 'abandoned', 'spam', 
 export function statusLabel(status: string): string {
   const labels: Record<Status, string> = {
     completed: __('Completed', 'chatflow-forms'),
-    partial: __('Partial', 'chatflow-forms'),
+    partial: __('Incomplete', 'chatflow-forms'),
     abandoned: __('Abandoned', 'chatflow-forms'),
     spam: __('Spam', 'chatflow-forms'),
     trash: __('Trash', 'chatflow-forms'),

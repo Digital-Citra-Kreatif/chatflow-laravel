@@ -9,7 +9,7 @@
 | Tab | Means |
 | --- | --- |
 | Completed | The visitor finished. |
-| Partial | They started and may still come back. |
+| Incomplete | They started and may still come back. |
 | Abandoned | They stopped; nothing happened for 30 days. |
 | Spam | It looked like a bot, or you marked it. [More](08-privacy-spam.md) |
 

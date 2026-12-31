@@ -2,6 +2,14 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+### Changed
+
+- Both inboxes now call a submission in progress **Incomplete**. Its status stays `partial` in filters and the API.
+- The Sunrice builder labels the chat header colour more clearly. Indonesian labels for templates, unsaved changes and
+  refreshing email deliveries now match the rest of the panel.
+
 ## 0.3.3 (2026-12-31)
 
 No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run
