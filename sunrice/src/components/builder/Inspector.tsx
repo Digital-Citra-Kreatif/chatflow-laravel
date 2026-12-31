@@ -50,7 +50,7 @@ export function Inspector({ step, tab, onTab, schema, reservedValues, onChange, 
       </CardHeader>
       <CardContent>
         <Tabs value={tab} onValueChange={onTab}>
-          <TabsList>
+          <TabsList className="cf:justify-start!">
             <TabsTrigger value="content">{__('Content')}{mark('content')}</TabsTrigger>
             {validation.length > 0 && <TabsTrigger value="validation">{__('Validation')}{mark('validation')}</TabsTrigger>}
             <TabsTrigger value="logic">{__('Rules')}{(step.logic?.length ?? 0) + (step.showIf ? 1 : 0) ? ` · ${(step.logic?.length ?? 0) + (step.showIf ? 1 : 0)}` : ''}{mark('logic')}</TabsTrigger>

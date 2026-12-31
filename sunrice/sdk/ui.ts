@@ -55,6 +55,12 @@ export const CodeEditor = m.CodeEditor as ComponentType<{
 }>;
 
 /**
+ * Cards that fold together: with two or more CollapsibleCards inside, a
+ * "Collapse all" / "Expand all" button sits above them, at the right.
+ */
+export const CollapsibleCardGroup = m.CollapsibleCardGroup as ComponentType<{ children: ReactNode; className?: string }>;
+
+/**
  * A card whose header folds its content away (animated); the choice is
  * remembered per `storageKey`, and `hasErrors` opens it so a validation
  * error is never hidden. Folded fields stay in the form but are inert.
@@ -62,6 +68,8 @@ export const CodeEditor = m.CodeEditor as ComponentType<{
 export const CollapsibleCard = m.CollapsibleCard as ComponentType<{
     title: ReactNode;
     description?: ReactNode;
+    /** What's inside in one line, shown in place of the description while folded. */
+    summary?: ReactNode;
     storageKey?: string;
     defaultOpen?: boolean;
     hasErrors?: boolean;
@@ -135,8 +143,16 @@ export const FormSections = m.FormSections as ComponentType<{
     onChange: (name: string, value: SettingsValue) => void;
     /** Remembers which titled sections are folded, under this key plus the title. */
     storageKey?: string;
+    /** Untitled sections without a card around them, for a form inside a card of its own. */
+    bare?: boolean;
 }>;
 export const Input = m.Input as AnyComponent;
+/**
+ * A list's search box: typing searches after a pause, Enter at once, and emptying the box (its ×,
+ * Esc, deleting the text) shows the full list straight away. `value` is the search the list shows
+ * now; `onSearch(search)` runs the visit.
+ */
+export const SearchInput = m.SearchInput as ComponentType<{ value: string | null | undefined; onSearch: (search: string) => void; placeholder?: string; 'aria-label'?: string; className?: string }>;
 export interface KeptEdit { id: number; by: string | null; taken_by: string | null; at: string | null }
 /** "Ana's unsaved changes were kept" notices, with Load and Discard (see useEditLock). */
 export const KeptEditsNotice = m.KeptEditsNotice as ComponentType<{ kept: KeptEdit[]; onLoad: (id: number) => void; onDiscard: (id: number) => void; disabled?: boolean }>;
@@ -224,6 +240,8 @@ export const LinkSourcePicker = m.LinkSourcePicker as ComponentType<{
  */
 export const MediaPickerInput = m.MediaPickerInput as ComponentType<{
     id: string;
+    /** ID of the field label referenced by the Choose or Change button. */
+    triggerLabelId?: string;
     value: number | number[] | null;
     multiple: boolean;
     /** With `multiple`: at most this many. */
@@ -235,6 +253,8 @@ export const MediaPickerInput = m.MediaPickerInput as ComponentType<{
     onChange: (value: number | number[] | null) => void;
 }>;
 /** A copy of `items` with the one at `from` moved to `to` (what SortableList's onReorder did). */
+/** A folded card's one-line summary: the first few filled-in values, joined with " · " (markup stripped, lists counted, yes/no left out). */
+export const cardSummary = m.cardSummary as (values: readonly unknown[], max?: number) => string;
 export const moveItem = m.moveItem as <T>(items: readonly T[], from: number, to: number) => T[];
 
 /** An item the command palette (Cmd/Ctrl+K) lists. */
@@ -285,8 +305,8 @@ export interface PageHeaderMenuItem {
  * an optional description, a back button, children beside the title (a
  * badge, a switcher, "Unsaved changes"), and its actions: `primary`, the
  * one prominent button ("New entry"), and `menu`, the secondary actions and
- * links in a "⋮" menu after it (Export CSV, settings, the blueprint…).
- * `actions` puts other buttons before them. Table controls (Columns,
+ * links in a "⋮" menu before it (Export CSV, settings, the blueprint…).
+ * `actions` puts other buttons between the two. Table controls (Columns,
  * filters) belong in the table's toolbar, not here.
  */
 export const PageHeader = m.PageHeader as ComponentType<{
@@ -310,12 +330,16 @@ export const RichTextEditor = m.RichTextEditor as ComponentType<{
     value: string;
     /** The new HTML, or null when the text is empty. */
     onChange: (html: string | null) => void;
+    /** The document direction, or auto for prose in an unknown language. */
+    direction?: 'auto' | 'ltr' | 'rtl';
     invalid?: boolean;
     /** The label's id, for the editing area's name. */
     labelledBy?: string;
     images?: boolean;
     /** The image styles to offer in an image's toolbar ({class, label}; the CMS's and RichText's fields carry them as `imageStyles`). */
     imageStyles?: { class: string; label: string }[];
+    /** Enable audience tools when the panel supplies roles. */
+    audienceControls?: boolean;
     disabled?: boolean;
 }>;
 export const Select = m.Select as AnyComponent;
@@ -333,6 +357,26 @@ export const TrashTitle = m.TrashTitle as ComponentType<{ children: ReactNode }>
 
 /** Above a list showing the trash: its `items` ("blog posts") are deleted and show nowhere until restored, with a button back (`backLabel`, else "Back to the list"). */
 export const TrashBanner = m.TrashBanner as ComponentType<{ items: string; onBack: () => void; backLabel?: string }>;
+
+/**
+ * The foot of a list's card: "1–25 of 340", the page size when `perPage` is given, and previous and
+ * next when there's more than one page. `empty` replaces "No rows".
+ */
+export const ListFooter = m.ListFooter as ComponentType<{
+    from: number | null;
+    to: number | null;
+    total: number;
+    page: number;
+    pages: number;
+    prevUrl: string | null;
+    nextUrl: string | null;
+    perPage?: { value: number; options: number[]; onChange: (perPage: number) => void };
+    empty?: string;
+    className?: string;
+}>;
+
+/** What a list says when its search or filters leave nothing: "Nothing matches." and a **Clear filters** button. */
+export const NothingMatches = m.NothingMatches as ComponentType<{ onClear: () => void }>;
 
 /** A "For developers" disclosure (as under a field's help, Field::developerHelp()): a sentence and code with a copy button. */
 export const DeveloperHelp = m.DeveloperHelp as ComponentType<{ text?: string | null; code?: string | null; className?: string }>;
@@ -409,11 +453,34 @@ export const Tooltip = m.Tooltip as AnyComponent;
 export const TooltipContent = m.TooltipContent as AnyComponent;
 export const TooltipTrigger = m.TooltipTrigger as AnyComponent;
 
+/** A date as the panel writes it: "19 Oct 2026", "19 Okt 2026" in Indonesian, "—" without one. Give it an ISO string or a Date. */
+export const formatDate = m.formatDate as (value: string | Date | null | undefined) => string;
+/** The same with the time on the 24-hour clock: "19 Oct 2026, 14:30", "19 Okt 2026, 14.30". */
+export const formatDateTime = m.formatDateTime as (value: string | Date | null | undefined) => string;
+/** Only the time, where the day is clear, such as beside a message: "14:30", "14.30". */
+export const formatTime = m.formatTime as (value: string | Date | null | undefined) => string;
+
 /** Toasts: toast.success('Saved'), toast.error('…'). */
 export const toast = m.toast as { success(message: string): void; error(message: string): void; (message: string): void };
 
 /** The header's breadcrumb trail for this page: useBreadcrumbs([{ label: 'Orders', href: adminUrl('shop/orders') }, { label: '#1042' }]). */
 export const useBreadcrumbs = m.useBreadcrumbs as (crumbs: { label: string; href?: string }[]) => void;
+
+/**
+ * Asks before something that can't be taken back, in the panel's dialog:
+ *
+ *     const [confirm, confirmDialog] = useConfirm();
+ *     confirm(t('Delete :title? This can\'t be undone.', { title }), () => router.delete(url), { label: t('Delete'), destructive: true });
+ *     return <div>{confirmDialog}…</div>;
+ *
+ * `label` is the confirm button: name what it does, never "Yes" or "Continue".
+ * `destructive` makes it red. When `run` returns a promise, the dialog waits
+ * for it and stays open if it resolves to false.
+ */
+export const useConfirm = m.useConfirm as () => [
+    confirm: (question: string, run: () => void | Promise<boolean>, options: { label: string; destructive?: boolean }) => void,
+    dialog: ReactNode,
+];
 
 /** A table's saved choices: the visible columns' keys in order, and rows per page; null where not chosen. */
 export interface TablePreferences {

@@ -21,8 +21,8 @@ The builder opens. Under **Form name**, call it `Contact`.
 
 On the left are the questions in order, on the right the settings of the one you selected.
 
-1. Click **Add field** and choose **Short text**. Under **Bot message** write `Hi! What is your name?` and switch on **Required**.
-2. Click **Add field** again and choose **Email**. Write `Nice to meet you, {{name}}. What is your email address?` and
+1. Click **Add a field** and choose **Short text**. Under **Bot message** write `Hi! What is your name?` and switch on **Required**.
+2. Click **Add a field** again and choose **Email**. Write `Nice to meet you, {{name}}. What is your email address?` and
    switch on **Required**.
 3. Add a **Long text** with `How can we help?`
 
@@ -48,7 +48,7 @@ Open **Preview** and walk through the chat as a visitor. Nothing you answer ther
 ## 6. Publish
 
 Click **Publish**. First you see what might not work, such as an email without an address. Then confirm. The badge at the top now
-says **Live · v1**.
+says **Live**.
 
 Visitors only ever see what you published. When you change something later, the badge says **Unpublished changes** until
 you publish again. Someone in the middle of a chat finishes the version they started.
@@ -66,7 +66,7 @@ Fill in your form once through the link. The answers are in **Chat submissions**
 - In the list of forms, the menu at the end of a row can **Duplicate** a form, **Export JSON** to use it on another site, or
   **Move to trash**.
 - In the trash, a form is offline at once and its submissions are kept. **Restore** brings it back, live again if it was live.
-- While a colleague has the form open, you can look but not change anything. It opens up again by itself a few minutes after they
+- While a colleague has the form open, you can look but not change anything. It opens up again by itself as soon as they
   close it.
 
 Next: [Questions](02-questions.md), all the kinds and when to use them.

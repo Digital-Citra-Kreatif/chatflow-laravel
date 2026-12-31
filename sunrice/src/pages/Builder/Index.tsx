@@ -3,7 +3,7 @@ import { Head } from '@inertiajs/react';
 import {
   Badge, Button, Card, CardContent, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
-  Input, Label, PageHeader, SortableHandle, SortableList, Tabs, TabsContent, TabsList, TabsTrigger, toast, useBreadcrumbs,
+  formatTime, Input, Label, PageHeader, SortableHandle, SortableList, Tabs, TabsContent, TabsList, TabsTrigger, toast, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { Copy, ExternalLink, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { FormSchema, Step } from '@chatflow/builder/api';
@@ -19,7 +19,6 @@ import { PalettePicker } from '@/components/builder/PalettePicker';
 import { SettingSections } from '@/components/builder/SettingSections';
 import { SharePanel } from '@/components/builder/SharePanel';
 import { Wording } from '@/components/builder/Wording';
-import { useConfirm } from '@/components/useConfirm';
 import { errorMessage, useAdminApi, type AdminConfig, type FormDTO } from '@/lib/api';
 import { useDraft } from '@/lib/draft';
 import { fieldTypeLabel, paletteGroups } from '@/lib/fieldTypes';
@@ -130,15 +129,10 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
   const add = (type: string) => insertAfterSelected(makeStep(type as Step['type'], schema.steps, controller.reservedKeys()));
 
-  const remove = async (target: Step) => {
+  const remove = (target: Step) => {
     if (schema.steps.length <= 1) return;
-    if (!(await confirm({
-      title: sprintf(__('Delete “%s”?'), target.label || target.key),
-      description: __('Rules that use it are removed, and notifications that depend on it are switched off. You can undo this.'),
-      confirmLabel: __('Delete field'),
-      destructive: true,
-    }))) return;
-    edit((value) => removeField(value, target.id));
+    confirm(sprintf(__('Delete “%s”? Rules that use it are removed, and emails that depend on it are switched off. You can undo this.'), target.label || target.key),
+      () => edit((value) => removeField(value, target.id)), { label: __('Delete field'), destructive: true });
   };
 
   const publish = async () => {
@@ -156,7 +150,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
   const saveState = state.saving ? __('Saving…')
     : dirty && (state.error || problems.length) ? __('Not saved')
       : dirty ? __('Unsaved changes')
-        : draft.savedAt ? sprintf(__('Saved %s'), draft.savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+        : draft.savedAt ? sprintf(__('Saved %s'), formatTime(draft.savedAt))
           : __('Saved');
 
   return (
@@ -183,8 +177,8 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         primary={<Button onClick={() => setPublishing(true)} disabled={Boolean(state.conflict) || locked}>{__('Publish')}</Button>}
       >
         <Badge variant="outline" role="status">{saveState}</Badge>
-        {form.version > 0 ? <Badge>{sprintf(__('Live · v%d'), form.version)}</Badge> : <Badge variant="secondary">{__('Not published')}</Badge>}
-        {unpublished && <Badge variant="secondary">{__('Unpublished changes')}</Badge>}
+        {form.version > 0 ? <Badge variant="success">{__('Live')}</Badge> : <Badge variant="secondary">{__('Not published')}</Badge>}
+        {unpublished && <Badge variant="warning">{__('Unpublished changes')}</Badge>}
       </PageHeader>
 
       <Notices draft={draft} onShow={showProblem} />
@@ -200,7 +194,8 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        {/* The panel's list is centred: too wide for a phone, its first tabs would be out of reach. */}
+        <TabsList className="cf:justify-start!">
           {(['build', 'endings', 'logic', 'design', 'settings', 'emails'] as Tab[]).map((name) => (
             <TabsTrigger key={name} value={name}>{tabLabel(name)}<ProblemMark on={(problem) => problem.tab === name} /></TabsTrigger>
           ))}
@@ -209,7 +204,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsList>
 
         <TabsContent value="build" className="cf:mt-4">
-          <div className="cf:grid cf:gap-6 cf:lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          <div className="cf:grid cf:grid-cols-1 cf:gap-6 cf:lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
             <div className="cf:flex cf:flex-col cf:gap-3">
               <div className="cf:flex cf:items-center cf:justify-between">
                 <h2 className="cf:text-sm cf:font-medium">{sprintf(__('Conversation · %d fields'), schema.steps.length)}</h2>
@@ -252,7 +247,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
                     <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Duplicate “%s”'), step.label || step.key)} disabled={schema.steps.length >= MAX_STEPS}
                       onClick={() => insertAfterSelected(duplicateStep(step, schema.steps, controller.reservedKeys()))}><Copy /></Button>
                     <Button variant="ghost" size="icon" className="cf:size-8 cf:text-destructive" aria-label={sprintf(__('Delete “%s”'), step.label || step.key)} disabled={schema.steps.length <= 1}
-                      onClick={() => void remove(step)}><Trash2 /></Button>
+                      onClick={() => remove(step)}><Trash2 /></Button>
                   </div>
                 )}
               />
@@ -265,7 +260,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsContent>
 
         <TabsContent value="design" className="cf:mt-4">
-          <div className="cf:grid cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="cf:grid cf:grid-cols-[minmax(0,1fr)] cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_26rem]">
             <div className="cf:flex cf:flex-col cf:gap-4">
               <Editable><PalettePicker form={form} onChange={(next) => edit(() => next)} /></Editable>
               <Editable><SettingSections form={form} group="design" defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} onChange={(next) => edit(() => next)} /></Editable>
@@ -276,7 +271,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
         <TabsContent value="settings" className="cf:mt-4">
           <Tabs value={settingsTab} onValueChange={setSettingsTab}>
-            <TabsList>
+            <TabsList className="cf:justify-start!">
               <TabsTrigger value="general">{__('General')}<ProblemMark on={(problem) => problem.part === 'general'} /></TabsTrigger>
               <TabsTrigger value="privacy">{__('Privacy')}<ProblemMark on={(problem) => problem.part === 'privacy'} /></TabsTrigger>
               <TabsTrigger value="spam">{__('Spam')}<ProblemMark on={(problem) => problem.part === 'spam'} /></TabsTrigger>
@@ -347,7 +342,7 @@ function AddField({ available, disabled, onAdd }: { available: string[]; disable
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="sm" disabled={disabled}><Plus /> {__('Add field')}</Button>
+        <Button size="sm" disabled={disabled}><Plus /> {__('Add a field')}</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="cf:max-h-96 cf:overflow-y-auto">
         {paletteGroups(available).map((group, index) => (
@@ -369,7 +364,7 @@ function Notices({ draft, onShow }: { draft: ReturnType<typeof useDraft>; onShow
   if (draft.locked) {
     return (
       <Banner tone="warning" title={__('Another admin is editing this form')}
-        text={__('You can look around, but not change anything yet. What you typed before is kept. A few minutes after they close the form, you can edit it here again.')} />
+        text={__('You can look around, but not change anything yet. What you typed before is kept. Once they close the form, you can edit it here, usually within seconds.')} />
     );
   }
   if (state.conflict) {

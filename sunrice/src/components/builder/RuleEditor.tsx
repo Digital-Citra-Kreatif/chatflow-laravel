@@ -65,7 +65,7 @@ export function ConditionGroup({ at, schema, value, onChange, near, depth = 0 }:
     <div className={`cf:flex cf:flex-col cf:gap-2 ${depth ? 'cf:rounded-md cf:border-l-2 cf:pl-3' : ''}`}>
       {items.length > 1 && (
         <Select value={mode} onValueChange={(next: string) => onChange(next === 'any' ? { any: items } : { all: items })}>
-          <SelectTrigger className="cf:w-48" aria-label={__('Match')}><SelectValue /></SelectTrigger>
+          <SelectTrigger className="cf:w-48" aria-label={__('Applies when')}><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{__('All of these are true')}</SelectItem>
             <SelectItem value="any">{__('Any of these is true')}</SelectItem>
@@ -105,7 +105,7 @@ function PredicateEditor({ at, schema, value, onChange }: { at: string; schema: 
   return (
     // Sized by the inspector it stands in, not by the window: four columns only when there is room for them.
     <div className="cf:@container cf:flex cf:flex-col cf:gap-1.5">
-    <div className="cf:grid cf:gap-2 cf:@sm:grid-cols-2 cf:@2xl:grid-cols-[8rem_minmax(0,1fr)_10rem_minmax(0,1fr)]">
+    <div className="cf:grid cf:grid-cols-1 cf:gap-2 cf:@sm:grid-cols-2 cf:@2xl:grid-cols-[8rem_minmax(0,1fr)_10rem_minmax(0,1fr)]">
       <Select value={source} onValueChange={(next: string) => {
         const nextSource = next as Source;
         const field = nextSource === 'answer' ? answerSteps(schema)[0]?.key : nextSource === 'variable' ? schema.variables?.[0]?.key : '';
@@ -116,7 +116,7 @@ function PredicateEditor({ at, schema, value, onChange }: { at: string; schema: 
       </Select>
       {source === 'answer' || source === 'variable' ? (
         <Select value={value.field} onValueChange={(field: string) => onChange({ ...value, field, value: listValue(value.op) || rangeValue(value.op) ? [] : source === 'answer' ? newPredicate(schema, field).value : '' })}>
-          <SelectTrigger aria-label={source === 'answer' ? __('Question') : __('Variable')} {...field.field}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
+          <SelectTrigger aria-label={source === 'answer' ? __('Question') : __('Form variable')} {...field.field}><SelectValue placeholder={__('Choose…')} /></SelectTrigger>
           <SelectContent>
             {source === 'answer'
               // Statements take no answer to test; one a rule names already stays, so it can be seen and changed.
@@ -191,7 +191,7 @@ function ActionEditor({ at, schema, value, actions, after, onChange }: { at: str
   const { field, error } = useProblem(at);
   return (
     <div className="cf:flex cf:flex-col cf:gap-1.5">
-    <div className="cf:grid cf:gap-2 cf:sm:grid-cols-[10rem_minmax(0,1fr)]">
+    <div className="cf:grid cf:grid-cols-1 cf:gap-2 cf:sm:grid-cols-[10rem_minmax(0,1fr)]">
       <Select value={value.action} onValueChange={(next: string) => change(next as ActionType)}>
         <SelectTrigger aria-label={__('Action')}><SelectValue /></SelectTrigger>
         <SelectContent>{actions.map((action) => <SelectItem key={action} value={action}>{actionLabel(action)}</SelectItem>)}</SelectContent>
@@ -199,7 +199,7 @@ function ActionEditor({ at, schema, value, actions, after, onChange }: { at: str
       {value.action === 'set_variable' ? (
         <div className="cf:grid cf:grid-cols-3 cf:gap-2">
           <Select value={value.key} onValueChange={(key: string) => onChange({ ...value, key })}>
-            <SelectTrigger aria-label={__('Variable')} {...field}><SelectValue placeholder={__('Variable')} /></SelectTrigger>
+            <SelectTrigger aria-label={__('Form variable')} {...field}><SelectValue placeholder={__('Form variable')} /></SelectTrigger>
             <SelectContent>{(schema.variables ?? []).map((item) => <SelectItem key={item.key} value={item.key}>{item.key}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={value.operation} onValueChange={(operation: string) => onChange({ ...value, operation: operation as 'set' | 'add' | 'subtract' })}>

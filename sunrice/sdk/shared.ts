@@ -32,14 +32,14 @@ export const SHARED_MODULES = {
         'usePoll', 'usePrefetch', 'useRemember',
     ],
     '@imajiner/admin-sdk/ui': [
-        'Badge', 'Button', 'Card', 'CardContent', 'CardDescription', 'CardFooter', 'CardHeader', 'CardTitle', 'Checkbox', 'CodeEditor', 'CollapsibleCard',
+        'Badge', 'Button', 'Card', 'CardContent', 'CardDescription', 'CardFooter', 'CardHeader', 'CardTitle', 'cardSummary', 'Checkbox', 'CodeEditor', 'CollapsibleCard', 'CollapsibleCardGroup',
         'Command', 'CommandEmpty', 'CommandGroup', 'CommandInput', 'CommandItem', 'CommandList', 'CommandSeparator', 'DatePicker', 'DeveloperHelp',
         'Dialog', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader', 'DialogTitle', 'DialogTrigger',
         'DropdownMenu', 'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuItem', 'DropdownMenuLabel', 'DropdownMenuSeparator', 'DropdownMenuTrigger',
-        'FormSections', 'Input', 'KeptEditsNotice', 'Label', 'LanguageTabs', 'LinkAttributes', 'LinkSourcePicker', 'MediaPickerInput', 'moveItem', 'PageHeader', 'Popover', 'PopoverAnchor', 'PopoverContent', 'PopoverTrigger', 'registerCommandSource', 'RichTextEditor',
+        'formatDate', 'formatDateTime', 'FormSections', 'formatTime', 'Input', 'KeptEditsNotice', 'Label', 'LanguageTabs', 'LinkAttributes', 'LinkSourcePicker', 'ListFooter', 'MediaPickerInput', 'moveItem', 'NothingMatches', 'PageHeader', 'Popover', 'PopoverAnchor', 'PopoverContent', 'PopoverTrigger', 'registerCommandSource', 'RichTextEditor', 'SearchInput',
         'Select', 'SelectContent', 'SelectItem', 'SelectTrigger', 'SelectValue', 'Separator', 'SettingsLayout', 'SettingsNav', 'Skeleton', 'SortableHandle', 'SortableList', 'Switch',
         'Table', 'TableBody', 'TableCell', 'TableHead', 'TableHeader', 'TableRow', 'Tabs', 'TabsContent', 'TabsList', 'TabsTrigger',
-        'Textarea', 'Tooltip', 'TooltipContent', 'TooltipTrigger', 'toast', 'TrashBanner', 'TrashHint', 'TrashTitle', 'useBreadcrumbs', 'useEditLock', 'useTablePreferences', 'useUnsavedChanges', 'ViewingNotice',
+        'Textarea', 'Tooltip', 'TooltipContent', 'TooltipTrigger', 'toast', 'TrashBanner', 'TrashHint', 'TrashTitle', 'useBreadcrumbs', 'useConfirm', 'useEditLock', 'useTablePreferences', 'useUnsavedChanges', 'ViewingNotice',
     ],
 } as const satisfies Record<string, readonly string[]>;
 

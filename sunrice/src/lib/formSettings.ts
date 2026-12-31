@@ -113,8 +113,8 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
     { path: 'settings.sessions.savePartial', label: __('Save answers before the form is finished'), kind: 'toggle', group: 'general', heading: sessions, fallback: true },
     { path: 'settings.sessions.resumeEnabled', label: __('Let visitors continue where they left off'), kind: 'toggle', group: 'general', heading: sessions, fallback: true },
     { path: 'settings.sessions.resumePrompt', label: __('Ask before continuing'), kind: 'toggle', group: 'general', heading: sessions, fallback: true },
-    { path: 'settings.sessions.resumeDays', label: __('Keep a conversation resumable for (days)'), kind: 'number', group: 'general', heading: sessions, min: 1, max: 365, fallback: 30 },
-    { path: 'settings.sessions.abandonDays', label: __('Mark unfinished as abandoned after (days)'), kind: 'number', group: 'general', heading: sessions, min: 1, max: 365, fallback: 30 },
+    { path: 'settings.sessions.resumeDays', label: __('Keep a conversation resumable for (days)'), kind: 'number', group: 'general', heading: sessions, min: 1, max: 90, fallback: 30 },
+    { path: 'settings.sessions.abandonDays', label: __('Mark unfinished as abandoned after (days)'), kind: 'number', group: 'general', heading: sessions, min: 1, max: 90, fallback: 30 },
     { path: 'settings.sessions.deletePartialOnRestart', label: __('Delete the unfinished answers when a visitor starts over'), kind: 'toggle', group: 'general', heading: sessions, fallback: false },
     { path: 'settings.sessions.storageNotice', label: __('Tell visitors their answers are kept on their device'), kind: 'toggle', group: 'general', heading: sessions, fallback: false },
     { path: 'settings.limits.total', label: __('Close after this many submissions'), kind: 'number', group: 'general', heading: limits, min: 1 },
@@ -133,12 +133,12 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
 
     {
       path: 'settings.spam.captcha', label: __('Cloudflare Turnstile'), kind: 'select', group: 'spam', heading: spam, inherited: () => onOff(s.captcha === 'turnstile'),
-      options: () => [{ value: 'turnstile', label: __('On') }, { value: 'none', label: __('Off') }],
+      options: () => [{ value: 'turnstile', label: __('Yes') }, { value: 'none', label: __('No') }],
       help: () => __('Checks on submit that the visitor is a person, usually without a puzzle. Needs the site’s keys in Settings → ChatFlow.'),
     },
     { path: 'settings.spam.honeypotEnabled', label: __('Hidden honeypot field'), kind: 'toggle', group: 'spam', heading: spam, inherited: () => onOff(s.honeypotEnabled) },
-    { path: 'settings.spam.minSeconds', label: __('Minimum seconds to answer'), kind: 'number', group: 'spam', heading: spam, min: 0, max: 3600, inherited: () => s.minSeconds },
-    { path: 'settings.spam.rateLimit', label: __('Submissions per visitor IP per window'), kind: 'number', group: 'spam', heading: spam, min: 1, max: 10000, inherited: () => s.rateLimit },
+    { path: 'settings.spam.minSeconds', label: __('Minimum seconds to answer'), kind: 'number', group: 'spam', heading: spam, min: 0, max: 60, inherited: () => s.minSeconds },
+    { path: 'settings.spam.rateLimit', label: __('Submissions per visitor IP per window'), kind: 'number', group: 'spam', heading: spam, min: 1, max: 1000, inherited: () => s.rateLimit },
     { path: 'settings.spam.rateWindowSeconds', label: __('Rate window (seconds)'), kind: 'number', group: 'spam', heading: spam, min: 1, max: 86400, inherited: () => s.rateWindowSeconds },
   ];
 }

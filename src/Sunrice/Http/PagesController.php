@@ -54,6 +54,8 @@ final class PagesController extends Controller {
 				'forms'   => array(
 					'data'  => array_map( static fn( Form $form ): array => self::formItem( $form ), $result['items'] ),
 					'total' => $result['total'],
+					'from'  => $result['items'] ? ( $page - 1 ) * self::PER_PAGE + 1 : null,
+					'to'    => $result['items'] ? ( $page - 1 ) * self::PER_PAGE + count( $result['items'] ) : null,
 					'page'  => $page,
 					'pages' => max( 1, (int) ceil( $result['total'] / self::PER_PAGE ) ),
 				),
@@ -154,7 +156,7 @@ final class PagesController extends Controller {
 		}
 		$result = $this->forms->deleteForever( $id );
 		if ( true === $result ) {
-			return back()->with( 'success', __( 'Form deleted permanently.' ) );
+			return back()->with( 'success', __( 'Form permanently deleted.' ) );
 		}
 		return 'cff_has_submissions' === $result->code()
 			? back()->with( 'error', __( 'This form still has submissions. Delete them in Submissions before deleting the form permanently.' ) )

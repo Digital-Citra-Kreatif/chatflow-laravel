@@ -336,19 +336,34 @@ final class SiteEmailsTest extends SunriceTestCase {
 		$this->assertSame(
 			array(
 				array( 'value' => $contact->id(), 'label' => 'Contact form' ),
+				array( 'value' => $trashed->id(), 'label' => 'Old (in the trash)' ),
 				array( 'value' => $first->id(), 'label' => "Quote ({$first->id()})" ),
 				array( 'value' => $second->id(), 'label' => "Quote ({$second->id()})" ),
 			),
 			$event['choices']['form_id']
 		);
-		$this->assertStringContainsString( 'Each one that matches is sent', $event['overlap'] );
+		$this->assertSame( 'Every active rule that matches is sent.', $event['overlap'] );
 		$this->app->setLocale( 'id' );
 		$event = app( Registry::class )->get( SiteEmails::EVENT )->editor();
 		$this->assertSame( 'ChatFlow · Kiriman chat baru', $event['label'] );
 		$this->assertSame( array( 'submission_viewers' => 'Staf yang bisa melihat kiriman chat' ), $event['labels']['recipients'] );
 		$words = json_decode( (string) file_get_contents( __DIR__ . '/../../lang/id.json' ), true );
 		$this->assertSame( array(), array_diff( $event['labels']['fields'], $words ) );
-		$this->assertStringContainsString( 'Semua yang syaratnya terpenuhi', $event['overlap'] );
+		$this->assertSame( $words['Every active rule that matches is sent.'], $event['overlap'] );
+	}
+
+	public function test_a_rule_names_a_form_that_is_gone_or_has_no_name(): void {
+		if ( ! property_exists( Definition::class, 'choices' ) ) {
+			$this->markTestSkipped( 'Needs sunrice/notifications 0.1.2.' );
+		}
+		$labels  = static fn(): array => array_column( app( Registry::class )->get( SiteEmails::EVENT )->editor()['choices']['form_id'], 'label', 'value' );
+		$form    = $this->form();
+		$unnamed = $this->form( array(), 'Soon without a name' );
+		Database::query( 'forms' )->where( 'id', $unnamed->id() )->update( array( 'title' => '' ) );
+		$this->assertSame( array( $unnamed->id() => 'Untitled form', $form->id() => 'Contact form' ), $labels() );
+		$this->rule( self::only( $form ) );
+		Database::query( 'forms' )->where( 'id', $form->id() )->delete();
+		$this->assertSame( array( $unnamed->id() => 'Untitled form', $form->id() => "Deleted form ({$form->id()})" ), $labels() );
 	}
 
 	/** As the editor says: each rule that matches sends its own. */

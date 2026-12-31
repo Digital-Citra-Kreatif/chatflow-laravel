@@ -15,12 +15,12 @@ describe('logic text', () => {
     expect(conditionText({ all: [
       { field: 'email', op: 'is_not_empty' },
       { any: [{ field: 'plan', op: 'in', value: ['pro', 'team'] }, { field: 'score', source: 'variable', op: 'gte', value: 5 }] },
-    ] }, schema)).toBe('Email is answered and (Plan is one of pro, team or Variable score is at least 5)');
+    ] }, schema)).toBe('Email is answered and (Plan is one of pro, team or Form variable score is at least 5)');
     expect(conditionText({ all: [] }, schema)).toBe('always');
   });
 
   it('describes actions', () => {
-    expect(actionText({ action: 'jump', to: 's2' }, schema)).toBe('Go to Email');
+    expect(actionText({ action: 'jump', to: 's2' }, schema)).toBe('Continue to Email');
     expect(actionText({ action: 'end', to: 'e2' }, schema)).toBe('End with ending 2');
     expect(actionText({ action: 'set_variable', key: 'score', operation: 'add', value: 5 }, schema)).toBe('Set variable score + 5');
   });

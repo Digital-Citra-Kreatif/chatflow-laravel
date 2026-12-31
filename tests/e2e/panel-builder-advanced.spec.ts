@@ -24,7 +24,7 @@ test('panel builder: logic, design, settings, emails, share, preview', async ({ 
   await page.getByRole('combobox', { name: 'Target' }).click();
   await page.getByRole('option', { name: 'Contact permission' }).click();
   await page.getByRole('tab', { name: 'Logic' }).click();
-  await expect(page.getByText('if Reason for contact is Partnership: Go to Contact permission')).toBeVisible();
+  await expect(page.getByText('if Reason for contact is Partnership: Continue to Contact permission')).toBeVisible();
 
   // Design: the live preview shows the chat, and a colour change is kept.
   await page.getByRole('tab', { name: 'Design' }).click();
@@ -60,6 +60,7 @@ test('panel builder: logic, design, settings, emails, share, preview', async ({ 
   // Share: the live link and the embed code; Preview: the chat.
   await page.getByRole('tab', { name: 'Share' }).click();
   await expect(page.getByRole('textbox', { name: 'Form link' })).toHaveValue(/\/chat\/contact-request(-\d+)?\/$/);
+  await page.getByRole('button', { name: /For developers/ }).click();
   await expect(page.getByRole('textbox', { name: 'Embed code' })).toHaveValue(`<x-chatflow::form :id="${form.id}" mode="inline" />`);
   await expect(page.getByRole('img', { name: 'QR code for the form link' })).toBeVisible();
   await page.getByRole('tab', { name: 'Preview' }).click();

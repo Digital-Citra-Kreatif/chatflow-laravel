@@ -2,9 +2,9 @@
 
 ## Chat tidak muncul di website
 
-- Apakah formulirnya sudah diterbitkan? Labelnya harus **Live**.
+- Apakah formulirnya sudah diterbitkan? Labelnya harus **Tayang**.
 - Apakah halaman ini termasuk di **Tampil di** pada **Pengaturan → Umum**? Periksa ejaannya, juga awalan bahasa seperti `/en`.
-- Apakah kode embed sudah dipasang di halaman ini?
+- Apakah kode sematan sudah dipasang di halaman ini?
 
 ## Perubahan saya tidak terlihat
 
@@ -13,16 +13,15 @@ developer membersihkan cache halaman.
 
 ## Saya tidak menerima email
 
-1. Lihat di **Chat submissions** apakah kirimannya ada. Kalau masuk ke **Spam**, email memang tidak dikirim.
+1. Lihat di **Kiriman chat** apakah kirimannya ada. Kalau masuk ke **Spam**, email memang tidak dikirim.
 2. Buka kirimannya, lalu lihat **Email**. Kalau tertulis terkirim, periksa folder spam di email Anda.
-3. Kalau tidak ada email yang tercantum, lihat **Email** di formulirnya: apakah tombol di sebelahnya aktif, **Ke** terisi, dan syarat di **Only when
-   the answers match** cocok?
-4. Pakai **Kirim percobaan** untuk melihat apakah situsnya memang bisa mengirim email.
+3. Kalau tidak ada email yang tercantum, lihat **Email** di formulirnya: apakah tombol di sebelahnya aktif, **Ke** terisi, dan syarat di **Hanya jika jawabannya cocok** cocok?
+4. Pakai **Kirim tes** untuk melihat apakah situsnya memang bisa mengirim email.
 
 ## Ada pertanyaan yang tidak pernah muncul
 
-Buka **Logika**: masalahnya tercantum di bagian atas. Sering kali nilai di syaratnya keliru, atau dipakai **is** padahal multiple choice perlu
-**contains**. [Selengkapnya tentang aturan](03-rules.md)
+Buka **Logika**: masalahnya tercantum di bagian atas. Sering kali nilai di syaratnya keliru, atau dipakai **adalah** padahal **Pilih beberapa** perlu
+**memuat**. [Selengkapnya tentang aturan](03-rules.md)
 
 ## Di pesan ada bagian kosong, bukan nama
 
@@ -40,7 +39,7 @@ diubah, dan tabnya diberi tanda merah. Yang sudah Anda ketik tidak hilang, dan f
 
 ## "Admin lain sedang mengubah formulir ini"
 
-Rekan kerja sedang membuka formulir ini, jadi untuk sementara Anda hanya bisa melihat-lihat. Beberapa menit setelah mereka menutupnya, isian bisa
+Rekan kerja sedang membuka formulir ini, jadi untuk sementara Anda hanya bisa melihat-lihat. Begitu mereka menutupnya, isian bisa
 diubah lagi dengan sendirinya. Yang sudah Anda ketik tetap ada.
 
 ## "Orang lain sudah menyimpan formulir ini"

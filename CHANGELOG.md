@@ -2,6 +2,30 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run
+`php artisan sunrice:assets`; it needs `sunrice/admin` 0.8.31 or later.
+
+### Changed
+
+- **The Sunrice panel's pages are completely in Indonesian** when the panel is: lists, the builder, submissions, settings, the dashboard
+  and messages. Some words that were already in Indonesian read more naturally.
+- **Forms and submissions work like the panel's other lists**: the same search, filters, page buttons and colours, a **Trash** button
+  instead of a tab, and rows that read well on a phone. In the trash each submission can be restored or permanently deleted by itself.
+- **Submissions are easier to read**: how long it took in minutes, dates in the panel's language, emails by who gets them and their
+  subject, and why one was not sent. Codes and technical details are under **For developers**, as is the embed code under **Share**.
+- Every question before something is removed or sent again says what happens. Deleting submissions no longer asks you to type DELETE.
+- Site-wide emails: a rule for a form that is in the trash or deleted says so, instead of showing only a number.
+
+### Fixed
+
+- **A form is free again as soon as a colleague leaves the builder**, also when they close the tab. It took up to three and a half
+  minutes. In both admins.
+- A form without a name could not be opened from the standalone admin's list. It now shows as "Untitled form".
+- On a phone, every tab of the builder can be reached and the fields no longer run off the side.
+- Number fields in the builder no longer accept more than can be saved.
+
 ## 0.3.1 (2026-12-30)
 
 No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run

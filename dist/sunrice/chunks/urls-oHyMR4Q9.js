@@ -1,25 +1,25 @@
-import { t as U, a as m } from "./main-CyBAwSo8.js";
+import { t as U, a as m } from "./main-DM6lLdNa.js";
 const C = globalThis.Sunrice;
 if (!C) throw new Error("[sunrice] This bundle needs the Sunrice admin panel (window.Sunrice is missing).");
 const re = C.modules["react/jsx-runtime"], E = globalThis.Sunrice;
 if (!E) throw new Error("[sunrice] This bundle needs the Sunrice admin panel (window.Sunrice is missing).");
-const u = E.modules.react, N = globalThis.Sunrice;
-if (!N) throw new Error("[sunrice] This bundle needs the Sunrice admin panel (window.Sunrice is missing).");
-const ie = N.modules["@inertiajs/react"], T = globalThis.Sunrice;
+const ie = E.modules["@inertiajs/react"], T = globalThis.Sunrice;
 if (!T) throw new Error("[sunrice] This bundle needs the Sunrice admin panel (window.Sunrice is missing).");
-const oe = T.modules["@imajiner/admin-sdk/ui"];
-const q = (t) => t?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-function D(t, e, s = []) {
+const oe = T.modules["@imajiner/admin-sdk/ui"], N = globalThis.Sunrice;
+if (!N) throw new Error("[sunrice] This bundle needs the Sunrice admin panel (window.Sunrice is missing).");
+const l = N.modules.react;
+const D = (t) => t?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+function q(t, e, s = []) {
   if (e == null)
     throw new Error("[lucide]: iconNode is required when icon name is used");
   return {
-    name: q(t),
+    name: D(t),
     size: 24,
     node: e,
     ...s.length > 0 ? { aliases: s } : {}
   };
 }
-const G = (t) => {
+const K = (t) => {
   let e = "", s = !1;
   for (const n of t) {
     if (n === "-" || n === "_" || n <= " ") {
@@ -30,8 +30,8 @@ const G = (t) => {
   }
   return e;
 };
-const K = (t) => {
-  const e = G(t);
+const O = (t) => {
+  const e = K(t);
   return e.charAt(0).toUpperCase() + e.slice(1);
 };
 const x = (...t) => t.filter((e, s, n) => !!e && e.trim() !== "" && n.indexOf(e) === s).join(" ").trim();
@@ -49,8 +49,8 @@ const h = {
 function $(t) {
   return t != null;
 }
-function M(t, e = {}) {
-  const s = e.attributeNames ?? {}, n = (c) => s[c] ?? c, i = t.size ?? t.width ?? h.width, r = t.size ?? t.height ?? h.height, o = t.aliases?.filter((c) => typeof c == "string" && c.trim() !== "").map((c) => `lucide-${c}`) ?? [], a = [...t.name ? [`lucide-${t.name}`] : [], ...o], l = e.className?.split(" ").filter(Boolean) ?? [], w = e.includeDefaultClasses === !1 ? x(...l) : x("lucide", ...a, ...l), k = e.absoluteStrokeWidth ? Number(e.strokeWidth ?? h["stroke-width"]) * Number(t.size ?? t.width ?? h.width) / Number(e.size ?? e.width ?? h.width) : e.strokeWidth ?? h["stroke-width"];
+function G(t, e = {}) {
+  const s = e.attributeNames ?? {}, n = (c) => s[c] ?? c, i = t.size ?? t.width ?? h.width, r = t.size ?? t.height ?? h.height, o = t.aliases?.filter((c) => typeof c == "string" && c.trim() !== "").map((c) => `lucide-${c}`) ?? [], a = [...t.name ? [`lucide-${t.name}`] : [], ...o], u = e.className?.split(" ").filter(Boolean) ?? [], w = e.includeDefaultClasses === !1 ? x(...u) : x("lucide", ...a, ...u), k = e.absoluteStrokeWidth ? Number(e.strokeWidth ?? h["stroke-width"]) * Number(t.size ?? t.width ?? h.width) / Number(e.size ?? e.width ?? h.width) : e.strokeWidth ?? h["stroke-width"];
   return [
     "svg",
     {
@@ -79,13 +79,13 @@ function M(t, e = {}) {
       ..."attributes" in e && e.attributes
     },
     t.node.map((c) => {
-      const [d, f, g] = c, b = e.nonScalingStroke ? { [n("vector-effect")]: "non-scaling-stroke", ...f } : f;
-      return g ? [d, b, g] : [d, b];
+      const [d, f, g] = c, p = e.nonScalingStroke ? { [n("vector-effect")]: "non-scaling-stroke", ...f } : f;
+      return g ? [d, p, g] : [d, p];
     })
   ];
 }
-function O(t, e = {}) {
-  return M(t, {
+function M(t, e = {}) {
+  return G(t, {
     ...e,
     attributeNames: {
       ...e.attributeNames,
@@ -97,12 +97,12 @@ function O(t, e = {}) {
     }
   });
 }
-const Y = (t) => {
+const X = (t) => {
   for (const e in t)
     if (e.startsWith("aria-") || e === "role" || e === "title")
       return !0;
   return !1;
-}, H = u.createContext({}), J = () => u.useContext(H), Q = u.forwardRef(
+}, Y = l.createContext({}), H = () => l.useContext(Y), J = l.forwardRef(
   ({
     color: t,
     size: e,
@@ -112,7 +112,7 @@ const Y = (t) => {
     absoluteStrokeWidth: r,
     nonScalingStroke: o,
     className: a = "",
-    children: l,
+    children: u,
     iconNode: w = [],
     icon: k = {
       node: w,
@@ -125,55 +125,55 @@ const Y = (t) => {
       size: d = 24,
       strokeWidth: f = 2,
       absoluteStrokeWidth: g = !1,
-      nonScalingStroke: b = !1,
-      color: j = "currentColor",
-      className: L = ""
-    } = J() ?? {}, z = !!l || Y(y), [W, F, I = []] = O(k, {
-      color: t ?? j,
+      nonScalingStroke: p = !1,
+      color: L = "currentColor",
+      className: P = ""
+    } = H() ?? {}, z = !!u || X(y), [W, F, I = []] = M(k, {
+      color: t ?? L,
       width: s ?? e ?? d,
       height: n ?? e ?? d,
       strokeWidth: i ?? f,
       absoluteStrokeWidth: r ?? g,
-      nonScalingStroke: o ?? b,
-      className: x(L, a),
+      nonScalingStroke: o ?? p,
+      className: x(P, a),
       hasA11yProp: z,
       attributes: y
     });
-    return u.createElement(
+    return l.createElement(
       W,
       {
         ref: c,
         ...F
       },
       [
-        ...I.map(([B, R]) => u.createElement(B, R)),
-        ...Array.isArray(l) ? l : [l]
+        ...I.map(([R, B]) => l.createElement(R, B)),
+        ...Array.isArray(u) ? u : [u]
       ]
     );
   }
 );
 function ce(t, e = [], s = []) {
-  const n = typeof t == "string" ? D(t, e, s) : t, i = u.forwardRef(
-    ({ className: r, ...o }, a) => u.createElement(Q, {
+  const n = typeof t == "string" ? q(t, e, s) : t, i = l.forwardRef(
+    ({ className: r, ...o }, a) => l.createElement(J, {
       ref: a,
       icon: n,
       className: r,
       ...o
     })
   );
-  return n.name && (i.displayName = K(n.name)), i;
+  return n.name && (i.displayName = O(n.name)), i;
 }
-function V(t) {
+function Q(t) {
   try {
     return U(t);
   } catch {
     return t;
   }
 }
-function p(t, e) {
-  return V(t);
+function b(t, e) {
+  return Q(t);
 }
-function X(t, ...e) {
+function V(t, ...e) {
   let s = 0;
   return t.replace(/%(?:(\d+)\$)?([sd%])/g, (n, i, r) => {
     if (r === "%") return "%";
@@ -181,12 +181,12 @@ function X(t, ...e) {
     return String(r === "d" ? Math.trunc(Number(o)) : o ?? "");
   });
 }
-const Z = ["short_text", "long_text", "email", "phone", "number", "rating", "scale", "nps", "slider", "date", "single_choice", "multi_choice", "yes_no", "consent", "hidden", "statement", "summary"], v = [...Z, "address", "media", "file_upload", "calculated"], P = /* @__PURE__ */ new Set();
+const Z = ["short_text", "long_text", "email", "phone", "number", "rating", "scale", "nps", "slider", "date", "single_choice", "multi_choice", "yes_no", "consent", "hidden", "statement", "summary"], v = [...Z, "address", "media", "file_upload", "calculated"], j = /* @__PURE__ */ new Set();
 function ee(t) {
-  for (const e of t) /^[a-z][a-z0-9_]{0,63}$/.test(e) && !v.includes(e) && P.add(e);
+  for (const e of t) /^[a-z][a-z0-9_]{0,63}$/.test(e) && !v.includes(e) && j.add(e);
 }
-const ae = (t) => v.includes(t) || P.has(t), ue = (t) => ["statement", "summary", "media"].includes(t);
-function le(t, e) {
+const ae = (t) => v.includes(t) || j.has(t), le = (t) => ["statement", "summary", "media"].includes(t);
+function ue(t, e) {
   return t.capabilities?.[e] === !0;
 }
 class S extends Error {
@@ -230,47 +230,57 @@ class te {
       const a = o && typeof o == "object" ? o : {};
       throw new S(
         String(a.code ?? "cff_http_error"),
-        String(a.message ?? p("The request failed. Please try again.")),
+        String(a.message ?? b("The request failed. Please try again.")),
         r.status,
         a.data ?? {}
       );
     }
     return o;
   }
+  /** Takes back what the page held, also while its tab closes: nobody waits for the answer. */
+  leave(e) {
+    this.transport(this.urlFor(e), {
+      method: "DELETE",
+      credentials: "same-origin",
+      keepalive: !0,
+      headers: { "X-CSRF-TOKEN": this.config.nonce, "Content-Type": "application/json", Accept: "application/json" }
+    }).catch(() => {
+    });
+  }
 }
 function de(t) {
-  if (!(t instanceof Error)) return p("An unexpected error occurred.");
+  if (!(t instanceof Error)) return b("An unexpected error occurred.");
   const e = t instanceof S && Array.isArray(t.data.errors) ? t.data.errors : [], s = e.find((r) => r && typeof r.message == "string");
   if (!s) return t.message;
-  const n = typeof s.path == "string" && s.path ? `${s.path}: ` : "", i = e.length > 1 ? ` ${X(p("(and %d more)"), e.length - 1)}` : "";
+  const n = typeof s.path == "string" && s.path ? `${s.path}: ` : "", i = e.length > 1 ? ` ${V(b("(and %d more)"), e.length - 1)}` : "";
   return `${t.message} ${n}${String(s.message)}${i}`;
 }
 class se extends te {
   async request(e, s = "GET", n, i) {
     if (s === "PUT" && /^admin\/forms\/\d+$/.test(e) && !String(n.title ?? "").trim())
-      throw _("/title", "missing_title", p("Give the form a name."));
+      throw A("/title", "missing_title", b("Give the form a name."));
     try {
       return await super.request(e, s, n, i);
     } catch (r) {
-      throw r instanceof S && r.code === "cff_immutable_id" && typeof r.data.path == "string" ? _(r.data.path, "immutable", r.message) : r;
+      throw r instanceof S && r.code === "cff_immutable_id" && typeof r.data.path == "string" ? A(r.data.path, "immutable", r.message) : r;
     }
   }
 }
-function _(t, e, s) {
+function A(t, e, s) {
   return new S("cff_invalid_schema", s, 422, { errors: [{ path: t, code: e, message: s }] });
 }
 function he(t) {
-  return u.useMemo(() => new se(t), [t]);
+  return l.useMemo(() => new se(t), [t]);
 }
 const fe = {
-  forms: (t = {}) => A(m("chatflow/forms"), t),
+  forms: (t = {}) => _(m("chatflow/forms"), t),
   createForm: () => m("chatflow/forms/create"),
   form: (t) => m(`chatflow/forms/${t}`),
   formAction: (t, e) => m(`chatflow/forms/${t}/${e}`),
-  submissions: (t = {}) => A(m("chatflow/submissions"), t),
+  submissions: (t = {}) => _(m("chatflow/submissions"), t),
   submission: (t) => m(`chatflow/submissions/${t}`)
 };
-function A(t, e) {
+function _(t, e) {
   const s = new URLSearchParams();
   for (const [i, r] of Object.entries(e))
     r !== void 0 && r !== "" && s.set(i, String(r));
@@ -279,17 +289,17 @@ function A(t, e) {
 }
 export {
   S as A,
-  p as _,
+  b as _,
   he as a,
-  u as b,
+  fe as b,
   ce as c,
-  fe as d,
+  l as d,
   de as e,
-  ue as f,
-  le as g,
+  le as f,
+  ue as g,
   ae as i,
   re as j,
   ie as r,
-  X as s,
+  V as s,
   oe as u
 };

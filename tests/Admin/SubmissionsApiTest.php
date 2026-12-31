@@ -15,6 +15,15 @@ final class SubmissionsApiTest extends AdminTestCase {
 		parent::tearDown();
 	}
 
+	public function test_the_detail_names_the_forms_emails_by_their_subject(): void {
+		$this->signIn();
+		$email      = array( 'id' => 'admin_1', 'enabled' => true, 'to' => array( 'team@example.org' ), 'subject' => 'New lead', 'body' => '{{all_answers}}' );
+		$submission = $this->submission( $this->published( array( 'notifications' => array( 'admin' => array( $email ) ) ) ) );
+		$form       = $this->api( 'GET', 'submissions/' . $submission->id() )->assertOk()->json( 'form' );
+		$this->assertSame( array( 'admin_1' => 'New lead' ), $form['emailSubjects'] );
+		$this->assertArrayNotHasKey( 'settings', $form );
+	}
+
 	public function test_list_detail_patch_bulk_and_delete(): void {
 		$this->signIn();
 		$form   = $this->published();
@@ -36,6 +45,7 @@ final class SubmissionsApiTest extends AdminTestCase {
 		$detail = $this->api( 'GET', 'submissions/' . $first->id() )->assertOk();
 		$this->assertSame( 'Ada', $detail->json( 'answers.name' ) );
 		$this->assertSame( $form->id(), $detail->json( 'form.id' ) );
+		$this->assertStringContainsString( '"emailSubjects":{}', $detail->getContent() );
 		$this->assertSame( 'Called back', $detail->json( 'notes.0.message' ) );
 		$this->api( 'PATCH', 'submissions/' . $first->id(), array( 'isRead' => 'yes' ) )->assertStatus( 422 )->assertJsonPath( 'code', 'cff_invalid_changes' );
 		$this->api( 'PATCH', 'submissions/' . $first->id(), array( 'other' => 1 ) )->assertStatus( 422 );

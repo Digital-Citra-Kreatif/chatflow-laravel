@@ -31,4 +31,19 @@ final class EditLockTest extends TestCase {
 		$this->assertSame( 'cff_form_not_found', $missing->code() );
 		$this->assertSame( 404, $missing->status() );
 	}
+
+	public function testWhoeverLeavesGivesBackOnlyTheirOwnLock(): void {
+		$form = ( new FormRepository() )->create( 'Lock', self::schema() );
+		$this->actingAs( $this->user( 1 ) );
+		EditLock::acquire( $form->id() );
+
+		$this->actingAs( $this->user( 2 ) );
+		EditLock::release( $form->id() );
+		$this->assertSame( 'cff_form_locked', EditLock::acquire( $form->id() )->code() );
+
+		$this->actingAs( $this->user( 1 ) );
+		EditLock::release( $form->id() );
+		$this->actingAs( $this->user( 2 ) );
+		$this->assertTrue( EditLock::acquire( $form->id() ) );
+	}
 }

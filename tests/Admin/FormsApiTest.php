@@ -31,7 +31,13 @@ final class FormsApiTest extends AdminTestCase {
 		$this->api( 'POST', 'forms/' . $id . '/lock' )->assertOk()->assertExactJson( array( true ) );
 		Database::query( 'forms' )->where( 'id', $id )->update( array( 'locked_by' => 999, 'locked_until' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ) );
 		$this->api( 'POST', 'forms/' . $id . '/lock' )->assertStatus( 409 )->assertJsonPath( 'code', 'cff_form_locked' );
+		// Leaving gives back one's own lock, not a colleague's.
+		$this->api( 'DELETE', 'forms/' . $id . '/lock' )->assertOk()->assertExactJson( array( true ) );
+		$this->assertSame( 999, (int) Database::query( 'forms' )->where( 'id', $id )->value( 'locked_by' ) );
 		Database::query( 'forms' )->where( 'id', $id )->update( array( 'locked_by' => null ) );
+		$this->api( 'POST', 'forms/' . $id . '/lock' )->assertOk();
+		$this->api( 'DELETE', 'forms/' . $id . '/lock' )->assertOk();
+		$this->assertNull( Database::query( 'forms' )->where( 'id', $id )->value( 'locked_by' ) );
 
 		$this->api( 'GET', 'forms/' . $id . '/published' )->assertNotFound()->assertJsonPath( 'code', 'cff_not_found' );
 		$published = $this->api( 'POST', 'forms/' . $id . '/publish', array( 'draftRevision' => $revision + 1 ) )->assertOk();

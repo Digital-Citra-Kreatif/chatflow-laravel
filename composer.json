@@ -19,17 +19,17 @@
   },
   "suggest": {
     "laravel/mcp": "Let AI agents work with your forms in an app without the Sunrice panel (ChatFlow\\Laravel\\Mcp\\ChatFlowServer): ^1.0.",
-    "sunrice/admin": "Use ChatFlow inside the Sunrice admin panel (ChatFlow\\Laravel\\Sunrice\\ChatFlowPlugin): 0.2 or later; needs PHP 8.4.",
-    "sunrice/notifications": "Also send site-wide emails about submissions, by rules set in the Sunrice panel: ^0.1.1, with readable names from 0.1.2; needs PHP 8.4 and sunrice/admin 0.8.22."
+    "sunrice/admin": "Use ChatFlow inside the Sunrice admin panel (ChatFlow\\Laravel\\Sunrice\\ChatFlowPlugin): 0.8.31 or later; needs PHP 8.4.",
+    "sunrice/notifications": "Also send site-wide emails about submissions, by rules set in the Sunrice panel: ^0.1.1, with readable names from 0.1.2; needs PHP 8.4."
   },
   "conflict": {
-    "sunrice/admin": "<0.2",
+    "sunrice/admin": "<0.8.31",
     "sunrice/notifications": "<0.1.1"
   },
   "require-dev": {
     "orchestra/testbench": "^11.0",
     "phpunit/phpunit": "^12.0",
-    "sunrice/admin": "^0.5"
+    "sunrice/admin": "^0.8.31"
   },
   "autoload": {
     "psr-4": { "ChatFlow\\Laravel\\": "src/" },

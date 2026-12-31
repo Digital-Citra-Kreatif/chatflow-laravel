@@ -3,32 +3,32 @@
 Buka **Tampilan** untuk memberi chat warna Anda. Chat di sebelahnya langsung ikut berubah; jawab beberapa pertanyaan supaya semua
 bagiannya kelihatan.
 
-![Tab Design dengan chat di sebelahnya](../images/design-id.webp)
+![Tab Tampilan dengan chat di sebelahnya](../images/design-id.webp)
 
 ## Tampilan
 
-- **Gaya**: **Classic** menyatu dengan halaman Anda. **Messaging** mirip aplikasi chat, dengan wallpaper dan tombol jawaban yang besar.
-- **Light or dark**: selalu terang, selalu gelap, atau **Follow the visitor's device** (ikut perangkat pengunjung).
-- **Corner radius (px)** untuk lengkungan sudut dan **Chat width (px)** untuk lebar chat.
-- Untuk gaya messaging: **Wallpaper (messaging style)**, **Answer buttons (messaging style)**, dan **Bubble tails**.
+- **Gaya**: **Klasik** menyatu dengan halaman Anda. **Aplikasi chat** mirip aplikasi pesan, dengan latar bergambar dan tombol jawaban yang besar.
+- **Terang atau gelap**: selalu terang, selalu gelap, atau **Mengikuti perangkat pengunjung** (ikut perangkat pengunjung).
+- **Lengkung sudut (px)** untuk lengkungan sudut dan **Lebar chat (px)** untuk lebar chat.
+- Untuk gaya aplikasi chat: **Latar bergambar (gaya aplikasi chat)**, **Tombol jawaban (gaya aplikasi chat)**, dan **Ekor balon**.
 
 ## Warna
 
-Untuk gaya messaging, mulailah dari salah satu **Palettes**: warnanya sudah serasi, terang maupun gelap. Setelah itu ubah satu per satu
-kalau perlu. **Accent (buttons, links)** paling terlihat: pakai warna merek Anda, dan pastikan tulisan di atasnya tetap terbaca.
+Untuk gaya aplikasi chat, mulailah dari salah satu **Palet**: warnanya sudah serasi, terang maupun gelap. Setelah itu ubah satu per satu
+kalau perlu. **Aksen (tombol, tautan)** paling terlihat: pakai warna merek Anda, dan pastikan tulisan di atasnya tetap terbaca.
 
 ## Huruf dan bot
 
-- **Font**: huruf bawaan perangkat paling cepat. Inter, Roboto, dan Open Sans dimuat dari Google. **Use the page's font instead** membuat
+- **Font**: huruf bawaan perangkat paling cepat. Inter, Roboto, dan Open Sans dimuat dari Google. **Pakai font halaman** membuat
   chat serasi dengan website Anda.
-- **Bot name**: nama orang atau nama perusahaan. Kalau pengunjung bisa salah paham, katakan terus terang bahwa ini chat otomatis.
-- **Typing speed**: lama bot "mengetik". **Fast** atau **Off (instant)** terasa nyaman untuk formulir panjang.
+- **Nama bot**: nama orang atau nama perusahaan. Kalau pengunjung bisa salah paham, katakan terus terang bahwa ini chat otomatis.
+- **Kecepatan mengetik**: lama bot "mengetik". **Cepat** atau **Nonaktif (langsung muncul)** terasa nyaman untuk formulir panjang.
 
 > [!TECHNICAL]
-> Selebihnya bisa diubah dengan **Custom CSS (only inside this form)**.
+> Selebihnya bisa diubah dengan **CSS khusus (hanya di dalam formulir ini)**.
 
 ## Teks bawaan chat
 
-**Pengaturan → Texts** berisi semua tombol dan pemberitahuan, seperti "Lanjut" dan "Mohon jawab pertanyaan ini." Isi hanya yang ingin Anda
-ganti. **Language of built-in texts** di **Pengaturan → Umum** mengganti semuanya sekaligus antara bahasa Inggris dan Indonesia.
+**Pengaturan → Teks** berisi semua tombol dan pemberitahuan, seperti "Lanjut" dan "Mohon jawab pertanyaan ini." Isi hanya yang ingin Anda
+ganti. **Bahasa teks bawaan** di **Pengaturan → Umum** mengganti semuanya sekaligus antara bahasa Inggris dan Indonesia.
 Pertanyaan Anda sendiri tidak ikut diterjemahkan: buat satu formulir untuk tiap bahasa.

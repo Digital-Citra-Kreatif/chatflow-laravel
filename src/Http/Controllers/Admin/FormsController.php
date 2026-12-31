@@ -54,6 +54,10 @@ final class FormsController extends ApiController {
 		return EditLock::acquire( $id );
 	}
 
+	public function unlock( int $id ): bool {
+		return EditLock::release( $id );
+	}
+
 	public function update( Request $request, int $id ): Form|Error {
 		$lock = EditLock::acquire( $id );
 		if ( Error::is( $lock ) ) {

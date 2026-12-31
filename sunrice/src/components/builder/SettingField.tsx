@@ -25,7 +25,8 @@ export function SettingField<T>({ target, setting, at, onChange }: { target: T; 
   const set = (next: unknown) => onChange(setPath(target, setting.path, next));
   const help = setting.help?.();
   const inherited = setting.inherited?.();
-  const inheritedText = inherited === undefined ? '' : typeof inherited === 'boolean' ? (inherited ? __('On') : __('Off')) : String(inherited);
+  const inheritedText = inherited === undefined ? '' : typeof inherited === 'boolean' ? (inherited ? __('Yes') : __('No'))
+    : setting.options?.().find((option) => option.value === inherited)?.label ?? String(inherited);
   const siteDefault = sprintf(__('Site default (%s)'), inheritedText || __('empty'));
 
   // A toggle that can also follow the site default is a three-way choice.
@@ -36,8 +37,8 @@ export function SettingField<T>({ target, setting, at, onChange }: { target: T; 
           <SelectTrigger id={id} {...field}><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value={INHERIT}>{siteDefault}</SelectItem>
-            <SelectItem value="on">{__('On')}</SelectItem>
-            <SelectItem value="off">{__('Off')}</SelectItem>
+            <SelectItem value="on">{__('Yes')}</SelectItem>
+            <SelectItem value="off">{__('No')}</SelectItem>
           </SelectContent>
         </Select>
       </Field>

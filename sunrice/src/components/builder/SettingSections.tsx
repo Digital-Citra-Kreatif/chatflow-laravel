@@ -21,7 +21,7 @@ export function SettingSections({ form, group, defaults, languages, locale, time
       {formSettingSections(group, defaults, languages, locale, timezone).map(({ heading, settings }) => (
         <Card key={heading}>
           <CardHeader><CardTitle>{heading}</CardTitle></CardHeader>
-          <CardContent className="cf:grid cf:gap-4 cf:sm:grid-cols-2">
+          <CardContent className="cf:grid cf:grid-cols-1 cf:gap-4 cf:sm:grid-cols-2">
             {settings.filter((setting) => setting.when?.(form) ?? true).map((setting) => <SettingField key={setting.path} target={form} setting={setting} onChange={onChange} />)}
           </CardContent>
         </Card>

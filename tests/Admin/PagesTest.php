@@ -43,6 +43,15 @@ final class PagesTest extends AdminTestCase {
 		$this->assertStringNotContainsString( 'Launcher', $this->get( self::PAGE . '?page=cff-forms&s=Draft' )->getContent() );
 	}
 
+	public function test_a_form_without_a_name_can_be_opened_and_recognised(): void {
+		$this->signIn();
+		$form = ( new FormRepository() )->create( '', self::schema() );
+		$html = $this->get( self::PAGE )->assertOk()->getContent();
+		$this->assertMatchesRegularExpression( '~<strong><a href="[^"]*formId=' . $form->id() . '[^"]*">Untitled form</a></strong>~', $html );
+		( new FormRepository() )->trash( $form->id() );
+		$this->assertStringContainsString( '<strong>Untitled form</strong>', $this->get( self::PAGE . '?page=cff-forms&status=trash' )->assertOk()->getContent() );
+	}
+
 	public function test_trash_restore_and_delete_permanently(): void {
 		$this->signIn();
 		$form       = $this->published();

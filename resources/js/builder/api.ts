@@ -99,6 +99,15 @@ export class AdminApi {
     }
     return json as T;
   }
+  /** Takes back what the page held, also while its tab closes: nobody waits for the answer. */
+  leave(path: string): void {
+    void this.transport(this.urlFor(path), {
+      method: 'DELETE',
+      credentials: 'same-origin',
+      keepalive: true,
+      headers: { 'X-CSRF-TOKEN': this.config.nonce, 'Content-Type': 'application/json', Accept: 'application/json' },
+    }).catch(() => undefined);
+  }
 }
 /**
  * A message to show for a failed request. Validation failures (an import, a save) carry

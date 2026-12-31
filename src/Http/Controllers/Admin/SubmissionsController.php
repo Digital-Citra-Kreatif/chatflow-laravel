@@ -71,12 +71,14 @@ final class SubmissionsController extends ApiController {
 		}
 		$data          = $submission->admin();
 		$form          = $this->forms->getVersion( $submission->formId(), $submission->formVersion() );
+		$emails        = $form ? $form->settings()['notifications'] ?? array() : array();
 		$data['form']  = $form ? array(
-			'id'      => $form->id(),
-			'title'   => $form->title(),
-			'slug'    => $form->slug(),
-			'version' => $form->version(),
-			'schema'  => $form->schema(),
+			'id'            => $form->id(),
+			'title'         => $form->title(),
+			'slug'          => $form->slug(),
+			'version'       => $form->version(),
+			'schema'        => $form->schema(),
+			'emailSubjects' => (object) array_column( array_merge( $emails['admin'] ?? array(), $emails['autoresponders'] ?? array() ), 'subject', 'id' ),
 		) : null;
 		$data['notes'] = $this->repository()->notes( $submission->id() );
 		return $data;

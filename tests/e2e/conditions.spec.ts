@@ -26,7 +26,7 @@ test('a question set to show only if an answer matches is skipped for everyone e
   await expect(page.getByText('only if Member is Yes')).toBeVisible();
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Publish new version' }).click();
-  await expect(page.getByText('Live · v2')).toBeVisible();
+  await expect(page.getByText('Published. Visitors now get this version.')).toBeVisible();
 
   await page.goto(`/chat/${form.slug}`);
   await page.getByRole('button', { name: 'No', exact: true }).click();
@@ -54,5 +54,5 @@ test('publishing names what would not work and still publishes', async ({ page }
   await expect(dialog).toContainText('“Member number” is never asked');
   await expect(dialog).toContainText('No email goes to your team');
   await dialog.getByRole('button', { name: 'Publish new version' }).click();
-  await expect(page.getByText('Live · v2')).toBeVisible();
+  await expect(page.getByText('Published. Visitors now get this version.')).toBeVisible();
 });

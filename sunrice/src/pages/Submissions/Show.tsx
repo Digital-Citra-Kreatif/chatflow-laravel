@@ -1,23 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import {
-  Badge, Button, Card, CardContent, CardHeader, CardTitle, Label, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Badge, Button, Card, CardContent, CardHeader, CardTitle, CollapsibleCard, Label, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, toast,
-  useBreadcrumbs,
+  useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { Copy, Mail, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
 import type { AnswerMap } from '@chatflow/shared/contracts';
 import { interpolate } from '@chatflow/shared/logic/index';
-import { displayValue, responseLabel, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
-import { useConfirm } from '@/components/useConfirm';
+import { displayValue, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
 import { can, errorMessage, useAdminApi, type AdminConfig } from '@/lib/api';
-import { answerText, formatDateTime, optionLabels } from '@/lib/format';
+import { deliveryName, deliveryProblem, deliveryStatus, historyText, type Delivery } from '@/lib/deliveries';
+import { answerText, formatDateTime, formatDuration, formatPercent, optionLabels, responseLabel } from '@/lib/format';
 import { __, sprintf } from '@/lib/i18n';
+import { statusTone } from '@/lib/status';
 import { urls } from '@/lib/urls';
 import { visitorDetails } from '@/lib/visitorDetails';
 
 interface Activity {
-  deliveries: { id: number; channel: string; destination_id: string; status: string; attempts: number; last_error: string | null; created_at: string }[];
+  deliveries: Delivery[];
   items: { id: number; type: string; body: string; created_at: string }[];
   page: number;
   perPage: number;
@@ -35,7 +36,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
   const canEdit = can(config, 'edit_submissions');
   const back = new URLSearchParams(window.location.search).get('back') ?? '';
   const inbox = urls.submissions() + (back ? `?${back}` : '');
-  const title = detail ? `${detail.form?.title ?? __('Submission')} · ${responseLabel(detail.id)}` : responseLabel(submissionId);
+  const title = detail ? `${detail.form?.title.trim() || __('Submission')} · ${responseLabel(detail.id)}` : responseLabel(submissionId);
   useBreadcrumbs([{ label: __('Submissions'), href: inbox }, { label: responseLabel(submissionId) }]);
 
   const load = useCallback(() => api.request<SubmissionDetail>(`admin/submissions/${submissionId}`)
@@ -58,25 +59,23 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
     }
   };
 
-  const changeStatus = async (status: Status) => {
+  const changeStatus = (status: Status) => {
     if (!detail || status === detail.status) return;
-    if (await confirm({ title: sprintf(__('Change this submission to “%s”?'), statusLabel(status)), confirmLabel: __('Change status') })) {
-      await update({ status }, __('Status changed.'));
-    }
+    if (status === 'trash') trash();
+    else confirm(sprintf(__('Change the status to “%s”? You can change it back.'), statusLabel(status)), () => update({ status }, __('Status changed.')), { label: __('Change status') });
   };
 
-  const resend = async () => {
-    if (!(await confirm({ title: __('Resend this submission’s emails?'), description: __('Every admin notification and autoresponder that matches it is sent again.'), confirmLabel: __('Resend') }))) return;
+  const resend = () => confirm(__('Send this submission’s emails again? Your team and the visitor get them once more.'), async () => {
     try {
       await api.request(`admin/submissions/${submissionId}/resend`, 'POST', { requestId: crypto.randomUUID() });
-      toast.success(__('Emails queued.'));
+      toast.success(__('The emails are on their way.'));
     } catch (failure) {
       toast.error(errorMessage(failure));
     }
-  };
+    return true;
+  }, { label: __('Send again') });
 
-  const trash = async () => {
-    if (!(await confirm({ title: __('Move this submission to the trash?'), confirmLabel: __('Move to trash'), destructive: true }))) return;
+  const trash = () => confirm(sprintf(__('Move %s to the trash? You can restore it.'), responseLabel(submissionId)), async () => {
     try {
       await api.request(`admin/submissions/${submissionId}`, 'DELETE');
       toast.success(__('Moved to the trash.'));
@@ -84,7 +83,8 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
     } catch (failure) {
       toast.error(errorMessage(failure));
     }
-  };
+    return true;
+  }, { label: __('Move to trash'), destructive: true });
 
   const copy = async (text: string, done: string) => {
     try {
@@ -116,13 +116,17 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
       {confirmDialog}
       <PageHeader
         title={title}
-        description={[formatDateTime(detail.createdAt), sprintf(__('Form version %d'), detail.formVersion), sprintf(__('%ds'), Math.round(detail.durationMs / 1000)), `${detail.progress}%`].join(' · ')}
+        description={[
+          formatDateTime(detail.createdAt),
+          detail.durationMs > 0 && sprintf(__('Took %s'), formatDuration(detail.durationMs)),
+          detail.progress < 100 && sprintf(__('%s answered'), formatPercent(detail.progress)),
+        ].filter(Boolean).join(' · ')}
         back={{ href: inbox, label: __('Submissions') }}
         menu={[
           { label: __('Print'), icon: <Printer />, onSelect: () => window.print() },
           { label: __('Copy response ID'), icon: <Copy />, onSelect: () => void copy(detail.uuid, __('Response ID copied.')) },
-          ...(canEdit && detail.status === 'completed' ? [{ label: __('Resend emails'), icon: <Mail />, onSelect: () => void resend() }] : []),
-          ...(can(config, 'delete_submissions') && detail.status !== 'trash' ? [{ label: __('Move to trash'), icon: <Trash2 />, destructive: true, onSelect: () => void trash() }] : []),
+          ...(canEdit && detail.status === 'completed' ? [{ label: __('Resend emails'), icon: <Mail />, onSelect: resend }] : []),
+          ...(can(config, 'delete_submissions') && detail.status !== 'trash' ? [{ label: __('Move to trash'), icon: <Trash2 />, destructive: true, onSelect: trash }] : []),
         ]}
         actions={canEdit && (
           <>
@@ -135,14 +139,14 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
           </>
         )}
       >
-        <Badge variant={detail.status === 'completed' ? 'default' : 'secondary'}>{statusLabel(detail.status)}</Badge>
+        <Badge variant={statusTone(detail.status)}>{statusLabel(detail.status)}</Badge>
       </PageHeader>
 
-      {!detail.form && <p className="cf:text-sm cf:text-muted-foreground">{__('The form as it was when this was answered is no longer available; answers are shown by field key.')}</p>}
+      {!detail.form && <p className="cf:text-sm cf:text-muted-foreground">{__('The form as it was when this was answered is no longer available; the answers have no questions beside them.')}</p>}
 
-      <div className="cf:grid cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="cf:grid cf:grid-cols-1 cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Tabs defaultValue="answers" className="cf:min-w-0">
-          <TabsList>
+          <TabsList className="cf:justify-start!">
             <TabsTrigger value="answers">{__('Answers')}</TabsTrigger>
             <TabsTrigger value="conversation">{__('Conversation')}</TabsTrigger>
             <TabsTrigger value="details">{__('Details')}</TabsTrigger>
@@ -193,7 +197,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
             </Card>
           </TabsContent>
 
-          <TabsContent value="details">
+          <TabsContent value="details" className="cf:flex cf:flex-col cf:gap-6">
             <Card>
               <CardContent className="cf:flex cf:flex-col cf:gap-4">
                 <Section title={__('Visitor')}>
@@ -208,23 +212,20 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
                     </dl>
                   ) : <p className="cf:text-sm cf:text-muted-foreground">{__('Nothing was stored: tracking details are off for this form, or the visitor’s browser asks not to be tracked or they did not consent.')}</p>}
                 </Section>
-                <Section title={__('Response ID')}>
-                  <code className="cf:text-sm">{detail.uuid}</code>
-                </Section>
-                <Section title={__('Field keys')}>
-                  <dl className="cf:grid cf:grid-cols-[auto_1fr] cf:gap-x-4 cf:gap-y-1 cf:text-sm">
-                    {steps.filter((step) => step.key).map((step) => (
-                      <div key={step.id} className="cf:contents"><dt className="cf:text-muted-foreground">{step.label || step.key}</dt><dd><code>{step.key}</code></dd></div>
-                    ))}
-                  </dl>
-                </Section>
-                <Section title={__('Recorded consent text and version')}><Json value={detail.consent} /></Section>
+                <Section title={__('Consent')}><Consent entries={detail.consent} /></Section>
               </CardContent>
             </Card>
+            <CollapsibleCard title={__('For developers')} defaultOpen={false}>
+              <dl className="cf:grid cf:grid-cols-[auto_1fr] cf:gap-x-4 cf:gap-y-1 cf:overflow-x-auto cf:text-sm">
+                <DeveloperRow label={__('Response ID')} value={detail.uuid} />
+                <DeveloperRow label={__('Form version')} value={String(detail.formVersion)} />
+                {steps.filter((step) => step.key).map((step) => <DeveloperRow key={step.id} label={sprintf(__('Key of “%s”'), step.label || step.key)} value={step.key} />)}
+              </dl>
+            </CollapsibleCard>
           </TabsContent>
 
-          <TabsContent value="activity">
-            <EmailActivity api={api} id={submissionId} canRetry={canEdit} />
+          <TabsContent value="activity" className="cf:flex cf:flex-col cf:gap-6">
+            <EmailActivity api={api} id={submissionId} subjects={detail.form?.emailSubjects} canRetry={canEdit} />
           </TabsContent>
         </Tabs>
 
@@ -233,7 +234,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
             <Card>
               <CardHeader><CardTitle>{__('Status')}</CardTitle></CardHeader>
               <CardContent>
-                <Select value={detail.status} onValueChange={(value: string) => void changeStatus(value as Status)} disabled={busy}>
+                <Select value={detail.status} onValueChange={(value: string) => changeStatus(value as Status)} disabled={busy}>
                   <SelectTrigger aria-label={__('Status')}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {statuses.filter((status) => status !== 'trash' || status === detail.status || can(config, 'delete_submissions'))
@@ -284,23 +285,28 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Json({ value }: { value: unknown }) {
-  return <pre className="cf:max-h-80 cf:overflow-auto cf:rounded-md cf:bg-muted cf:p-3 cf:text-xs">{JSON.stringify(value, null, 2)}</pre>;
+function DeveloperRow({ label, value }: { label: string; value: string }) {
+  return <div className="cf:contents"><dt className="cf:text-muted-foreground">{label}</dt><dd className="cf:font-mono">{value}</dd></div>;
 }
 
-/** Delivery notes store `{code, deliveryId, attempt}` JSON: show the outcome code. */
-function outcome(body: string): string {
-  try {
-    const parsed: unknown = JSON.parse(body);
-    if (parsed && typeof parsed === 'object' && typeof (parsed as { code?: unknown }).code === 'string') return (parsed as { code: string }).code;
-  } catch {
-    // Older notes are plain text.
-  }
-  return body;
+/** What the visitor agreed to, in the words they saw, and when. */
+function Consent({ entries }: { entries: unknown }) {
+  const given = (Array.isArray(entries) ? entries : []) as { text?: string; acceptedAt?: string }[];
+  if (!given.length) return <p className="cf:text-sm cf:text-muted-foreground">{__('The visitor was not asked for consent, or did not give it.')}</p>;
+  return (
+    <ul className="cf:flex cf:flex-col cf:gap-3 cf:text-sm">
+      {given.map((entry, index) => (
+        <li key={index}>
+          <p className="cf:whitespace-pre-wrap">{entry.text}</p>
+          <p className="cf:text-xs cf:text-muted-foreground">{sprintf(__('Agreed on %s'), formatDateTime(entry.acceptedAt))}</p>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** The submission's email deliveries (with Retry) and their history, newest first. */
-function EmailActivity({ api, id, canRetry }: { api: ReturnType<typeof useAdminApi>; id: number; canRetry: boolean }) {
+function EmailActivity({ api, id, subjects, canRetry }: { api: ReturnType<typeof useAdminApi>; id: number; subjects?: Record<string, string>; canRetry: boolean }) {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -319,7 +325,7 @@ function EmailActivity({ api, id, canRetry }: { api: ReturnType<typeof useAdminA
   const retry = async (deliveryId: number) => {
     try {
       await api.request(`admin/submissions/${id}/retry`, 'POST', { deliveryId });
-      toast.success(__('Delivery queued again.'));
+      toast.success(__('The email is on its way.'));
       await load(page);
     } catch (failure) {
       toast.error(errorMessage(failure));
@@ -329,6 +335,7 @@ function EmailActivity({ api, id, canRetry }: { api: ReturnType<typeof useAdminA
   const more = Boolean(activity && (activity.items.length >= activity.perPage || activity.deliveries.length >= activity.perPage));
 
   return (
+    <>
     <Card>
       <CardHeader className="cf:flex cf:flex-row cf:items-center cf:justify-between">
         <CardTitle>{__('Email deliveries')}</CardTitle>
@@ -337,35 +344,41 @@ function EmailActivity({ api, id, canRetry }: { api: ReturnType<typeof useAdminA
       <CardContent className="cf:flex cf:flex-col cf:gap-4">
         {activity && !activity.deliveries.length && <p className="cf:text-sm cf:text-muted-foreground">{__('No emails for this submission.')}</p>}
         {activity && activity.deliveries.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{__('Email')}</TableHead>
-                <TableHead>{__('Status')}</TableHead>
-                <TableHead>{__('Attempts')}</TableHead>
-                <TableHead>{__('Created')}</TableHead>
-                {canRetry && <TableHead className="cf:w-px"><span className="cf:sr-only">{__('Actions')}</span></TableHead>}
+          <Table className="sunrice-resource-table" role="table">
+            <TableHeader role="rowgroup">
+              <TableRow role="row">
+                <TableHead role="columnheader">{__('Email')}</TableHead>
+                <TableHead role="columnheader">{__('Status')}</TableHead>
+                <TableHead role="columnheader">{__('Attempts')}</TableHead>
+                <TableHead role="columnheader">{__('Date')}</TableHead>
+                {canRetry && <TableHead role="columnheader" className="cf:w-px"><span className="cf:sr-only">{__('Actions')}</span></TableHead>}
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {activity.deliveries.map((delivery) => (
-                <TableRow key={delivery.id}>
-                  <TableCell>{delivery.channel} · {delivery.destination_id}</TableCell>
-                  <TableCell>
-                    <Badge variant={delivery.status === 'failed' ? 'destructive' : delivery.status === 'sent' ? 'default' : 'secondary'}>{delivery.status}</Badge>
-                    {delivery.last_error && <p className="cf:mt-1 cf:text-xs cf:text-destructive">{delivery.last_error}</p>}
-                  </TableCell>
-                  <TableCell className="cf:tabular-nums">{delivery.attempts}</TableCell>
-                  <TableCell className="cf:whitespace-nowrap">{formatDateTime(delivery.created_at)}</TableCell>
-                  {canRetry && (
-                    <TableCell>
-                      <Button variant="outline" size="sm" disabled={busy || !retryable(delivery)} onClick={() => void retry(delivery.id)}>
-                        {delivery.status === 'sent' ? __('Send again') : __('Retry')}
-                      </Button>
+            <TableBody role="rowgroup">
+              {activity.deliveries.map((delivery) => {
+                const status = deliveryStatus(delivery);
+                const problem = deliveryProblem(delivery.last_error);
+                return (
+                  <TableRow key={delivery.id} role="row">
+                    <TableCell role="cell" data-col="title"><div className="cf:max-w-80 cf:whitespace-normal">{deliveryName(delivery, subjects)}</div></TableCell>
+                    <TableCell role="cell" data-col="field" data-label={__('Status')}>
+                      <div>
+                        <Badge variant={status.tone}>{status.label}</Badge>
+                        {problem && <p className="cf:mt-1 cf:text-xs cf:whitespace-normal cf:text-muted-foreground">{problem}</p>}
+                      </div>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))}
+                    <TableCell role="cell" data-col="field" data-label={__('Attempts')} className="cf:tabular-nums">{delivery.attempts}</TableCell>
+                    <TableCell role="cell" data-col="field" data-label={__('Date')} className="cf:whitespace-nowrap">{formatDateTime(delivery.created_at)}</TableCell>
+                    {canRetry && (
+                      <TableCell role="cell" data-col="trash-actions">
+                        <Button variant="outline" size="sm" disabled={busy || !retryable(delivery)} onClick={() => void retry(delivery.id)}>
+                          {delivery.status === 'sent' ? __('Send again') : __('Try again')}
+                        </Button>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         )}
@@ -373,18 +386,28 @@ function EmailActivity({ api, id, canRetry }: { api: ReturnType<typeof useAdminA
           <ul className="cf:flex cf:flex-col cf:gap-2 cf:text-sm">
             {activity.items.map((item) => (
               <li key={item.id}>
-                <time className="cf:text-muted-foreground" dateTime={item.created_at}>{formatDateTime(item.created_at)}</time> · {outcome(item.body)}
+                <time className="cf:text-muted-foreground" dateTime={item.created_at}>{formatDateTime(item.created_at)}</time> · {historyText(item.body, activity.deliveries, subjects)}
               </li>
             ))}
           </ul>
         )}
         {(page > 1 || more) && (
           <div className="cf:flex cf:gap-2">
-            <Button variant="outline" size="sm" disabled={busy || page <= 1} onClick={() => void load(page - 1)}>{__('Newer')}</Button>
-            <Button variant="outline" size="sm" disabled={busy || !more} onClick={() => void load(page + 1)}>{__('Older')}</Button>
+            <Button variant="outline" size="sm" disabled={busy || page <= 1} onClick={() => void load(page - 1)}>{__('Previous page')}</Button>
+            <Button variant="outline" size="sm" disabled={busy || !more} onClick={() => void load(page + 1)}>{__('Next page')}</Button>
           </div>
         )}
       </CardContent>
     </Card>
+    {activity && activity.deliveries.length > 0 && (
+      <CollapsibleCard title={__('For developers')} defaultOpen={false}>
+        <ul className="cf:flex cf:flex-col cf:gap-1 cf:overflow-x-auto cf:font-mono cf:text-sm cf:whitespace-nowrap">
+          {activity.deliveries.map((delivery) => (
+            <li key={delivery.id}>{['#' + delivery.id, delivery.channel, delivery.destination_id, delivery.status, delivery.last_error].filter(Boolean).join(' · ')}</li>
+          ))}
+        </ul>
+      </CollapsibleCard>
+    )}
+    </>
   );
 }

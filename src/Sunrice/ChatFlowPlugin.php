@@ -140,7 +140,7 @@ final class ChatFlowPlugin extends BasePlugin {
 		return array_filter(
 			array(
 				'value' => $unread->count(),
-				'delta' => $today ? '+' . $today . ' today' : null,
+				'delta' => $today ? sprintf( __( '+%d today' ), $today ) : null,
 				'trend' => $today ? 'up' : null,
 			),
 			static fn( $value ): bool => null !== $value
@@ -153,14 +153,14 @@ final class ChatFlowPlugin extends BasePlugin {
 		$rows  = Database::query( 'submissions' )->where( 'status', 'completed' )->orderByDesc( 'id' )->limit( 6 )->get( array( 'id', 'form_id', 'is_read', 'created_at' ) );
 		return $rows->map(
 			static function ( object $row ) use ( &$forms ): array {
-				$forms[ $row->form_id ] ??= (string) Database::query( 'forms' )->where( 'id', $row->form_id )->value( 'title' );
+				$forms[ $row->form_id ] ??= trim( (string) Database::query( 'forms' )->where( 'id', $row->form_id )->value( 'title' ) ) ?: __( 'Untitled form' );
 				return array(
-					'title' => 'Response #' . $row->id,
+					'title' => sprintf( __( 'Response #%d' ), $row->id ),
 					'meta'  => $forms[ $row->form_id ],
 					'url'   => 'chatflow/submissions/' . $row->id,
 					'at'    => gmdate( 'c', (int) strtotime( $row->created_at . ' UTC' ) ),
 				) + ( $row->is_read ? array() : array(
-					'badge' => 'Unread',
+					'badge' => __( 'Unread' ),
 					'tone'  => 'warning',
 				) );
 			}

@@ -52,13 +52,13 @@
 				<tr>
 					<td class="name column-name column-primary">
 						@if ($item['status'] === 'trash')
-							<strong>{{ $item['name'] }}</strong>
+							<strong>{{ trim($item['name']) === '' ? __('Untitled form') : $item['name'] }}</strong>
 							<div class="row-actions">
 								<span class="untrash"><form method="post" action="{{ route('chatflow.admin.forms.restore', ['id' => $item['id']]) }}" style="display:inline">@csrf<button type="submit" class="button-link">{{ __('Restore') }}</button></form> | </span>
 								<span class="delete"><form method="post" action="{{ route('chatflow.admin.forms.destroy', ['id' => $item['id']]) }}" style="display:inline" onsubmit="return window.confirm(this.dataset.cffConfirm)" data-cff-confirm="{{ __('Delete this form permanently? This cannot be undone. Forms that still have submissions cannot be deleted.') }}">@csrf<button type="submit" class="button-link submitdelete">{{ __('Delete permanently') }}</button></form></span>
 							</div>
 						@else
-							<strong><a href="{{ $item['editUrl'] }}">{{ $item['name'] }}</a></strong>
+							<strong><a href="{{ $item['editUrl'] }}">{{ trim($item['name']) === '' ? __('Untitled form') : $item['name'] }}</a></strong>
 							<div class="row-actions">
 								<span class="edit"><a href="{{ $item['editUrl'] }}">{{ __('Edit') }}</a> | </span>
 								<span class="duplicate"><button type="button" class="button-link" data-cff-action="duplicate" data-form-id="{{ $item['id'] }}">{{ __('Duplicate') }}</button> | </span>

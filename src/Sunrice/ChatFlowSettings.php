@@ -46,9 +46,19 @@ final class ChatFlowSettings extends Settings {
 	public ?string $brandColor = null;
 	public ?string $footerText = null;
 
+	private const THEMES = array(
+		'light' => 'Light',
+		'dark'  => 'Dark',
+		'auto'  => 'Follow the visitor’s device',
+	);
+	private const IP     = array(
+		'full'       => 'Store in full',
+		'anonymized' => 'Store anonymized',
+		'none'       => 'Do not store',
+	);
 	private const ON_OFF = array(
-		'on'  => 'On',
-		'off' => 'Off',
+		'on'  => 'Yes',
+		'off' => 'No',
 	);
 
 	public static function key(): string {
@@ -60,7 +70,7 @@ final class ChatFlowSettings extends Settings {
 	}
 
 	public static function description(): ?string {
-		return 'Defaults for every form. Forms can override most of them in the builder. Empty fields follow the config file (config/chatflow.php).';
+		return 'Defaults for every form. A form can have its own for most of them, in the builder. An empty field uses the default it shows.';
 	}
 
 	public static function form( Form $form ): Form {
@@ -69,24 +79,12 @@ final class ChatFlowSettings extends Settings {
 			array(
 				Section::make( 'Appearance' )->columns( 2 )->schema(
 					array(
-						Select::make( 'defaultTheme' )->label( 'Chat theme' )->options(
-							array(
-								'light' => 'Light',
-								'dark'  => 'Dark',
-								'auto'  => 'Follow the visitor\'s device',
-							)
-						)->placeholder( self::inherit( $config['defaultTheme'] ) ),
+						Select::make( 'defaultTheme' )->label( 'Chat theme' )->options( self::THEMES )->placeholder( self::inherit( __( self::THEMES[ $config['defaultTheme'] ] ?? $config['defaultTheme'] ) ) ),
 					)
 				),
 				Section::make( 'Privacy' )->columns( 2 )->schema(
 					array(
-						Select::make( 'privacyIp' )->label( 'IP addresses' )->options(
-							array(
-								'full'       => 'Store in full',
-								'anonymized' => 'Store anonymized',
-								'none'       => 'Do not store',
-							)
-						)->placeholder( self::inherit( $config['privacy']['ip'] ) ),
+						Select::make( 'privacyIp' )->label( 'IP addresses' )->options( self::IP )->placeholder( self::inherit( __( self::IP[ $config['privacy']['ip'] ] ?? $config['privacy']['ip'] ) ) ),
 						self::onOff( 'storeMeta', __( 'Store tracking details' ), $config['privacy']['storeMeta'] )
 							->help( __( 'Page, referrer, landing page, UTM, ad click IDs and the query string. Values that look like a password, code or token are left out.' ) ),
 						self::onOff( 'storeUserAgent', 'Store browser and device', $config['privacy']['storeUserAgent'] ),
@@ -95,13 +93,13 @@ final class ChatFlowSettings extends Settings {
 							->help( __( 'Tracking details, IP address and device are stored only after your cookie banner reports the visitor’s consent. The developer docs show how to connect it (Privacy).' ) ),
 					)
 				),
-				Section::make( 'Retention' )->description( 'Submissions older than this are deleted by the hourly chatflow:sweep command.' )->columns( 2 )->schema(
+				Section::make( 'Retention' )->description( 'Submissions older than this are deleted automatically, every hour.' )->columns( 2 )->schema(
 					array(
 						self::onOff( 'retentionEnabled', 'Delete old submissions automatically', $config['retention']['enabled'] ),
 						NumberInput::make( 'retentionDays' )->label( 'Keep submissions for (days)' )->integer()->min( 1 )->max( 36500 )
 							->placeholder( self::inherit( $config['retention']['days'] ) ),
 						NumberInput::make( 'partialDays' )->label( 'Keep partial and abandoned ones for (days)' )->integer()->min( 1 )->max( 36500 )
-							->placeholder( self::inherit( $config['retention']['partialDays'] ?? 'as long as the others' ) ),
+							->placeholder( self::inherit( $config['retention']['partialDays'] ?? __( 'as long as the others' ) ) ),
 					)
 				),
 				Section::make( 'Spam protection' )->columns( 2 )->schema(
@@ -115,7 +113,7 @@ final class ChatFlowSettings extends Settings {
 							->placeholder( self::inherit( $config['spam']['rateWindowSeconds'] ) ),
 						NumberInput::make( 'startLimit' )->label( 'New chats per form and IP address per 10 minutes' )->integer()->min( 1 )->max( 100000 )
 							->placeholder( self::inherit( $config['spam']['startLimit'] ) )
-							->help( 'Many visitors can share one address (mobile networks, offices): keep this well above one person\'s use.' ),
+							->help( 'Many visitors can share one address (mobile networks, offices): keep this well above one person’s use.' ),
 						TextInput::make( 'turnstileSiteKey' )->label( __( 'Cloudflare Turnstile site key' ) )->maxLength( 200 )->placeholder( self::inherit( $config['spam']['siteKey'] ) )
 							->help( __( 'From the Turnstile page in your Cloudflare dashboard. Then turn Turnstile on for a form under Settings, Spam.' ) ),
 						Secret::make( 'turnstileSecretKey' )->label( __( 'Cloudflare Turnstile secret key' ) )->maxLength( 200 )
@@ -177,12 +175,12 @@ final class ChatFlowSettings extends Settings {
 	}
 
 	private static function onOff( string $name, string $label, mixed $inherited ): Select {
-		return Select::make( $name )->label( $label )->options( self::ON_OFF )->placeholder( self::inherit( $inherited ? 'On' : 'Off' ) );
+		return Select::make( $name )->label( $label )->options( self::ON_OFF )->placeholder( self::inherit( (bool) $inherited ) );
 	}
 
 	private static function inherit( mixed $value ): string {
-		$value = is_bool( $value ) ? ( $value ? 'On' : 'Off' ) : (string) ( $value ?? '' );
-		return '' === $value ? 'Config file: empty' : 'Config file: ' . $value;
+		$value = is_bool( $value ) ? ( $value ? __( 'Yes' ) : __( 'No' ) ) : (string) ( $value ?? '' );
+		return '' === $value ? __( 'Default: empty' ) : sprintf( __( 'Default: %s' ), $value );
 	}
 
 	private static function bool( ?string $value ): ?bool {
