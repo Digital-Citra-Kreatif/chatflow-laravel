@@ -1,7 +1,7 @@
 # Aturan: obrolan yang menyesuaikan jawaban
 
 Tanpa aturan, semua orang mendapat pertanyaan yang sama dengan urutan yang sama. Dengan aturan, chat hanya menanyakan yang perlu.
-Aturan ada di tab **Aturan** pada setiap pertanyaan. Tab **Logika** menampilkan semuanya sekaligus dalam kalimat biasa, lengkap dengan
+Buka bagian **Aturan** pada setiap pertanyaan. Tab **Logika** menampilkan semuanya sekaligus dalam kalimat biasa, lengkap dengan
 peringatan kalau ada yang keliru.
 
 ## Bertanya hanya kalau perlu

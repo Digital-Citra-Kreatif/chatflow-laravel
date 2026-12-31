@@ -14,7 +14,7 @@ import { deliveryName, deliveryProblem, deliveryStatus, historyText, type Delive
 import { answerText, formatDateTime, formatDuration, formatPercent, optionLabels, responseLabel } from '@/lib/format';
 import { __, sprintf } from '@/lib/i18n';
 import { statusTone } from '@/lib/status';
-import { urls } from '@/lib/urls';
+import { urls, usePageTab } from '@/lib/urls';
 import { visitorDetails } from '@/lib/visitorDetails';
 
 interface Activity {
@@ -27,6 +27,7 @@ interface Activity {
 type Changes = { isRead?: boolean; isStarred?: boolean; status?: Status; note?: string };
 
 export default function SubmissionShow({ submissionId, config }: { submissionId: number; config: AdminConfig }) {
+  const tabs = usePageTab('answers', ['conversation', 'details', 'activity']);
   const api = useAdminApi(config);
   const [confirm, confirmDialog] = useConfirm();
   const [detail, setDetail] = useState<SubmissionDetail | null>(null);
@@ -145,7 +146,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
       {!detail.form && <p className="cf:text-sm cf:text-muted-foreground">{__('The form as it was when this was answered is no longer available; the answers have no questions beside them.')}</p>}
 
       <div className="cf:grid cf:grid-cols-1 cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <Tabs defaultValue="answers" className="cf:min-w-0">
+        <Tabs {...tabs} className="cf:min-w-0">
           <TabsList className="cf:justify-start!">
             <TabsTrigger value="answers">{__('Answers')}</TabsTrigger>
             <TabsTrigger value="conversation">{__('Conversation')}</TabsTrigger>

@@ -3,7 +3,7 @@
 ## Chat tidak muncul di website
 
 - Apakah formulirnya sudah diterbitkan? Labelnya harus **Tayang**.
-- Apakah halaman ini termasuk di **Tampil di** pada **Pengaturan → Umum**? Periksa ejaannya, juga awalan bahasa seperti `/en`.
+- Apakah halaman ini termasuk di **Tampil di** pada **Pengaturan → Tempat tampil**? Periksa ejaannya, juga awalan bahasa seperti `/en`.
 - Apakah kode sematan sudah dipasang di halaman ini?
 
 ## Perubahan saya tidak terlihat
@@ -50,7 +50,7 @@ menimpa perubahan mereka. Kalau ragu, tanyakan dulu.
 ## Pengunjung diminta menunggu
 
 Terlalu banyak chat datang dari alamat yang sama dalam waktu singkat, misalnya dari satu kantor. Dalam sepuluh menit akan normal kembali. Kalau
-sering terjadi, naikkan batasnya di **Pengaturan → Spam**, atau minta bantuan developer.
+sering terjadi, naikkan batasnya di **Pengaturan → Perlindungan spam**, atau minta bantuan developer.
 
 ## Formulir tidak bisa dihapus
 

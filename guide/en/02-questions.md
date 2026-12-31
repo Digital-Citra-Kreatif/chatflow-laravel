@@ -1,6 +1,6 @@
 # Questions
 
-Select a question under **Questions** to change it on the right. The tabs there are **Content** (what the bot says), **Validation**
+Select a question under **Questions** to change it on the right. The first card holds the bot’s message. Expand **Validation**
 (which answers are accepted), **Rules** ([when it is asked, and what follows](03-rules.md)) and **Advanced**.
 
 ## Which kind to use

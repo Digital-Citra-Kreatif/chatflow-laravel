@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Checkbox, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@imajiner/admin-sdk/ui';
+import { Checkbox, DatePicker, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@imajiner/admin-sdk/ui';
 import { CommitInput } from '@/components/builder/CommitInput';
 import { useProblem } from '@/components/builder/fields';
 import { readPages } from '@chatflow/builder/showOn';
@@ -48,13 +48,13 @@ export function SettingField<T>({ target, setting, at, onChange }: { target: T; 
   if (setting.kind === 'toggle') {
     const checked = setting.invert ? value === false : Boolean(value);
     return (
-      <div className="cf:flex cf:items-start cf:justify-between cf:gap-4">
+      <div className="cf:flex cf:items-start cf:gap-3">
+        <Switch id={id} {...field} checked={checked} onCheckedChange={(on: boolean) => set(setting.invert ? !on : on)} />
         <div className="cf:flex cf:flex-col cf:gap-1">
           <Label htmlFor={id}>{setting.label}</Label>
-          {help && <p className="cf:text-xs cf:text-muted-foreground">{help}</p>}
+          {help && <p id={`${id}-help`} className="cf:text-[0.8125rem] cf:text-muted-foreground">{help}</p>}
           {error}
         </div>
-        <Switch id={id} {...field} checked={checked} onCheckedChange={(on: boolean) => set(setting.invert ? !on : on)} />
       </div>
     );
   }
@@ -99,9 +99,11 @@ export function SettingField<T>({ target, setting, at, onChange }: { target: T; 
         <PagesInput id={id} field={field} pages={Array.isArray(raw) ? raw : []} onChange={set} />
       ) : setting.kind === 'number' ? (
         <NumberInput id={id} field={field} value={typeof raw === 'number' ? raw : undefined} placeholder={placeholder} min={setting.min} max={setting.max} onChange={set} />
-      ) : setting.kind === 'datetime' ? (
-        <Input id={id} {...field} type="datetime-local" value={toSiteInput(typeof raw === 'string' ? raw : null, setting.timezone)}
-          onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(fromSiteInput(event.target.value, setting.timezone) ?? undefined)} />
+      ) : setting.kind === 'date' || setting.kind === 'datetime' ? (
+        <DatePicker id={id} withTime={setting.kind === 'datetime'} invalid={field['aria-invalid']}
+          aria-describedby={[help && `${id}-help`, field['aria-describedby']].filter(Boolean).join(' ') || undefined}
+          value={typeof raw !== 'string' ? null : setting.kind === 'date' ? raw : toSiteInput(raw, setting.timezone)}
+          onChange={(next) => set(next && setting.kind === 'datetime' ? fromSiteInput(next, setting.timezone) ?? undefined : next ?? undefined)} />
       ) : setting.kind === 'list' ? (
         <Input id={id} {...field} value={Array.isArray(raw) ? raw.join(', ') : ''}
           onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(event.target.value.split(',').map((item) => item.trim()).filter(Boolean))} />
@@ -114,7 +116,7 @@ export function SettingField<T>({ target, setting, at, onChange }: { target: T; 
           <Input id={id} {...field} value={String(raw ?? '')} placeholder={placeholder ?? __('Default')} onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(event.target.value)} />
         </div>
       ) : (
-        <Input id={id} {...field} type={setting.kind === 'date' ? 'date' : 'text'} value={String(raw ?? '')} placeholder={placeholder} maxLength={setting.max}
+        <Input id={id} {...field} value={String(raw ?? '')} placeholder={placeholder} maxLength={setting.max}
           onChange={(event: React.ChangeEvent<HTMLInputElement>) => set(setting.upper ? event.target.value.toUpperCase() : event.target.value)} />
       )}
     </Field>
@@ -128,7 +130,7 @@ function Field({ id, label, help, error, children }: { id: string; label: string
     <div className="cf:flex cf:flex-col cf:gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {help && <p className="cf:text-xs cf:text-muted-foreground">{help}</p>}
+      {help && <p id={`${id}-help`} className="cf:text-[0.8125rem] cf:text-muted-foreground">{help}</p>}
       {error}
     </div>
   );
@@ -152,7 +154,7 @@ function PagesInput({ id, field, pages, onChange }: { id: string; field: FieldSt
       <Textarea id={id} rows={4} value={text} placeholder={'/\n/pricing\n/blog/*'} spellCheck={false} autoCapitalize="none"
         {...field} {...(problem ? { 'aria-invalid': true, 'aria-describedby': `${id}-problem` } : {})}
         onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value)} onBlur={commit} />
-      {problem && <p id={`${id}-problem`} role="alert" className="cf:text-xs cf:text-destructive">{problem}</p>}
+      {problem && <p id={`${id}-problem`} role="alert" className="cf:text-sm cf:text-destructive">{problem}</p>}
     </>
   );
 }

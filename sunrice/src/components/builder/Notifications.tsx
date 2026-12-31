@@ -72,8 +72,8 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
             <div key={item.id} className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-4">
               <div className="cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-2">
                 <div className="cf:flex cf:min-w-0 cf:items-center cf:gap-2">
-                  <Switch checked={item.enabled} aria-label={sprintf(__('Send “%s”'), name)} onCheckedChange={(enabled: boolean) => set({ ...item, enabled })} />
-                  <span className="cf:font-medium">{name}</span>
+                  <Switch id={`cf-enabled-${item.id}`} checked={item.enabled} aria-label={sprintf(__('Send “%s”'), name)} onCheckedChange={(enabled: boolean) => set({ ...item, enabled })} />
+                  <Label htmlFor={`cf-enabled-${item.id}`}>{name}</Label>
                 </div>
                 <div className="cf:flex cf:gap-1">
                   <Button variant="ghost" size="sm" onClick={() => void showPreview(item)}><Eye /> {__('Preview')}</Button>
@@ -104,7 +104,7 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
                 <Marked path={`${at}.body`}>
                   {(field) => <Textarea id={`cf-body-${item.id}`} {...field} rows={6} value={item.body} onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => set({ ...item, body: event.target.value })} />}
                 </Marked>
-                <p className="cf:text-xs cf:text-muted-foreground">
+                <p className="cf:text-[0.8125rem] cf:text-muted-foreground">
                   {kind === 'admin'
                     ? __('Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}, {{admin_link}}, {{meta_table}}')
                     : __('Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}')}
@@ -116,10 +116,10 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
                 <Text at={`${at}.delaySeconds`} label={__('Delay (seconds)')} value={item.delaySeconds ? String(item.delaySeconds) : ''} placeholder="0"
                   onChange={(value) => set({ ...item, delaySeconds: Math.max(0, Math.min(86400, Number(value) || 0)) })} />
               </div>
-              <div className="cf:flex cf:items-center cf:justify-between">
-                <Label htmlFor={`cf-conditions-${item.id}`}>{__('Only when the answers match')}</Label>
+              <div className="cf:flex cf:items-center cf:gap-3">
                 <Switch id={`cf-conditions-${item.id}`} checked={Boolean(item.conditions)}
                   onCheckedChange={(on: boolean) => set(on ? { ...item, conditions: { all: [newPredicate(form.schema)] } } : (({ conditions: _drop, ...rest }) => rest as Notification)(item))} />
+                <Label htmlFor={`cf-conditions-${item.id}`}>{__('Only when the answers match')}</Label>
               </div>
               {item.conditions && <ConditionGroup at={`${at}.conditions`} schema={form.schema} value={item.conditions} onChange={(conditions) => set({ ...item, conditions })} />}
             </div>
@@ -142,16 +142,16 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
       )}
       {section('admin', __('Admin notifications'), __('Sent to you or your team when someone submits.'))}
       <Card>
-        <CardContent className="cf:flex cf:items-center cf:justify-between cf:gap-4 cf:pt-6">
-          <Label htmlFor="cf-notify-abandoned">{__('Also notify when a visitor leaves contact details but does not finish')}</Label>
+        <CardContent className="cf:flex cf:items-center cf:gap-3 cf:pt-6">
           <Switch id="cf-notify-abandoned" checked={Boolean(group.notifyAbandoned)} onCheckedChange={(notifyAbandoned: boolean) => setGroup({ ...group, notifyAbandoned })} />
+          <Label htmlFor="cf-notify-abandoned">{__('Also notify when a visitor leaves contact details but does not finish')}</Label>
         </CardContent>
       </Card>
       {section('autoresponders', __('Autoresponders'), __('Sent to the visitor, at the email address they typed.'))}
       <Card>
-        <CardContent className="cf:flex cf:items-center cf:justify-between cf:gap-4 cf:pt-6">
-          <Label htmlFor="cf-first-match">{__('Send only the first autoresponder that matches')}</Label>
+        <CardContent className="cf:flex cf:items-center cf:gap-3 cf:pt-6">
           <Switch id="cf-first-match" checked={Boolean(group.firstMatchOnly)} onCheckedChange={(firstMatchOnly: boolean) => setGroup({ ...group, firstMatchOnly })} />
+          <Label htmlFor="cf-first-match">{__('Send only the first autoresponder that matches')}</Label>
         </CardContent>
       </Card>
 

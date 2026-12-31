@@ -58,7 +58,7 @@ export function ChatPreview({ form, config, height = 560 }: { form: FormDTO; con
   return (
     <div className="cf:flex cf:flex-col cf:gap-2">
       <div className="cf:flex cf:items-center cf:justify-between">
-        <p className="cf:text-xs cf:text-muted-foreground">{__('Preview: answers are not sent or saved.')}</p>
+        <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('Preview: answers are not sent or saved.')}</p>
         <Button variant="ghost" size="sm" onClick={() => setRestart((value) => value + 1)}><RotateCcw /> {__('Start over')}</Button>
       </div>
       {error && <p className="cf:text-sm cf:text-destructive" role="alert">{error}</p>}

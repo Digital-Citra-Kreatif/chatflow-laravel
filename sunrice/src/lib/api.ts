@@ -18,6 +18,9 @@ class PanelApi extends AdminApi {
       return await super.request<T>(path, method, body, signal);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'cff_immutable_id' && typeof error.data.path === 'string') throw refused(error.data.path, 'immutable', error.message);
+      // Translate here so autosave, dialogs and toasts use the same words. Keep the code and field details.
+      if (error instanceof ApiError) error.message = __(error.message);
+      else if (error instanceof TypeError) throw new Error(__('The request failed. Please try again.'));
       throw error;
     }
   }

@@ -1,6 +1,6 @@
 import type { FormDTO, Step } from '@chatflow/builder/api';
 import { endingTitle } from '@chatflow/builder/labels';
-import { english } from '@chatflow/runtime/phrase-catalog';
+import { english, indonesian } from '@chatflow/runtime/phrase-catalog';
 import { ApiError, errorMessage } from '@/lib/api';
 import { settingsFor } from '@/lib/fieldTypes';
 import { formSettingDescriptors } from '@/lib/formSettings';
@@ -32,11 +32,16 @@ export interface Problem {
   text: string;
   /** Null for the form's name, above the tabs, and for what the panel has no field for. */
   tab: Tab | null;
-  /** The tab inside the tab (Settings, a question), or ''. */
+  /** The card inside the tab (Settings, a question), or ''. */
   part: string;
   stepId: string;
   /** Where it is, for the list of problems: "Design · Corner radius (px)". */
   where: string;
+}
+
+// Labels follow the panel. The placeholder still shows what the visitor will see.
+export function phraseLabels() {
+  return /^id(?:[-_]|$)/i.test(document.documentElement.lang) ? indonesian : english;
 }
 
 export function tabLabel(tab: Tab): string {
@@ -120,7 +125,7 @@ function describe(form: FormDTO, issue: Issue, path: string, watch: string): str
   return __('This can’t be saved as it is. Check it and change it.');
 }
 
-/** The tab, the tab inside it, and the names of the thing and of the field. */
+/** The tab, the card inside it, and the names of the thing and of the field. */
 function place(form: FormDTO, path: string): Pick<Problem, 'tab' | 'part' | 'stepId'> & { names: string[] } {
   const [root, area, id, ...rest] = path.split('.');
   const at = (tab: Tab | null, part: string, ...names: (string | undefined)[]) => ({ tab, part, stepId: '', names: names.filter((name): name is string => Boolean(name)) });
@@ -142,7 +147,7 @@ function place(form: FormDTO, path: string): Pick<Problem, 'tab' | 'part' | 'ste
   if (area === 'completion') return at('endings', '', __('Finishing'));
   if (area === 'variables') return at('logic', '', __('Variables'), form.schema.variables?.[Number(id)]?.key);
   if (area === 'outcomes') return at('logic', '', sprintf(__('Outcome %d'), Number(id) + 1));
-  if (area === 'phrases') return at('settings', 'wording', english[[id, ...rest].join('.')]);
+  if (area === 'phrases') return at('settings', 'wording', phraseLabels()[[id, ...rest].join('.')]);
   if (area === 'notifications') {
     const kind = id === 'admin' ? 'admin' : 'autoresponders';
     const emails = form.settings.notifications?.[kind] ?? [];

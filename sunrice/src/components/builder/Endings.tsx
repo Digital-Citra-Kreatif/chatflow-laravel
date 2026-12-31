@@ -41,7 +41,7 @@ export function Endings({ form, siteUrl, onChange }: { form: FormDTO; siteUrl?: 
               <Marked path="settings.completion">{(field) => <SelectTrigger id="cf-default-ending" {...field}><SelectValue /></SelectTrigger>}</Marked>
               <SelectContent>{schema.endings.map((ending, index) => <SelectItem key={ending.id} value={ending.id}>{endingTitle(ending, index)}</SelectItem>)}</SelectContent>
             </Select>
-            <p className="cf:text-xs cf:text-muted-foreground">{__('Used unless a rule chooses another ending.')}</p>
+            <p className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('Used unless a rule chooses another ending.')}</p>
           </div>
           <div className="cf:flex cf:flex-col cf:gap-1.5">
             <Label htmlFor="cf-review">{__('After the last question')}</Label>
@@ -97,14 +97,14 @@ export function Endings({ form, siteUrl, onChange }: { form: FormDTO; siteUrl?: 
                           aria-describedby={[`cf-ending-url-help-${ending.id}`, field['aria-describedby']].filter(Boolean).join(' ')}
                           onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEnding({ ...ending, url: event.target.value })} />
                         {problem && !field['aria-invalid'] && <p role="status" className="cf:text-sm cf:text-destructive">{sprintf(__('Visitors will not be redirected. %s'), problem)}</p>}
-                        <p id={`cf-ending-url-help-${ending.id}`} className="cf:text-xs cf:text-muted-foreground">{__('The submission is saved before the visitor leaves. A wa.me link opens WhatsApp with a message the visitor still sends.')}</p>
+                        <p id={`cf-ending-url-help-${ending.id}`} className="cf:text-[0.8125rem] cf:text-muted-foreground">{__('The submission is saved before the visitor leaves. A wa.me link opens WhatsApp with a message the visitor still sends.')}</p>
                       </>
                     )}
                   </Marked>
                 </div>
-                <div className="cf:flex cf:items-center cf:justify-between">
-                  <Label htmlFor={`cf-ending-append-${ending.id}`}>{__('Add answers to the link')}</Label>
+                <div className="cf:flex cf:items-center cf:gap-3">
                   <Switch id={`cf-ending-append-${ending.id}`} checked={Boolean(ending.appendQuery)} onCheckedChange={(appendQuery: boolean) => setEnding({ ...ending, appendQuery })} />
+                  <Label htmlFor={`cf-ending-append-${ending.id}`}>{__('Add answers to the link')}</Label>
                 </div>
                 {ending.appendQuery && (
                   <div className="cf:flex cf:flex-col cf:gap-1.5">

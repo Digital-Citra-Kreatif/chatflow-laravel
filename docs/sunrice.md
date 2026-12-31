@@ -1,6 +1,6 @@
 # ChatFlow in the Sunrice panel
 
-With [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) 0.8.31 or later (PHP 8.4) ChatFlow's admin lives in your panel: the
+With [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) 0.8.33 or later (PHP 8.4) ChatFlow's admin lives in your panel: the
 forms, the builder, the submissions, the settings, and tools for AI agents.
 
 ## Set up
@@ -78,5 +78,9 @@ so give them to few people.
 - **AI access**: [tools for agents](ai-agents.md).
 - **Help → Guide**: a user guide in English and Indonesian. **Help → Developer docs**: these pages.
 
-The panel's words for ChatFlow are in English and Indonesian (`lang/id.json`), and follow the language of the panel. The names of your
-questions, templates' texts and what visitors typed stay as they were written.
+In the builder and on a submission, copy the page address to share the current tab. Reloading returns to that tab.
+Expand the cards under **Questions** or **Settings** to edit related fields together. The panel remembers which cards you opened
+and opens a card that needs a correction. **Close on** uses the site's time zone.
+
+The panel's words for ChatFlow are in English and Indonesian (`lang/id.json`), and follow the language of the panel. Template names and
+descriptions follow the panel too. Check the language badge for the sample questions. Visitor answers stay as entered.

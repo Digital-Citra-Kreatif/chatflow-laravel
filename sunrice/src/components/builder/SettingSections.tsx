@@ -1,4 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@imajiner/admin-sdk/ui';
+import { useContext } from 'react';
+import { BuilderState, Editable } from '@/components/builder/fields';
+import { CollapsibleCard } from '@imajiner/admin-sdk/ui';
 import type { FormDTO, FormSettings } from '@chatflow/builder/api';
 import { SettingField } from '@/components/builder/SettingField';
 import { formSettingSections } from '@/lib/formSettings';
@@ -16,16 +18,15 @@ export function SettingSections({ form, group, defaults, languages, locale, time
   timezone?: string | undefined;
   onChange: (form: FormDTO) => void;
 }) {
-  return (
-    <div className="cf:flex cf:flex-col cf:gap-4">
-      {formSettingSections(group, defaults, languages, locale, timezone).map(({ heading, settings }) => (
-        <Card key={heading}>
-          <CardHeader><CardTitle>{heading}</CardTitle></CardHeader>
-          <CardContent className="cf:grid cf:grid-cols-1 cf:gap-4 cf:sm:grid-cols-2">
-            {settings.filter((setting) => setting.when?.(form) ?? true).map((setting) => <SettingField key={setting.path} target={form} setting={setting} onChange={onChange} />)}
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
+  const { problems } = useContext(BuilderState);
+  return formSettingSections(group, defaults, languages, locale, timezone).map(({ heading, settings }) => (
+    <CollapsibleCard key={heading} title={heading} titleClassName="cf:text-base" storageKey={`chatflow:${settings[0]!.path}`}
+      defaultOpen={group === 'general' || group === 'design'}
+      hasErrors={problems.some(({ path }) => settings.some((setting) => path === setting.path || path.startsWith(`${setting.path}.`)))}
+      contentClassName="cf:grid cf:grid-cols-1 cf:gap-4 cf:sm:grid-cols-2">
+      <Editable>
+        {settings.filter((setting) => setting.when?.(form) ?? true).map((setting) => <SettingField key={setting.path} target={form} setting={setting} onChange={onChange} />)}
+      </Editable>
+    </CollapsibleCard>
+  ));
 }

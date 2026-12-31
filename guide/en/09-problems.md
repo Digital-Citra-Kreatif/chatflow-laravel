@@ -3,7 +3,7 @@
 ## The chat doesn't show on my website
 
 - Is the form published? The badge must say **Live**.
-- Does **Show on** under **Settings → General** include this page? Check the spelling, and the language prefix such as `/en`.
+- Does **Show on** under **Settings → Where it shows** include this page? Check the spelling, and the language prefix such as `/en`.
 - Was the embed code placed on this page?
 
 ## My change isn't visible
@@ -50,7 +50,7 @@ aren't sure, ask first.
 ## A visitor says they have to wait
 
 Too many chats came from the same address in a short time, for example from an office. It passes by itself within ten minutes. If it happens
-often, raise the limits under **Settings → Spam**, or ask your developer.
+often, raise the limits under **Settings → Spam protection**, or ask your developer.
 
 ## I can't delete a form
 

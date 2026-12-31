@@ -1,9 +1,9 @@
-import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, g as q, r as G, b as de } from "./urls-oHyMR4Q9.js";
-import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-Cxwms8N5.js";
-import { C as oe, D as fe } from "./download-CjTrSUJZ.js";
-import { c as F, b as Te, d as Ie, a as ke } from "./format-BZTgNY_A.js";
-import { T as O } from "./trash-Dc3oKmeF.js";
-import { R as ce } from "./rotate-ccw-DYbEHSzF.js";
+import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, h as q, r as G, b as de } from "./urls-AemMtOzo.js";
+import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-Cpfihaq6.js";
+import { C as oe, D as fe } from "./download-BFuxquuR.js";
+import { c as F, b as Te, d as Ie, a as ke } from "./format-BGIouTKl.js";
+import { T as O } from "./trash-DqYx_49m.js";
+import { R as ce } from "./rotate-ccw-4upEglzK.js";
 const ue = {
   name: "chevrons-up-down",
   size: 24,
@@ -446,7 +446,7 @@ function $e({ api: n, revision: o, onShow: l }) {
     }), () => r.abort();
   }, [n, o]), !d.failed && !d.retrying) return null;
   const h = "cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-x-4 cf:gap-y-2";
-  return /* @__PURE__ */ e.jsxs("div", { role: "status", className: `cf:flex cf:flex-col cf:gap-2 cf:rounded-lg cf:border cf:p-4 cf:text-sm ${d.failed ? "cf:border-destructive/50 cf:bg-destructive/5" : "cf:border-amber-500/50 cf:bg-amber-500/5"}`, children: [
+  return /* @__PURE__ */ e.jsxs("div", { role: "status", className: `cf:flex cf:flex-col cf:gap-2 cf:rounded-lg cf:border cf:p-3 cf:text-sm ${d.failed ? "cf:border-destructive cf:text-destructive" : "cf:border-amber-500/40 cf:bg-amber-500/10"}`, children: [
     d.failed > 0 && /* @__PURE__ */ e.jsxs("div", { className: h, children: [
       /* @__PURE__ */ e.jsx("span", { children: g(t("Submissions with an email that could not be sent in the last %1$d days: %2$d."), d.days, d.failed) }),
       /* @__PURE__ */ e.jsx(s.Button, { variant: "outline", size: "sm", onClick: () => l("failed"), children: t("Show the ones not sent") })

@@ -18,10 +18,10 @@ test('panel builder: build, autosave, publish', async ({ page, browser }) => {
   await page.getByRole('menuitem', { name: 'Short text' }).click();
   await page.getByRole('textbox', { name: 'Bot message' }).fill('Which city do you live in?');
   await expect(page.getByRole('button', { name: /^\d+ Which city do you live in\?/ })).toBeVisible();
-  await page.getByRole('tab', { name: 'Advanced' }).click();
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click();
   await page.getByRole('textbox', { name: 'Field key' }).fill('city');
   await page.getByRole('textbox', { name: 'Field key' }).press('Enter');
-  await page.getByRole('tab', { name: 'Content' }).click();
+  await expect(page.getByRole('textbox', { name: 'Bot message' })).toBeVisible();
 
   // A choice question with options added in bulk.
   await page.getByRole('button', { name: 'Add a field' }).click();
@@ -71,7 +71,7 @@ test('panel builder: a refused save marks the fields, leads to them and keeps wh
   const form = await publishForm(page, { title: 'Marked fields', schema: SCHEMA });
   await login(page, `/admin/chatflow/forms/${form.id}`);
   await page.getByRole('button', { name: /^\d+ Your age/ }).click();
-  await page.getByRole('tab', { name: 'Validation' }).click();
+  await page.getByRole('button', { name: 'Validation' }).click();
   await page.getByRole('spinbutton', { name: 'Minimum' }).fill('10');
   await page.getByRole('spinbutton', { name: 'Maximum' }).fill('5');
   await page.getByRole('tab', { name: 'Design' }).click();
@@ -85,8 +85,9 @@ test('panel builder: a refused save marks the fields, leads to them and keeps wh
   await expect(page.getByRole('tab', { name: 'Questions has a field to fix' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Emails', exact: true })).toBeVisible();
 
-  // One click from the notice opens the tab, the question and its tab, with the cursor in the field.
+  // One click from the notice opens the tab, the question and its card, with the cursor in the field.
   await page.getByRole('alert').getByRole('button', { name: 'Questions · Your age · Maximum' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'The draft was not saved' })).toHaveClass(/cf:border-destructive\b/);
   const maximum = page.getByRole('spinbutton', { name: 'Maximum' });
   await expect(maximum).toBeFocused();
   await expect(maximum).toHaveValue('5');
@@ -145,6 +146,8 @@ test('panel builder: read-only while a colleague has the form open, then editabl
   await expect(message).toHaveValue('What may we call you?');
   await expect(page.getByRole('textbox', { name: 'Form name' })).toBeDisabled();
   for (const action of ['Publish', 'Add a field', 'Undo', 'Delete “Your name”']) await expect(page.getByRole('button', { name: action, exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Field key' })).toBeDisabled();
   await page.getByRole('tab', { name: 'Design' }).click();
   await expect(page.getByRole('combobox', { name: 'Style', exact: true })).toBeDisabled();
   await page.getByRole('tab', { name: 'Emails' }).click();

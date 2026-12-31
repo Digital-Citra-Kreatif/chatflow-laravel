@@ -115,7 +115,7 @@ final class ChatFlowSettings extends Settings {
 							->placeholder( self::inherit( $config['spam']['startLimit'] ) )
 							->help( 'Many visitors can share one address (mobile networks, offices): keep this well above one person’s use.' ),
 						TextInput::make( 'turnstileSiteKey' )->label( __( 'Cloudflare Turnstile site key' ) )->maxLength( 200 )->placeholder( self::inherit( $config['spam']['siteKey'] ) )
-							->help( __( 'From the Turnstile page in your Cloudflare dashboard. Then turn Turnstile on for a form under Settings, Spam.' ) ),
+							->help( __( 'From the Turnstile page in your Cloudflare dashboard. Then turn Turnstile on for a form under Settings → Spam protection.' ) ),
 						Secret::make( 'turnstileSecretKey' )->label( __( 'Cloudflare Turnstile secret key' ) )->maxLength( 200 )
 							->help( __( 'Stored encrypted and never shown again. Leave empty to keep the current key.' ) ),
 					)

@@ -54,3 +54,37 @@ test('panel forms list: create, find, duplicate, trash, restore, delete', async 
 
   expect(problems).toEqual([]);
 });
+
+test('the builder shows progress and restores a linked tab without losing the draft', async ({ page }) => {
+  const { id } = await (await page.request.get('/workbench/forms/contact-request')).json();
+  let resume!: () => void;
+  const ready = new Promise<void>((resolve) => { resume = resolve; });
+  await page.route(`**/api/admin/forms/${id}`, async (route) => { await ready; await route.continue(); });
+  await login(page, `/admin/chatflow/forms/${id}?tab=emails`);
+  await expect(page.getByRole('status', { name: 'Loading…' })).toBeVisible();
+  resume();
+  await expect(page.getByRole('tab', { name: 'Emails' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Questions' }).click();
+  await expect(page.getByRole('tablist')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Add a field' })).toHaveAttribute('data-variant', 'outline');
+  await page.getByLabel('Bot message').fill('Welcome back!');
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await expect(page).toHaveURL(/tab=settings/);
+  await page.getByRole('tab', { name: 'Questions' }).click();
+  await expect(page.getByLabel('Bot message')).toHaveValue('Welcome back!');
+});
+
+test('a local JSON import reports a broken file and lets the same file be chosen again', async ({ page }) => {
+  await login(page, '/admin/chatflow/forms/create');
+  const choose = async (content: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Choose a file' }).click();
+    await (await chooser).setFiles({ name: 'form.json', mimeType: 'application/json', buffer: Buffer.from(content) });
+  };
+  await choose('{');
+  await expect(page.getByText('Invalid ChatFlow form file.')).toBeVisible();
+  const { id } = await (await page.request.get('/workbench/forms/contact-request')).json();
+  const { schema, settings } = await (await page.request.get(`/admin/chatflow/api/admin/forms/${id}`)).json();
+  await choose(JSON.stringify({ format: 'chatflow/form', version: 1, title: 'Imported draft', schema, settings }));
+  await expect(page.getByRole('heading', { name: 'Imported draft' })).toBeVisible();
+});

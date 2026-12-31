@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, toast, useBreadcrumbs } from '@imajiner/admin-sdk/ui';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, PageHeader, toast, useBreadcrumbs } from '@imajiner/admin-sdk/ui';
 import { FilePlus2, Upload } from 'lucide-react';
 import { importForm } from '@chatflow/builder/formIO';
 import { blankForm } from '@chatflow/builder/model';
-import { errorMessage, useAdminApi, type AdminConfig, type FormDTO } from '@/lib/api';
+import { ApiError, errorMessage, useAdminApi, type AdminConfig, type FormDTO } from '@/lib/api';
 import { languageName } from '@/lib/format';
 import { __, sprintf } from '@/lib/i18n';
 import { urls } from '@/lib/urls';
@@ -38,7 +38,8 @@ export default function FormsCreate({ templates, config }: Props) {
       const form = await make();
       router.visit(urls.form(form.id));
     } catch (error) {
-      toast.error(errorMessage(error));
+      const invalidFile = error instanceof SyntaxError || (error instanceof ApiError && error.code === 'cff_invalid_schema');
+      toast.error(invalidFile ? __('Invalid ChatFlow form file.') : errorMessage(error));
       setBusy(null);
     }
   };
@@ -77,8 +78,9 @@ export default function FormsCreate({ templates, config }: Props) {
             <CardDescription>{__('A file exported from ChatFlow. It becomes a new draft; connections to other systems come in turned off.')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <input ref={fileInput} type="file" accept=".json,application/json" className="cf:sr-only" aria-label={__('Form JSON file')}
-              onChange={(event) => {
+            {/* Imports are read locally, without uploading the form to the media library. */}
+            <Input ref={fileInput} type="file" accept=".json,application/json" hidden aria-label={__('Form JSON file')}
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                 const file = event.currentTarget.files?.[0];
                 event.currentTarget.value = '';
                 if (file) void fromFile(file);

@@ -1,6 +1,6 @@
 # Pertanyaan
 
-Pilih sebuah pertanyaan di tab **Pertanyaan**, lalu ubah di sebelah kanan. Di sana ada tab **Konten** (yang dikatakan bot),
+Pilih sebuah pertanyaan di tab **Pertanyaan**, lalu ubah di sebelah kanan. Pesan bot ada di bagian pertama. Buka
 **Validasi** (jawaban seperti apa yang diterima), **Aturan** ([kapan ditanyakan dan apa kelanjutannya](03-rules.md)), dan
 **Lanjutan**.
 
@@ -73,7 +73,7 @@ Dengan **“Lainnya”: pengunjung bisa mengetik jawaban sendiri** pada **Pilih 
 ## Jawaban yang diterima
 
 Aktifkan **Wajib** kalau pertanyaannya harus dijawab. Pakai seperlunya: makin banyak yang wajib, makin banyak pengunjung yang
-berhenti di tengah jalan. Alamat email, nomor telepon, tanggal, dan angka selalu diperiksa. Di tab **Validasi** Anda bisa menambahkan:
+berhenti di tengah jalan. Alamat email, nomor telepon, tanggal, dan angka selalu diperiksa. Di bagian **Validasi** Anda bisa menambahkan:
 
 - **Panjang minimum** dan **Panjang maksimum** untuk teks.
 - **Minimum** dan **Maksimum** untuk angka, **Pilihan minimum** dan **Pilihan maksimum** untuk **Pilih beberapa**.
@@ -83,7 +83,7 @@ berhenti di tengah jalan. Alamat email, nomor telepon, tanggal, dan angka selalu
 
 Kalau jawabannya tidak sesuai, pengunjung diberi tahu dan bisa mencoba lagi.
 
-## Tab Lanjutan
+## Lanjutan
 
 - **Label**: nama pertanyaan di kotak masuk, ekspor, dan email. Isinya mengikuti pesan pertama sampai Anda mengubahnya.
 - **Kunci isian**: nama pendeknya untuk `{{…}}`, aturan, dan rumus. Kalau diganti, semuanya ikut menyesuaikan.

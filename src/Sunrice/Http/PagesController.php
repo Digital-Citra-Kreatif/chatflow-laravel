@@ -203,6 +203,6 @@ final class PagesController extends Controller {
 	}
 
 	private function failed( mixed $result ): RedirectResponse {
-		return back()->with( 'error', Error::is( $result ) ? $result->message() : __( 'The form could not be changed. Please try again.' ) );
+		return back()->with( 'error', Error::is( $result ) ? __( $result->message() ) : __( 'The form could not be changed. Please try again.' ) );
 	}
 }

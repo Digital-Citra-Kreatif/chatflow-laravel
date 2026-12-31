@@ -5,7 +5,7 @@
 Besides the answers, a submission's **Details** can show which page the visitor was on, which site or campaign brought them, and
 their shortened IP address. It helps you see which advertisement works.
 
-You decide per form under **Settings → Privacy**. A field you leave alone follows the site's own setting.
+You decide per form under **Settings → Privacy and retention**. A field you leave alone follows the site's own setting.
 
 - **Store tracking details**: the page, the website they came from, and the campaign.
 - **IP addresses**: in full, shortened (**Store anonymized**) or not at all.
@@ -30,7 +30,7 @@ Ask only what you need. A short form gets more answers, too.
 
 ## Spam
 
-These work from the start, and visitors don't notice them. They are under **Settings → Spam**:
+These work from the start, and visitors don't notice them. They are under **Settings → Spam protection**:
 
 - **Hidden honeypot field**: a field only bots fill in.
 - **Minimum seconds to answer**: nobody finishes a form in under two seconds.

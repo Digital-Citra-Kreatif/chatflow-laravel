@@ -40,7 +40,7 @@ export function CommitInput({ label, value, validate, onCommit, help, path }: {
           if (event.key === 'Enter') commit();
           if (event.key === 'Escape') { setText(value); setError(''); }
         }} />
-      <p id={`${id}-help`} className={error ? 'cf:text-xs cf:text-destructive' : 'cf:text-xs cf:text-muted-foreground'}>{error || help}</p>
+      <p id={`${id}-help`} className={error ? 'cf:text-sm cf:text-destructive' : 'cf:text-[0.8125rem] cf:text-muted-foreground'}>{error || help}</p>
       {!error && refused.error}
     </div>
   );

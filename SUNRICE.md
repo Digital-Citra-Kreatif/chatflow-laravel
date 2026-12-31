@@ -3,7 +3,7 @@
 ChatFlow's admin as a [Sunrice](https://github.com/Digital-Citra-Kreatif/sunrice) panel plugin: pages in React 19, Inertia and the
 panel's own components. This page is for people who work on it; [docs/sunrice.md](docs/sunrice.md) is about using it.
 
-Requires `sunrice/admin` 0.8.31 or later, for the SDK's lists, dates and confirm dialog; `composer.json` refuses older ones. The tests run
+Requires `sunrice/admin` 0.8.33 or later, for accessible date picker descriptions; `composer.json` refuses older ones. The tests run
 against the version in `require-dev`.
 
 ## The choices, and why
@@ -30,7 +30,7 @@ The goal is low risk and easy maintenance, so nothing that is already tested is 
 src/Sunrice/            ChatFlowPlugin (permissions, navigation, routes, bundle), PagesController, SiteEmails (sunrice/notifications)
 routes/sunrice.php      the panel routes; routes/admin-api.php is shared with the standalone admin
 sunrice/                the panel frontend
-  sdk/                  @imajiner/admin-sdk, vendored from sunrice v0.8.31 (not on npm)
+  sdk/                  @imajiner/admin-sdk, vendored from sunrice v0.8.33 (not on npm)
   src/pages/            one Inertia page per screen, loaded on demand
   src/components/       pieces shared by the pages
   src/lib/              api client, i18n shim, the draft hook, field settings table, helpers
@@ -40,7 +40,7 @@ dist/sunrice/           the build (committed, published to public/vendor/chatflo
 ### The SDK
 
 `@imajiner/admin-sdk` isn't published to npm, so `sunrice/sdk/` holds its source from the
-`v0.8.31` tag of Digital-Citra-Kreatif/sunrice (commit `b3002e6`, SDK runtime 3). A bundle
+`v0.8.33` tag of Digital-Citra-Kreatif/sunrice (commit `c547fd0`, SDK runtime 3). A bundle
 built for another runtime version refuses to load with a clear error, so update the copy
 together with the `sunrice/admin` version: copy `packages/admin-sdk/src/*.ts` from the
 matching tag.
@@ -64,6 +64,10 @@ A refused save is shown at the fields. `src/lib/problems.ts` turns each of the s
 into a field's path (`settings.appearance.radius`, `schema.steps.{id}.key`), its tab and a text in the
 panel's language. A control takes its error with `useProblem(path)` or `<Marked path>`; the fields made from
 `SettingField` do so by themselves. The panel also refuses a form without a name.
+
+The builder and submission use `usePageTab` to replace the tab in the Inertia address without reloading the draft.
+In Questions and Settings, the card headers stay outside `Editable` so colleagues can still read a locked form.
+JSON imports use the SDK file input and read the file locally. The colour swatch stays beside its editable hex value.
 
 The builder's tabs: Questions (list and inspector, with each question's Rules), Endings,
 Logic (every rule in words, problems found, variables, outcomes), Design (with the live

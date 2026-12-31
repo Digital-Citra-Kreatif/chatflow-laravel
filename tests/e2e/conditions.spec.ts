@@ -17,7 +17,7 @@ test('a question set to show only if an answer matches is skipped for everyone e
   const form = await publishForm(page, { schema });
   await login(page, `/admin/chatflow/forms/${form.id}`);
   await page.getByRole('button', { name: /^\d+ Member number/ }).click();
-  await page.getByRole('tab', { name: 'Rules' }).click();
+  await page.getByRole('button', { name: /^Rules/ }).click();
   await page.getByRole('switch', { name: 'Show this question only if…' }).click();
   // It starts as "Member is Yes": the question just before it.
   await expect(page.getByRole('combobox', { name: 'Question' })).toHaveText('Member');
