@@ -14,6 +14,8 @@ use Workbench\App\Models\User;
 /** The host-app glue the browser tests need: a one-click login as a panel super admin. */
 final class WorkbenchServiceProvider extends ServiceProvider {
 	public function boot(): void {
+		require_once __DIR__ . '/../spam-clock.php';
+
 		// Test-only: Turnstile with made-up keys and a stand-in for Cloudflare that accepts "good-token".
 		config( array( 'chatflow.defaults.spam.siteKey' => 'workbench-site-key', 'chatflow.defaults.spam.secretKey' => 'workbench-secret-key' ) );
 		Http::fake( array( 'challenges.cloudflare.com/*' => static fn( $request ) => Http::response( array( 'success' => 'good-token' === $request['response'] ) ) ) );

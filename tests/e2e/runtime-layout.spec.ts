@@ -116,6 +116,9 @@ test('inline: the page does not jump on load, then follows the conversation', as
 
 test('a refused submit (429) is shown on screen', async ({ page }) => {
   const form = await publish(page, { spam: { rateLimit: 1, rateWindowSeconds: 600 } });
+  // Pin the workbench spam clock just ahead of now, at the start of a full window.
+  const windowStart = (Math.floor(Date.now() / 600_000) + 2) * 600;
+  await page.setExtraHTTPHeaders({ 'X-Workbench-Spam-Time': String(windowStart) });
   for (let round = 0; round < 2; round++) {
     await page.goto(`/chat/${form.slug}/`);
     if (round) await page.getByRole('button', { name: 'Start over' }).first().click().catch(() => undefined);
