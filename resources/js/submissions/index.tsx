@@ -13,7 +13,7 @@ import { Settings } from './Settings';
 import { Tools } from './Tools';
 import { Analytics } from './Analytics';
 import { Export } from './Export';
-import { displayValue, freezeFilters, statusLabel, responseLabel, readableDate } from './model';
+import { displayValue, freezeFilters, statuses, statusLabel, responseLabel, readableDate } from './model';
 import type { Filters as FilterValues, Status, SubmissionDTO } from './model';
 import { decodeTitle } from './FormPicker';
 import { answerColumns, answerKeys, readAnswerColumns } from './answer-columns';
@@ -179,25 +179,19 @@ function SubmissionList({ api }: { api: AdminApi }) {
         </Notice>
       )}
       <nav className="cff-tabs" aria-label={__('Submission status', 'chatflow-forms')}>
-        {[
-          { value: 'completed', label: __('Completed', 'chatflow-forms') },
-          { value: 'partial', label: __('Partial', 'chatflow-forms') },
-          { value: 'abandoned', label: __('Abandoned', 'chatflow-forms') },
-          { value: 'spam', label: __('Spam', 'chatflow-forms') },
-          { value: 'trash', label: __('Trash', 'chatflow-forms') },
-        ].map((item) => (
+        {statuses.map((status) => (
           <Button
-            key={item.value}
-            variant={applied.status === item.value ? 'primary' : 'secondary'}
-            aria-pressed={applied.status === item.value}
+            key={status}
+            variant={applied.status === status ? 'primary' : 'secondary'}
+            aria-pressed={applied.status === status}
             onClick={() => {
-              const next = { ...filters, status: item.value as Status };
+              const next = { ...filters, status };
               setFilters(next);
               setApplied(freezeFilters(next));
               setPage(1);
             }}
           >
-            {item.label}
+            {statusLabel(status)}
           </Button>
         ))}
       </nav>

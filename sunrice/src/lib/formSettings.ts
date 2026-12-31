@@ -58,7 +58,7 @@ export function formSettingDescriptors(defaults: FormSettings = {}, languages?: 
     colour('textColor', __('Bot text')),
     colour('userBubbleBackground', __('Visitor bubble')),
     colour('userTextColor', __('Visitor text')),
-    colour('headerBackground', __('Header')),
+    colour('headerBackground', __('Chat header')),
     colour('headerText', __('Header text')),
     colour('chatBackground', __('Chat background')),
     {

@@ -96,6 +96,16 @@ it('separates private notes from technical activity and retains copyable UUID me
   await act(async()=>root.unmount());
 });
 afterEach(()=>{vi.unstubAllGlobals(); vi.restoreAllMocks(); document.body.replaceChildren(); localStorage.clear();});
+it('filters incomplete submissions with the stored partial status', async () => {
+  const transport = vi.fn().mockImplementation(() => Promise.resolve(response({ items: [], total: 0 })));
+  vi.stubGlobal('fetch', transport);
+  const host = document.createElement('div');
+  await act(async () => mountSubmissions(host, config));
+  const tab = [...host.querySelectorAll('nav button')].find(button => button.textContent === 'Incomplete');
+  expect(tab).toBeDefined();
+  await act(async () => tab!.click());
+  expect(transport.mock.calls.some(([url]) => new URL(url).searchParams.get('status') === 'partial')).toBe(true);
+});
 it('opens an inbox with collapsed configuration and reveals bulk actions only after checkbox selection', async()=>{
   vi.stubGlobal('fetch',vi.fn().mockImplementation((url:string)=>Promise.resolve(response(url.includes('analytics/forms')?{items:[{id:5,title:'Contact'}],pages:1}:{items:[row],total:1}))));
   const host=document.createElement('div');document.body.append(host);

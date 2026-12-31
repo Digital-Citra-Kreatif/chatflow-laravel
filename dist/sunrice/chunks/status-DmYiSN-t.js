@@ -1,4 +1,4 @@
-import { c as l, _ as e } from "./urls-AemMtOzo.js";
+import { c as l, _ as e } from "./urls-C0mmNLqG.js";
 const r = {
   name: "star",
   size: 24,
@@ -17,7 +17,7 @@ const u = l(r), d = ["completed", "partial", "abandoned", "spam", "trash"];
 function f(t) {
   return {
     completed: e("Completed"),
-    partial: e("Partial"),
+    partial: e("Incomplete"),
     abandoned: e("Abandoned"),
     spam: e("Spam"),
     trash: e("Trash")
@@ -38,19 +38,19 @@ const _ = [
   "is_not_empty"
 ];
 function s(t) {
-  return t == null ? "" : Array.isArray(t) ? t.map(s).join(", ") : typeof t == "object" ? Object.entries(t).map(([a, n]) => `${a}: ${s(n)}`).join(", ") : String(t);
+  return t == null ? "" : Array.isArray(t) ? t.map(s).join(", ") : typeof t == "object" ? Object.entries(t).map(([n, a]) => `${n}: ${s(a)}`).join(", ") : String(t);
 }
 function p(t) {
   return Object.fromEntries(
-    Object.entries(t).filter(([, a]) => a !== void 0 && a !== "")
+    Object.entries(t).filter(([, n]) => n !== void 0 && n !== "")
   );
 }
-function h(t, a, n, o, i, c = "csv") {
+function h(t, n, a, o, i, c = "csv") {
   return {
     ...t.formId ? { formId: t.formId } : {},
     filters: p(t),
-    ...a.length ? { ids: [...a] } : {},
-    columns: [...n],
+    ...n.length ? { ids: [...n] } : {},
+    columns: [...a],
     headerStyle: o,
     delimiter: i,
     format: c

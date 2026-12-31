@@ -1,10 +1,10 @@
-import { c as ue, i as Ln, _ as n, s as P, f as fn, d as _, j as t, u as c, e as Ee, A as bt, r as xt, a as Rn, b as me, g as Dn } from "./urls-AemMtOzo.js";
-import { e as K, r as Fn, u as lt, n as hn, c as qn, w as Un, m as St, a as Nt, d as On, f as Vn, g as zn, D as Hn, p as Kn, h as Wn, i as Yn, j as Jn, k as Gn, l as Qn } from "./model-CIx0JvBj.js";
-import { i as mn, n as fe, r as Tt, C as ot } from "./value-BFqd6AAl.js";
-import { T as J } from "./trash-DqYx_49m.js";
-import { P as V } from "./plus-CBPWejZN.js";
-import { R as Xn } from "./rotate-ccw-4upEglzK.js";
-import { C as Zn, D as ea } from "./download-BFuxquuR.js";
+import { c as ue, i as Ln, _ as n, s as P, f as fn, d as _, j as t, u as c, e as Ee, A as bt, r as xt, a as Rn, b as me, g as Dn } from "./urls-C0mmNLqG.js";
+import { e as K, r as Fn, u as lt, n as hn, c as qn, w as Un, m as St, a as Nt, d as On, f as Vn, g as zn, D as Hn, p as Kn, h as Wn, i as Yn, j as Jn, k as Gn, l as Qn } from "./model-D4uIGHJK.js";
+import { i as mn, n as fe, r as Tt, C as ot } from "./value-RdnuENuf.js";
+import { T as J } from "./trash-B0y2jcuR.js";
+import { P as V } from "./plus-B5zfrDzT.js";
+import { R as Xn } from "./rotate-ccw-D2s1d9K2.js";
+import { C as Zn, D as ea } from "./download-mWYCxRGq.js";
 const gn = {
   name: "circle-alert",
   size: 24,
@@ -1858,7 +1858,7 @@ function Tn(e = {}, i, a = "en", s = "UTC") {
     v("textColor", n("Bot text")),
     v("userBubbleBackground", n("Visitor bubble")),
     v("userTextColor", n("Visitor text")),
-    v("headerBackground", n("Header")),
+    v("headerBackground", n("Chat header")),
     v("headerText", n("Header text")),
     v("chatBackground", n("Chat background")),
     {

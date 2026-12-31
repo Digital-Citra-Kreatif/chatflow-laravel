@@ -84,3 +84,6 @@ and opens a card that needs a correction. **Close on** uses the site's time zone
 
 The panel's words for ChatFlow are in English and Indonesian (`lang/id.json`), and follow the language of the panel. Template names and
 descriptions follow the panel too. Check the language badge for the sample questions. Visitor answers stay as entered.
+
+The **Incomplete** tab (**Belum selesai**) shows submissions that visitors started and can still finish. Links and API requests
+use `status=partial` in both languages.

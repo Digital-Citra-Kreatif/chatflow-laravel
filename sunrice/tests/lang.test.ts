@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { statusLabel } from '@chatflow/submissions/model';
+import { formSettingDescriptors } from '@/lib/formSettings';
 
 const root = resolve(__dirname, '../..');
 const read = (file: string) => readFileSync(file, 'utf8');
@@ -14,7 +16,8 @@ const panel = JSON.parse(read(join(__dirname, 'panel-words.json'))) as string[];
 /** Words other plugins have in the same dictionary. One that means something else in ChatFlow needs another English text there. */
 const others: Record<string, string> = {
   Any: 'Apa saja', Number: 'Nomor', Numbers: 'Penomoran', Variable: 'Bervarian', 'Send test': 'Kirim tes', // Commerce
-  'Unsaved changes': 'Ada perubahan yang belum disimpan', 'Enter a whole number.': 'Masukkan bilangan bulat.', // Commerce
+  'Enter a whole number.': 'Masukkan bilangan bulat.', // Commerce
+  'Unsaved changes': 'Perubahan belum disimpan', Templates: 'Template', Refresh: 'Perbarui',
   contains: 'memuat', 'Not sent': 'Tidak dikirim', // Notifications
   'Not published': 'Belum terbit', // AI Assistant
 };
@@ -43,6 +46,14 @@ function texts(source: string, calls: string): string[] {
 }
 
 describe('the panel in Indonesian (lang/id.json)', () => {
+  it('keeps chat colours and submission status separate from layout terminology', () => {
+    const colours = formSettingDescriptors().filter((field) => field.path.startsWith('settings.appearance.header'));
+    expect(colours.map((field) => words[field.label])).toEqual(['Header chat', 'Teks header chat']);
+    expect(words[statusLabel('partial')]).toBe('Belum selesai');
+    expect(words).not.toHaveProperty('Header');
+    expect(words).not.toHaveProperty('Partial');
+  });
+
   it('has every text', () => {
     const used = [
       ...frontend().flatMap((file) => texts(read(file), String.raw`\b__|\b_n`)),
