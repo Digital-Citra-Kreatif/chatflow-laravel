@@ -1,10 +1,10 @@
-import { c as J, d as _, _ as n, s as L, j as e, u as c, i as qn, f as hn, e as $e, A as yt, r as wt, a as On, b as xe, g as Un } from "./urls-N6zK0isY.js";
-import { T as Y } from "./trash-B5iz444y.js";
-import { P as z } from "./plus-QkbuTrb5.js";
-import { e as K, r as zn, u as dt, n as mn, c as Vn, w as Hn, m as Tt, a as Et, d as Kn, f as Wn, g as Yn, D as Gn, p as Jn, h as Qn, i as Xn, j as Zn, k as es, l as ts } from "./model-CNehYvge.js";
-import { i as gn, n as pe, r as It, C as ut } from "./value-BIR_Rf4G.js";
-import { R as ns } from "./rotate-ccw-D2G7hRbX.js";
-import { C as ss, D as as } from "./download-BYYst1Lt.js";
+import { c as J, d as _, _ as n, s as L, j as e, u as c, i as qn, f as hn, e as $e, A as yt, r as wt, a as On, b as xe, g as Un } from "./urls-CZGECuXm.js";
+import { T as Y } from "./trash-BTMCqr9F.js";
+import { P as z } from "./plus-BlXGSRd4.js";
+import { e as K, r as zn, u as dt, n as mn, c as Vn, w as Hn, m as Tt, a as Et, d as Kn, f as Wn, g as Yn, D as Gn, p as Jn, h as Qn, i as Xn, j as Zn, k as es, l as ts } from "./model-DlxEVJs9.js";
+import { i as gn, n as pe, r as It, C as ut } from "./value-sEHgkXIj.js";
+import { R as ns } from "./rotate-ccw-CLkDk7nv.js";
+import { C as ss, D as as } from "./download-CVFGh_D5.js";
 const pn = {
   name: "arrow-right",
   size: 24,
@@ -1778,6 +1778,7 @@ function la({ form: t, onChange: r, onOpenStep: s }) {
   ] });
 }
 const Ie = {
+  chooseFile: "Choose file",
   sendAnswer: "Send reply",
   replyHint: "Type a reply…",
   messageHint: "Write a message…",
@@ -1873,6 +1874,7 @@ const Ie = {
   captchaFailed: "The spam check did not complete. Try again to submit.",
   captchaUnavailable: "The spam check could not load. Check your connection or turn off your ad blocker, then try again."
 }, _n = {
+  chooseFile: "Pilih berkas",
   sendAnswer: "Kirim jawaban",
   replyHint: "Tulis jawaban…",
   messageHint: "Tulis pesan…",
