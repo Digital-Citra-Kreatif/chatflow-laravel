@@ -2,15 +2,33 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
-## Unreleased
+## 0.5.0 (2027-01-01)
 
-- Both builders now offer [private file uploads](docs/configuration.md#private-file-uploads) when enabled.
-  Visitors can attach a PNG, JPEG or PDF to a direct or routed chat. Inbox readers can download
-  the file after submission. Each form supports six file questions with room to replace each file.
-  Retrying an earlier save preserves new uploads. Marking a submission as spam or abandoned
-  permanently removes attachments. Both inboxes ask for confirmation first. Moving it to trash keeps them available for restoration.
-  Run `php artisan migrate`, republish `chatflow-assets` with `--force`
-  and run `php artisan sunrice:assets` for the panel. Uploads default to off.
+Run `php artisan migrate` to add the uploads table, even if uploads stay off. Refresh the assets with
+`php artisan vendor:publish --tag=chatflow-assets --force` and clear views with `php artisan view:clear`.
+With the Sunrice panel, also run `php artisan sunrice:assets`.
+
+### Added
+
+- Both builders support private file questions in direct and routed chats. Visitors can attach one PNG,
+  JPEG or PDF per question, up to 5 MiB each and six questions per form. Retrying an earlier answer
+  preserves a new upload.
+- People with `chatflow.view-submissions` can download files from completed submissions in either inbox.
+  Treat downloads as untrusted. File checks do not scan for malware.
+- Both inboxes ask for confirmation before marking submissions as spam or abandoned. Either action
+  permanently deletes attachments, even for editors without delete permission. Use trash for reversible removal.
+
+### Enable private uploads
+
+[Private uploads](docs/configuration.md#private-file-uploads) are off by default.
+Before enabling them, install PHP Fileinfo and GD with JPEG and PNG support.
+Keep `storage/chatflow-private` outside the document root and public symlinks. All web and scheduler
+processes need writable access to the same persistent storage. Schedule `php artisan chatflow:sweep`
+hourly, configure retention and monitor free space.
+
+Set `CHATFLOW_UPLOADS_ENABLED=true`, include `file_upload` in any `chatflow.field_types` allowlist
+and refresh cached configuration. To disable uploads, remove required file questions first. Disabling
+uploads also blocks downloads. Keep the sweep running.
 
 ## 0.4.1 (2027-01-01)
 
