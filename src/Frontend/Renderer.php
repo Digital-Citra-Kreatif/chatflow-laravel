@@ -26,7 +26,7 @@ final class Renderer {
 	private static array $versions = array();
 
 	/**
-	 * @param array<string,mixed> $options mode, height, position, theme, auto_open, scroll_percent, bottom_offset
+	 * @param array<string,mixed> $options mode, presentation, height, position, theme, auto_open, scroll_percent, bottom_offset
 	 */
 	public static function render( int $id, array $options = array() ): string {
 		$form = ( new FormRepository() )->getPublished( $id );
@@ -58,6 +58,11 @@ final class Renderer {
 		$style          = $floating
 			? ( $show_on ? '' : 'display:block;' ) . 'position:fixed;bottom:0;' . $position . ':0;width:0;height:0;z-index:2147480000'
 			: 'display:block;min-height:' . $height . 'px';
+		$presentation = '';
+		if ( 'inline' === $mode && 'conversation' === ( $options['presentation'] ?? '' ) ) {
+			$presentation = ' data-presentation="conversation"';
+			$style        = 'display:block;height:var(--cff-height,' . $height . 'px)';
+		}
 		// Options the embed leaves out fall back to the form's own launcher settings.
 		$auto_open      = $options['auto_open'] ?? '';
 		$auto_open      = '' === $auto_open || null === $auto_open ? ( $launcher['autoOpenSeconds'] ?? '' ) : $auto_open;
@@ -69,7 +74,7 @@ final class Renderer {
 		$locale         = Phrases::locale( $envelope );
 		$phrases        = Phrases::forRuntime( $locale );
 		$rest_url       = url( trim( (string) config( 'chatflow.api.prefix', 'chatflow/api/v1' ), '/' ) ) . '/';
-		$markup         = '<cff-chat data-mode="' . e( $mode ) . '" data-position="' . e( $position ) . '" data-auto-open="' . e( (string) $delay ) . '" data-scroll-percent="' . e( (string) $scroll ) . '"' . ( $bottom_offset ? ' data-bottom-offset="' . $bottom_offset . '"' : '' ) . $show_on . ' data-form-id="' . $id . '" data-rest-url="' . e( $rest_url ) . '" data-locale="' . e( $locale ) . '"' . ( $phrases ? ' data-phrases="' . e( (string) json_encode( $phrases, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '"' : '' ) . ' style="' . $style . '">' . ( $floating ? self::placeholder( $envelope, $position, $bottom_offset, '' === $show_on ) : '<span data-cff-loading>' . e( Phrases::get( 'loading', $envelope ) ) . '</span>' ) . '<script type="application/json" data-cff-schema>' . $data . '</script></cff-chat>';
+		$markup         = '<cff-chat data-mode="' . e( $mode ) . '" data-position="' . e( $position ) . '" data-auto-open="' . e( (string) $delay ) . '" data-scroll-percent="' . e( (string) $scroll ) . '"' . ( $bottom_offset ? ' data-bottom-offset="' . $bottom_offset . '"' : '' ) . $show_on . $presentation . ' data-form-id="' . $id . '" data-rest-url="' . e( $rest_url ) . '" data-locale="' . e( $locale ) . '"' . ( $phrases ? ' data-phrases="' . e( (string) json_encode( $phrases, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '"' : '' ) . ' style="' . $style . '">' . ( $floating ? self::placeholder( $envelope, $position, $bottom_offset, '' === $show_on ) : '<span data-cff-loading>' . e( Phrases::get( 'loading', $envelope ) ) . '</span>' ) . '<script type="application/json" data-cff-schema>' . $data . '</script></cff-chat>';
 		$elsewhere      = $floating ? ShowOn::button( $launcher ) : null;
 		if ( $elsewhere ) {
 			$markup = self::elsewhere( $elsewhere, $markup, $envelope, $position, $bottom_offset );

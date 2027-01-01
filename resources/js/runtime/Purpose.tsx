@@ -12,8 +12,8 @@ export interface PurposeRoute {
   preview: boolean;
 }
 
-export function Purpose({ route, locked, phrase }: {
-  route: PurposeRoute; locked: boolean; phrase: (key: string) => string;
+export function Purpose({ pencil, route, locked, phrase }: {
+  pencil?: import("preact").ComponentChildren; route: PurposeRoute; locked: boolean; phrase: (key: string) => string;
 }) {
   const { source, selected, change, api, preview } = route;
   const { question, choices, previewIds } = source.form.purpose!;
@@ -51,7 +51,7 @@ export function Purpose({ route, locked, phrase }: {
     <section className="step" aria-label={question}>
       <div className="bubble bot">{question}</div>
       {selected && <button className="bubble user" disabled={locked} onPointerDown={event => event.stopPropagation()}
-        onClick={() => change(source)}>{selected}<small>{phrase('edit')}<span className="sr-only">: {question}</span></small></button>}
+        onClick={() => change(source)}>{selected}{pencil}<small className={pencil ? 'sr-only' : undefined}>{phrase('edit')}<span className="sr-only">: {question}</span></small></button>}
     </section>
     {!selected && <div className="active has-prompt" ref={active}>
       <FieldInput step={{ id: 'purpose', key: 'purpose', type: 'single_choice', required: true, label: question, messages: [question],

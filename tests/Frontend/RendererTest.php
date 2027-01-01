@@ -35,6 +35,16 @@ final class RendererTest extends TestCase {
 		$this->assertSame( '', Renderer::render( 999 ) );
 	}
 
+	public function test_conversation_is_an_inline_opt_in(): void {
+		$id   = $this->form()->id();
+		$html = Blade::render( '<x-chatflow::form :id="$id" mode="inline" height="420" presentation="conversation" />', compact( 'id' ) );
+		$this->assertStringContainsString( 'data-presentation="conversation"', $html );
+		$this->assertStringContainsString( 'height:var(--cff-height,420px)', $html );
+		foreach ( array( 'fullpage', 'launcher', 'popup' ) as $mode ) {
+			$this->assertStringNotContainsString( 'data-presentation', Renderer::render( $id, compact( 'mode' ) + array( 'presentation' => 'conversation' ) ) );
+		}
+	}
+
 	public function test_a_mode_left_out_is_the_forms_own(): void {
 		$form = $this->form( array( 'display' => array( 'mode' => 'launcher' ) ) );
 		$this->assertStringContainsString( 'data-mode="launcher"', Renderer::render( $form->id() ) );

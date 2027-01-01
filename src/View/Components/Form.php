@@ -19,7 +19,8 @@ final class Form extends Component {
 		public ?string $theme = null,
 		public mixed $autoOpen = '',
 		public mixed $scrollPercent = '',
-		public mixed $bottomOffset = ''
+		public mixed $bottomOffset = '',
+		public string $presentation = ''
 	) {}
 
 	public function render(): View {
@@ -29,6 +30,7 @@ final class Form extends Component {
 				'html' => Renderer::render(
 					$this->id,
 					array(
+						'presentation'   => $this->presentation,
 						'mode'           => $this->mode,
 						'height'         => $this->height,
 						'position'       => $this->position,

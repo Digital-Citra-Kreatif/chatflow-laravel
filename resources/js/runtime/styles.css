@@ -221,3 +221,58 @@ input[type=checkbox][aria-invalid=true]{outline:2px solid var(--cff-error);outli
 .active .attachment input::file-selector-button{font:inherit;border:none;border-radius:6px;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit;min-height:44px;padding:6px 12px;margin-inline-end:8px;cursor:pointer}
 .active .attachment [id^="limits-"]{font-size:14px}
 .active .attachment small{font:inherit}
+
+/* Inline conversation. The host owns the header and available height. */
+.inline-conversation{height:100%}
+.inline-conversation .chat{
+  --cff-primary:var(--cff-accent,#211a52);
+  --cff-button-text:var(--cff-on-accent,#fff);
+  --cff-text:var(--cff-ink,#211a52);
+  --cff-bubble-bot-bg:var(--cff-incoming,#fff);
+  --cff-radius:18px;
+  background:var(--cff-surface,#edf8ff);
+  display:flex;flex-direction:column;height:100%;container-type:size;
+  border:0;border-radius:0;max-width:none;padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.inline-conversation .conversation{
+  flex:1;min-height:0;max-height:none;scrollbar-gutter:auto;
+  overscroll-behavior:contain;padding:12px 22px 6px;
+}
+.inline-conversation .bubble{
+  position:relative;margin-block:5px;padding:9px 14px;
+  max-width:min(90%,32em);line-height:1.4;filter:drop-shadow(0 1px 1px #17245014);
+}
+.inline-conversation .user{
+  display:flex;align-items:center;gap:10px;border:0;
+  background:var(--cff-primary);color:var(--cff-button-text);margin-block:9px;
+}
+.inline-conversation .user svg{width:15px;height:15px;flex:none}
+.inline-conversation .user:disabled svg{display:none}
+/* A single curved tip per speaker turn, including across step boundaries. */
+.inline-conversation .bubble::before{
+  content:'';position:absolute;top:0;width:12px;height:14px;background:inherit;
+  clip-path:path('M12 0H2Q-1 0 1 3L12 14Z');
+}
+.inline-conversation .bot{border-top-left-radius:0}
+.inline-conversation .bot::before{left:-9px}
+.inline-conversation .user{border-top-right-radius:0}
+.inline-conversation .user::before{right:-9px;transform:scaleX(-1)}
+.inline-conversation :is(.bot + .bot,.step:has(> .bot:last-child) + .step > .bot:first-child){border-top-left-radius:var(--cff-radius)}
+.inline-conversation :is(.bot + .bot,.step:has(> .bot:last-child) + .step > .bot:first-child)::before{content:none}
+.inline-conversation .chat > .active{
+  flex:none;margin:0;padding:8px 12px 12px;max-height:56%;overflow:auto;overscroll-behavior:contain;
+}
+.inline-conversation .chat > .active:has(>.sr-only:only-child){padding:0}
+.inline-conversation .chat > footer,.inline-conversation .contact-bar{max-height:20%;overflow:auto}
+.inline-conversation .active textarea{max-height:22cqh}
+.inline-conversation .reply-bar .country{font-size:0;margin:0;flex:none}
+.inline-conversation .country select{font-size:16px;font-weight:400;border:0;padding:4px;width:90px}
+.inline-conversation .chips{justify-content:flex-end}
+.inline-conversation .chat .chip{border-radius:22px;padding:7px 14px;border-color:var(--cff-primary)}
+.inline-conversation .chip[aria-pressed=false]{background:var(--cff-bubble-bot-bg)}
+.inline-conversation .final > button{width:100%;border-radius:24px}
+.inline-conversation .active .attachment{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.inline-conversation .attachment input[type=file]{border:0;border-radius:24px;padding:4px}
+.inline-conversation .attachment input::file-selector-button{border-radius:22px;padding-inline:14px;background:var(--cff-primary);color:var(--cff-button-text)}
+.inline-conversation .attachment label,.inline-conversation .attachment p,.inline-conversation .help{margin:0 0 4px;font-size:14px}
+.inline-conversation .attachment .link-button{margin-inline-start:auto;padding:4px 8px}
