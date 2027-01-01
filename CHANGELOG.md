@@ -2,6 +2,12 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+- Visitors can answer the opening question immediately, minimize a corner chat and return to their draft.
+  Chat controls adapt to the mobile keyboard, and a receipt confirms submission. The header no longer
+  implies someone is online. Republish the ChatFlow assets after updating. No database changes.
+
 ## 0.3.4 (2026-12-31)
 
 No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run

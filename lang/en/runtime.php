@@ -4,11 +4,17 @@
 // "npm run lang:sync". Apps change it in lang/vendor/chatflow/{locale}/runtime.php.
 
 return [
+	'sendAnswer'         => 'Send reply',
+	'replyHint'          => 'Type a reply…',
+	'messageHint'        => 'Write a message…',
+	'emailHint'          => 'Your email address',
 	'previewRedirect'    => 'Preview destination (no redirect)',
 	'invalidEmail'       => 'Enter a valid email address.',
 	'plainText'          => 'Please write your answer as plain text, without HTML code.',
 	'openChat'           => 'Open chat',
 	'closeChat'          => 'Close chat',
+	'minimizeChat'       => 'Minimize chat',
+	'submitted'          => 'Response submitted',
 	'formDialog'         => 'Chat form',
 	'loading'            => 'Loading chat…',
 	'continue'           => 'Continue',

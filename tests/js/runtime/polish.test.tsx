@@ -120,6 +120,8 @@ describe('runtime polish regressions', () => {
   });
   it('does not apply classic dark button ink to messaging header navigation', async () => {
     const controller = await chat(email);
+    controller.state.answers = { email: 'ada@example.com' };
+    await act(() => render(<Chat controller={controller} key="answered" />, host));
     const element = host.querySelector<HTMLElement>('.chat')!;
     element.dataset.style = 'messaging'; element.classList.add('dark');
     const button = host.querySelector('nav button:last-child')!;
@@ -220,5 +222,21 @@ describe('runtime polish regressions', () => {
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(host.querySelector('[role=alert]')!.id);
     expect(host.querySelector('[role=alert]')?.classList.contains('field-error')).toBe(true);
     controller.dispose();
+  });
+});
+
+describe('launcher reply bar', () => {
+  it('labels the send arrow and respects custom wording', async () => {
+    for (const custom of [false, true]) {
+      const step = custom ? { ...email, placeholder: 'Email kantor', settings: { buttonLabel: 'Simpan' } } : email;
+      const controller = new RuntimeController({ form: form([step]), mode: 'launcher', preview: true, locale: 'id' }, null);
+      await controller.initialize();
+      await act(() => render(<Chat key={String(custom)} controller={controller} />, host));
+      expect(host.querySelector('input')?.placeholder).toBe(custom ? 'Email kantor' : 'Alamat email Anda');
+      const action = host.querySelector('button[type=submit]')!;
+      if (custom) expect(action.textContent).toBe('Simpan');
+      else expect(action.getAttribute('aria-label')).toBe('Kirim jawaban');
+      controller.dispose();
+    }
   });
 });

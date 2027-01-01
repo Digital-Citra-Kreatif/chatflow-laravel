@@ -2,7 +2,7 @@
 import { render, type ComponentType } from 'preact';
 import css from './styles.css?inline';
 import { ApiClient } from './api';
-import { Chat } from './chat';
+import { Chat, focusActive } from './chat';
 import { RuntimeController } from './controller';
 import { registerField } from './registry';
 import { buttonTextColor, safeColor, safeFont, scopedAppearanceCss } from './appearance';
@@ -111,7 +111,9 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     const accent = color('primary') ?? (dark && value.style !== 'messaging' ? '#e5e5e5' : '#171717');
     // The launcher button: the brand colour when one is set, else the style's own.
     const toggle = value.style === 'messaging' ? color('primary')! : brand ?? '#171717';
-    const entries = { '--cff-button-text': buttonTextColor(accent), '--cff-toggle-bg': toggle, '--cff-toggle-text': buttonTextColor(toggle), '--cff-brand': value.style !== 'messaging' ? brand : undefined, '--cff-primary': color('primary'), '--cff-bubble-bot-bg': color('botBubbleBackground'), '--cff-user-bg': color('userBubbleBackground'), '--cff-text': color('textColor'), '--cff-header-bg': color('headerBackground'), '--cff-header-text': color('headerText'), '--cff-chat-bg': color('chatBackground'), '--cff-user-text': color('userTextColor'), '--cff-font': value.inheritFont ? 'inherit' : (font ? `"${font}", ${safeFont(value.font) ?? systemFont}` : safeFont(value.font)), '--cff-radius': Number.isFinite(value.radius) ? `${Math.max(0, Math.min(128, value.radius!))}px` : undefined, '--cff-width': Number.isFinite(value.width) ? `${Math.max(280, Math.min(2000, value.width!))}px` : undefined };
+    // Keep explicit bubble colours. Classic's default outgoing bubble uses the action colour.
+    const reply = safeColor(value.userBubbleBackground);
+    const entries = { '--cff-reply-bg': reply, '--cff-reply-ink': reply ? safeColor(value.userTextColor) ?? buttonTextColor(reply) : undefined, '--cff-button-text': buttonTextColor(accent), '--cff-toggle-bg': toggle, '--cff-toggle-text': buttonTextColor(toggle), '--cff-brand': value.style !== 'messaging' ? brand : undefined, '--cff-primary': color('primary'), '--cff-bubble-bot-bg': color('botBubbleBackground'), '--cff-user-bg': color('userBubbleBackground'), '--cff-text': color('textColor'), '--cff-header-bg': color('headerBackground'), '--cff-header-text': color('headerText'), '--cff-chat-bg': color('chatBackground'), '--cff-user-text': color('userTextColor'), '--cff-font': value.inheritFont ? 'inherit' : (font ? `"${font}", ${safeFont(value.font) ?? systemFont}` : safeFont(value.font)), '--cff-radius': Number.isFinite(value.radius) ? `${Math.max(0, Math.min(128, value.radius!))}px` : undefined, '--cff-width': Number.isFinite(value.width) ? `${Math.max(280, Math.min(2000, value.width!))}px` : undefined };
     for (const [key, val] of Object.entries(entries)) { if (val) root.style.setProperty(key, val); else root.style.removeProperty(key); }
     root.querySelector('.chat')?.classList.toggle('dark', Boolean(dark));
     if (value.style === 'messaging') root.dataset.style = 'messaging'; else delete root.dataset.style;
@@ -177,7 +179,10 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     toggle.setAttribute('aria-expanded', String(value));
     if (value) {
       initialize();
-      if (moveFocus) panel.focus({ preventScroll: true });
+      if (moveFocus) {
+        panel.focus({ preventScroll: true });
+        focusActive(panel.querySelector('.active'), controller.activeStep?.type);
+      }
     } else {
       const focused = document.activeElement;
       if (!focused || focused === document.body || focused === host) (returnFocus?.isConnected ? returnFocus : toggle).focus({ preventScroll: true });
@@ -229,7 +234,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     // Listen on the document so Escape and the popup's Tab trap still work after the focused
     // control unmounts (focus falls back to <body>, outside the shadow tree).
     const onKey = (event: KeyboardEvent) => {
-      if (!panel || panel.hidden) return;
+      if (!panel || panel.hidden || event.isComposing || event.keyCode === 229 || event.defaultPrevented) return;
       const inside = event.composedPath().includes(panel);
       if (event.key === 'Escape' && (inside || isPopup)) {
         event.preventDefault();
@@ -268,7 +273,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     }
   } else render(<Chat controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
   const handle: RuntimeHandle = {
-    unmount: () => { if (autoTimer) clearTimeout(autoTimer); stopFollowing?.(); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) globalThis.visualViewport?.removeEventListener('resize', viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
+    unmount: () => { if (autoTimer) clearTimeout(autoTimer); stopFollowing?.(); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) for (const event of ['resize', 'scroll']) globalThis.visualViewport?.removeEventListener(event, viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
     prefill: answers => controller.prefillAnswers(answers),
     getState: () => previewState(controller),
     jumpToStep: id => controller.jumpToStep(id),
@@ -286,9 +291,13 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     // Size the panel to the visible area, which an on-screen keyboard shrinks (100dvh does not everywhere).
     const viewport = globalThis.visualViewport;
     if (viewport) {
-      viewportHandler = () => host.style.setProperty('--cff-vvh', `${Math.round(viewport.height)}px`);
+      viewportHandler = () => {
+        host.style.setProperty('--cff-vvh', `${Math.round(viewport.height)}px`);
+        host.style.setProperty('--cff-covered', `${Math.max(0, Math.round(innerHeight - viewport.height - viewport.offsetTop))}px`);
+      };
       viewportHandler();
       viewport.addEventListener('resize', viewportHandler);
+      viewport.addEventListener('scroll', viewportHandler);
     }
     // Same-page controls such as <button data-cff-open="123"> open this launcher or popup.
     openTrigger = event => {

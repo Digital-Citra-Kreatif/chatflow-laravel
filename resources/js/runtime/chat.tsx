@@ -58,6 +58,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
   const [magicStatus, setMagicStatus] = useState('');
   const [clock, setClock] = useState(() => Date.now());
   const [reduced, setReduced] = useState(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const engaged = useRef(false);
   const active = useRef<HTMLDivElement>(null);
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const confirmRef = useRef<HTMLElement>(null);
@@ -79,7 +80,8 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
   const phrase = phrases(locale, { ...controller.options.phrases, ...form?.phrases });
   const step = controller.activeStep;
   const messages = step?.messages ?? [];
-  const shown = revealedMessageCount(reveal, state.activeId);
+  const visibleSteps = controller.visibleSteps;
+  const shown = visibleSteps[0]?.id === step?.id || reduced ? messages.length : revealedMessageCount(reveal, state.activeId);
   const enabled = shown >= messages.length;
   const interpolateText = (text: string) => interpolate(text, state.answers, controller.meta);
   // Copy rendered as Markdown: substituted answers/metadata stay literal text (no injected links).
@@ -111,7 +113,8 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     const host = root instanceof ShadowRoot ? root.host as HTMLElement : null;
     const rect = host?.getBoundingClientRect();
     const focused = document.activeElement;
-    const focusIsOurs = !focused || focused === document.body || focused === host;
+    const inPanel = node?.closest('.launcher-panel');
+    const focusIsOurs = focused === host || (!inPanel && (!focused || focused === document.body)) || (inPanel && focused === document.body && engaged.current);
     if (!rect || (focusIsOurs && rect.top < window.innerHeight && rect.bottom > 0)) focusActive(node, step?.type);
     if (step?.type === 'statement' && waitsForButton(step) === false) {
       // Statements flow straight on after their messages, like a chat; a short pause lets the last one be read.
@@ -143,6 +146,17 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     viewport.addEventListener('resize', resized);
     return () => viewport.removeEventListener('resize', resized);
   }, []);
+  // A growing reply can push its button below the panel without changing steps.
+  useLayoutEffect(() => {
+    const field = active.current?.querySelector('textarea');
+    const pane = field?.closest<HTMLElement>('.launcher-panel .conversation');
+    if (!field || !pane || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (field.matches(':focus')) pane.scrollTop = pane.scrollHeight;
+    });
+    observer.observe(field);
+    return () => observer.disconnect();
+  }, [state.activeId, enabled]);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!state.retryAt) return;
@@ -150,15 +164,14 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [state.retryAt]);
-  // Set once the visitor uses the form; before that nothing may scroll the page.
-  const engaged = useRef(false);
   useEffect(() => {
     const bottom = last.current;
-    if (!bottom) return;
+    if (!bottom || bottom.closest('[hidden]')) return;
     const behavior = reduced ? 'auto' : 'smooth';
     // A conversation pane with its own scrollbar (launcher, popup, inline) scrolls to its end.
     const conversation = bottom.closest<HTMLElement>('.conversation');
     if (conversation && conversation.scrollHeight > conversation.clientHeight + 1) conversation.scrollTop = conversation.scrollHeight;
+    if (conversation?.closest('.launcher-panel')) return;
     engaged.current ||= Object.keys(state.answers).length > 0 || !!state.fieldError || !!state.error || state.phase === 'done';
     // Not on load: an inline form below the fold must not pull the page down to it.
     if (!engaged.current) return;
@@ -189,10 +202,12 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
   const restart = <button disabled={state.busy || state.offline || state.error === 'submissionPending'} onClick={() => { setConfirmingRestart(false); void controller.restart(); }}>{phrase('startOver')}</button>;
   // The header's Start over asks first once something is answered: one click must not wipe every answer.
   const answered = Object.keys(state.answers).length > 0 && state.phase !== 'done';
-  const askRestart = <button ref={askRestartRef} disabled={state.busy || state.offline || state.error === 'submissionPending'} aria-expanded={answered ? confirmingRestart : undefined}
-    onClick={() => (answered ? setConfirmingRestart(true) : void controller.restart())}>{phrase('startOver')}</button>;
+  const launcher = controller.options.mode === 'launcher';
+  const icon = (path: string) => <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={path} /></svg>;
+  const askRestart = <button ref={askRestartRef} title={launcher ? phrase('startOver') : undefined} disabled={state.busy || state.offline || state.error === 'submissionPending'} aria-expanded={answered ? confirmingRestart : undefined}
+    onClick={() => (answered ? setConfirmingRestart(true) : void controller.restart())}>{launcher ? <>{icon('M4 5v6h6M4 11a8 8 0 1 1 1 6')}<span className="sr-only">{phrase('startOver')}</span></> : phrase('startOver')}</button>;
   const restartConfirm = confirmingRestart && answered && <section ref={confirmRef} className="notice" role="alertdialog" aria-label={phrase('startOver')} aria-describedby="cff-confirm-restart"
-    onKeyDown={(event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); keepAnswers(); } }}>
+    onKeyDown={(event: KeyboardEvent) => { if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); event.stopPropagation(); keepAnswers(); } }}>
     <p id="cff-confirm-restart">{phrase('confirmRestart')}</p>{restart}<button className="link-button" onClick={keepAnswers}>{phrase('cancel')}</button>
   </section>;
   // A refused (rate-limited) request can be retried only after the server's wait: count it down.
@@ -219,8 +234,8 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     {contactIcon !== 'none' && <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d={contactIcons[contactIcon]} /></svg>}
     <span>{contactLabel}</span>
   </a>;
-  return <section className={`chat ${controller.options.mode === 'fullpage' ? 'fullpage' : ''}`} {...styleAttributes} dir={globalThis.document?.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'} aria-label={form?.title ?? 'ChatFlow'} aria-busy={state.busy} onKeyDownCapture={() => controller.engage()} onPointerDown={() => controller.engage()} onInput={() => controller.changed()}>
-    <header><div className="identity">{avatar && /^https?:/.test(avatar) ? <img src={avatar} alt={media?.alt ?? phrase('botAvatar')} /> : <span className="avatar" aria-hidden="true">{[...botName.trim()][0] ?? ''}</span>}<div><strong>{botName}</strong><small><span className="online-dot" aria-hidden="true" />{phrase(state.offline ? 'offline' : 'online')}</small></div></div><nav aria-label={phrase('formDialog')}>{state.phase !== 'resume' && askRestart}</nav>{closable && <button type="button" className="close-chat" aria-label={phrase('closeChat')} onClick={onClose}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" /></svg></button>}</header>
+  return <section className={`chat ${controller.options.mode === 'fullpage' ? 'fullpage' : ''}`} {...styleAttributes} dir={globalThis.document?.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'} aria-label={form?.title ?? 'ChatFlow'} aria-busy={state.busy} onKeyDownCapture={e => { delete e.currentTarget.dataset.pointer; engaged.current = true; controller.engage(); }} onPointerDown={e => { e.currentTarget.dataset.pointer = ''; engaged.current = true; controller.engage(); }} onInput={() => controller.changed()}>
+    <header><div className="identity">{avatar && /^https?:/.test(avatar) ? <img src={avatar} alt={media?.alt ?? phrase('botAvatar')} /> : <span className="avatar" aria-hidden="true">{launcher ? icon('M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4ZM8 10h8M8 14h5') : [...botName.trim()][0] ?? ''}</span>}<div><strong>{botName}</strong>{state.offline && <small>{phrase('offline')}</small>}</div></div><nav aria-label={phrase('formDialog')}>{(answered || state.phase === 'done') && state.phase !== 'resume' && askRestart}</nav>{closable && <button type="button" className="close-chat" title={launcher ? phrase('minimizeChat') : undefined} aria-label={phrase(controller.options.mode === 'launcher' ? 'minimizeChat' : 'closeChat')} onClick={onClose}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={controller.options.mode === 'launcher' ? 'M5 12h14' : 'M6 6l12 12M18 6L6 18'} stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" /></svg></button>}</header>
     <div className="progress" role="progressbar" aria-label={phrase('progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(state.phase === 'done' ? 100 : state.path?.progress ?? 0)}><span style={{ width: `${state.phase === 'done' ? 100 : state.path?.progress ?? 0}%` }} /></div>
     {controller.options.preview && <p className="notice">{phrase('preview')}</p>}
     {!controller.options.preview && globalThis.location?.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname) && <p className="notice" role="alert">{phrase('insecure')}</p>}
@@ -228,18 +243,18 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     <div className="conversation">
       {state.phase === 'loading' && <p role="status">{phrase('loading')}</p>}
       {state.phase === 'resume' && <section className="notice"><p>{phrase(state.newerVersion ? 'newerVersion' : 'welcomeBack')}</p><button disabled={state.busy} onClick={() => void controller.continueSaved()}>{phrase(state.newerVersion ? 'continueOld' : 'continue')}</button>{restart}</section>}
-      {state.phase !== 'resume' && controller.visibleSteps.map(s => <section key={s.id} className="step" aria-label={s.label}>
+      {state.phase !== 'resume' && visibleSteps.map(s => <section key={s.id} className="step" aria-label={s.label}>
         {(s.id === state.activeId && state.phase === 'ready' ? s.messages.slice(0, shown) : s.messages).map((message, index) => bot(message, index))}
-        {s.id !== state.activeId && Object.prototype.hasOwnProperty.call(state.answers, s.key) && <button className="bubble user" disabled={state.busy || state.phase !== 'ready'} onClick={() => controller.edit(s.id)}>{answerLabel(s, state.answers[s.key], phrase, locale)}<small>{phrase('edit')}<span className="sr-only">: {s.label}</span></small></button>}
+        {s.id !== state.activeId && Object.prototype.hasOwnProperty.call(state.answers, s.key) && <button className="bubble user" disabled={state.busy || state.phase !== 'ready'} onClick={() => controller.edit(s.id)}>{answerLabel(s, state.answers[s.key], phrase, locale)}{launcher && icon('M4 20l4-1L20 7l-3-3L5 16l-1 4ZM14 7l3 3')}<small className={launcher ? 'sr-only' : undefined}>{phrase('edit')}<span className="sr-only">: {s.label}</span></small></button>}
         {s.id !== state.activeId && reactions(s, state.answers[s.key]).map((message, index) => bot(message, `reaction-${index}`))}
       </section>)}
       <div className="sr-only" aria-live="polite" aria-atomic="false">{state.phase === 'ready' ? messages.slice(0, shown).map((message, index) => <p key={`${state.activeId}-${index}`}>{markdownText(interpolateRich(message))}</p>) : state.phase === 'done' ? <><p>{phrase('complete')}</p>{state.completion?.ending.messages.slice(0, endingCount).map((message, index) => <p key={index}>{markdownText(message)}</p>)}</> : null}</div>
       {state.phase === 'ready' && step && <div ref={active} className={`active${messages.slice(0, shown).some(message => markdownText(interpolateRich(message)).trim()) ? ' has-prompt' : ''}`} key={step.id}>
-        {!enabled && <div className="typing bubble bot" role="status" aria-label={phrase('typing')}><i /><i /><i /></div>}
+        {!enabled && <span className="sr-only" role="status">{phrase('loading')}</span>}
         {enabled && <>
           {step.helpText && <p id={`help-${step.id}`} className="help"><Markdown text={interpolateRich(step.helpText)} /></p>}
           {step.type === 'summary' && summary()}
-          {step.type === 'statement' && !waitsForButton(step) ? null : ['statement', 'summary'].includes(step.type) ? <button disabled={state.busy} onClick={async () => { await controller.answer(null); if (step.type === 'summary' && !controller.state.activeId) await controller.submit(honeypot); }}>{step.settings?.buttonLabel ?? phrase(step.type === 'summary' ? 'submit' : 'continue')}</button> : <FieldInput key={`${step.id}:${JSON.stringify(controller.inputValue(step))}`} step={{ ...step, label: interpolateText(step.label), settings: { ...step.settings, ...(step.settings?.consentText ? { consentText: interpolateRich(step.settings.consentText) } : {}) } }} value={controller.inputValue(step)} disabled={state.busy || state.conflict || !!state.completion} phrase={phrase} onAnswer={async value => { await controller.answer(value); if (controller.state.fieldError) focusActive(active.current, step.type); }} {...(state.form?.features.uploads && !controller.options.preview ? { upload: (file: File) => controller.upload(step, file) } : {})} {...(state.fieldError ? { error: phrase(state.fieldError) } : {})} {...(form?.media ? { media: form.media } : {})} />}
+          {step.type === 'statement' && !waitsForButton(step) ? null : ['statement', 'summary'].includes(step.type) ? <button disabled={state.busy} onClick={async () => { await controller.answer(null); if (step.type === 'summary' && !controller.state.activeId) await controller.submit(honeypot); }}>{step.settings?.buttonLabel ?? phrase(step.type === 'summary' ? 'submit' : 'continue')}</button> : <FieldInput launcher={launcher} key={`${step.id}:${JSON.stringify(controller.inputValue(step))}`} step={{ ...step, label: interpolateText(step.label), settings: { ...step.settings, ...(step.settings?.consentText ? { consentText: interpolateRich(step.settings.consentText) } : {}) } }} value={controller.inputValue(step)} disabled={state.busy || state.conflict || !!state.completion} phrase={phrase} onAnswer={async value => { await controller.answer(value); if (controller.state.fieldError) focusActive(active.current, step.type); }} {...(state.form?.features.uploads && !controller.options.preview ? { upload: (file: File) => controller.upload(step, file) } : {})} {...(state.fieldError ? { error: phrase(state.fieldError) } : {})} {...(form?.media ? { media: form.media } : {})} />}
           {/* Under the visitor's input, where they are looking. */}
           {state.fieldError && <p id={`error-${step.id}`} className="field-error" role="alert">{phrase(state.fieldError)}</p>}
           {controller.canSkip && <button className="link-button" disabled={state.busy || state.conflict} onClick={() => void controller.answer(null)}>{phrase('skip')}</button>}
@@ -249,10 +264,10 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
       {state.phase === 'ready' && !step && (review !== 'off' || autoSubmitted) && <div ref={active}>{review === 'show' && summary()}<button disabled={state.busy || state.offline || state.conflict} onClick={() => void controller.submit(honeypot)}>{phrase(state.error === 'submissionPending' ? 'retry' : 'submit')}</button></div>}
       {state.phase === 'submitting' && <><p role="status">{phrase('loading')}</p><slot name="cff-captcha" /></>}
       {state.phase === 'done' && state.completion && <section ref={ending} tabIndex={-1} className="ending" aria-label={phrase('complete')}>
+        {state.completion.ending.messages.length
+          ? <div className="receipt"><span aria-hidden="true">✓</span> {phrase('submitted')}</div>
+          : <div className="bubble bot">{phrase('complete')}</div>}
         {state.completion.ending.messages.slice(0, endingCount).map((message, index) => <div className="bubble bot" key={index}><Markdown text={message} /></div>)}
-        {endingCount < state.completion.ending.messages.length && <div className="typing bubble bot" role="status" aria-label={phrase('typing')}><i /><i /><i /></div>}
-        {/* An ending without a message, and nowhere to go: still say it arrived. */}
-        {!state.completion.ending.messages.length && !state.completion.redirectUrl && <div className="bubble bot">{phrase('complete')}</div>}
         {endingCount >= state.completion.ending.messages.length && <>
           {state.completion.redirectUrl && (controller.options.preview ? <p className="notice">{phrase('previewRedirect')}: {state.completion.redirectUrl}</p> : <p role="status">{phrase('redirecting')}</p>)}
           {state.completion.ending.buttons.map(button => {
