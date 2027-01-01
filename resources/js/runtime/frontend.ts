@@ -21,7 +21,7 @@ export const FRONTEND_API_VERSION = 1;
 
 export interface FrontendState {
   /** loading → (resume) → ready → submitting → done; "error" when the form cannot load. */
-  phase: 'loading' | 'resume' | 'ready' | 'submitting' | 'done' | 'error';
+  phase: 'loading' | 'purpose' | 'resume' | 'ready' | 'submitting' | 'done' | 'error';
   form: { id: number; title: string; bot: PublicForm['form']['schema']['bot']; appearance: PublicForm['form']['appearance'] } | null;
   /** Steps shown so far, in order, ending with the active one. */
   steps: Step[];

@@ -9,7 +9,7 @@ import { interpolateLink, interpolateMarkdown } from './content';
 import { interpolate, plainText } from '../shared/logic';
 
 export interface RuntimeState {
-  phase: 'loading' | 'resume' | 'ready' | 'submitting' | 'done' | 'error';
+  phase: 'loading' | 'purpose' | 'resume' | 'ready' | 'submitting' | 'done' | 'error';
   form: PublicForm | null; answers: AnswerMap; path: ReplayResult | null; activeId: string | null;
   acknowledged: string[]; busy: boolean; dirty: boolean; offline: boolean;
   error: string | null; fieldError: string | null; conflict: boolean; newerVersion: boolean;
@@ -90,7 +90,11 @@ export class RuntimeController {
       this.state.form = this.options.form ?? await this.api!.form(this.options.formId!);
       if (this.disposed) return;
       this.latest = this.state.form;
-      if (this.state.form.form.purpose) return; // A menu has no answers, engagement or visitor session.
+      if (this.state.form.form.purpose) {
+        this.state.phase = 'purpose';
+        this.state.error = null;
+        return; // A menu has no answers, engagement or visitor session.
+      }
       allowFieldTypes(this.state.form.features?.fieldTypes ?? []);
       if (this.options.preview) { if (this.options.previewAnswers) this.state.answers = { ...this.options.previewAnswers }; this.state.phase = 'ready'; this.compute(); return; }
       this.prefill = { ...readPrefill(globalThis.location?.search ?? '', this.state.form.form.schema), ...this.prefill };

@@ -147,10 +147,18 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     initialized = true;
     connection();
     const current = controller;
-    void current.initialize().then(() => {
-      if (controller !== current || !mounted.has(host)) return;
+    // The controller also initializes itself on Retry. Watch until a schema actually arrives.
+    const stop = current.subscribe(() => {
       const source = current.state.form;
-      if (source?.form.purpose) showRoute(source);
+      if (!source) return;
+      stop();
+      if (source.form.purpose) {
+        showRoute(source);
+        trackView();
+      }
+    });
+    void current.initialize().then(() => {
+      if (mounted.get(host)?.controller !== current) return;
       appearance();
       trackView();
     });

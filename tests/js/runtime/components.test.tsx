@@ -133,6 +133,23 @@ describe('Shadow DOM mount and global API', () => {
     expect(revealedMessageCount(previous, 'step_intro')).toBe(3);
     expect(revealedMessageCount({ stepId: 'step_name', count: 0 }, 'step_name')).toBe(0);
   });
+  it('shows the opening choices when retry recovers a failed schema request', async () => {
+    const menu = form();
+    menu.form.purpose = { question: 'How can we help?', choices: ['Quote', 'Support'] };
+    vi.spyOn(ApiClient.prototype, 'form').mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValue(menu);
+    const view = vi.spyOn(ApiClient.prototype, 'view').mockResolvedValue({ recorded: true });
+    const start = vi.spyOn(ApiClient.prototype, 'startToken');
+    let handle: ReturnType<typeof mountRuntime>;
+    await act(() => { handle = mountRuntime(host, { formId: 42, restUrl: '/chatflow/api/v1/' }); });
+    const root = host.shadowRoot!;
+    await vi.waitFor(() => expect(root.querySelector('.is-error button')).not.toBeNull());
+    await act(() => root.querySelector<HTMLButtonElement>('.is-error button')!.click());
+    await vi.waitFor(() => expect(root.querySelectorAll('.chip')).toHaveLength(2));
+    expect(root.querySelector('.is-error')).toBeNull();
+    expect(view).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+    await act(() => handle!.unmount());
+  });
   it('tracks a real launcher impression on first open, never on closed mounts or repeat opens', async () => {
     const view = vi.spyOn(ApiClient.prototype, 'view').mockResolvedValue({ recorded: true });
     vi.spyOn(RuntimeController.prototype, 'initialize').mockImplementation(async function (this: RuntimeController) {

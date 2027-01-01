@@ -243,7 +243,7 @@ export function Chat({ controller, route, onClose, closable = false }: { route?:
     {/* Not <main>: the chat sits inside the host page, which has its own. */}
     <div className="conversation">
       {route && <Purpose route={route} locked={!controller.canChangePurpose} phrase={phrase} />}
-      {state.phase === 'loading' && !form?.purpose && <p role="status">{phrase('loading')}</p>}
+      {state.phase === 'loading' && <p role="status">{phrase('loading')}</p>}
       {state.phase === 'resume' && <section className="notice"><p>{phrase(state.newerVersion ? 'newerVersion' : 'welcomeBack')}</p><button disabled={state.busy} onClick={() => void controller.continueSaved()}>{phrase(state.newerVersion ? 'continueOld' : 'continue')}</button>{restart}</section>}
       {state.phase !== 'resume' && visibleSteps.map(s => <section key={s.id} className="step" aria-label={s.label}>
         {(s.id === state.activeId && state.phase === 'ready' ? s.messages.slice(0, shown) : s.messages).map((message, index) => bot(message, index))}
