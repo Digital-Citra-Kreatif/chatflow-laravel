@@ -1,5 +1,6 @@
 /** Built-in visitor phrases. Pure data, shared by the runtime and the admin wording editor. */
 export const english: Record<string, string> = {
+  chooseFile: 'Choose file',
   sendAnswer: 'Send reply', replyHint: 'Type a reply…', messageHint: 'Write a message…', emailHint: 'Your email address',
   previewRedirect: 'Preview destination (no redirect)',
   invalidEmail: 'Enter a valid email address.', plainText: 'Please write your answer as plain text, without HTML code.',
@@ -9,6 +10,7 @@ export const english: Record<string, string> = {
   address_street: 'Street address', address_city: 'City', address_postcode: 'Postal code', address_country: 'Country', keepFile: 'Keep file', removeFile: 'Remove file', uploading: 'Uploading…', uploadFailed: 'Upload failed. Check file type and size, then try again.', uploadSaved: 'Uploaded file', uploadLimit: 'Maximum file size:', whatsapp: 'Chat on WhatsApp', contactUs: 'Contact us', opensNewTab: 'opens in a new tab', select: 'Select…', captchaFailed: 'The spam check did not complete. Try again to submit.', captchaUnavailable: 'The spam check could not load. Check your connection or turn off your ad blocker, then try again.',
 };
 export const indonesian: Record<string, string> = {
+  chooseFile: 'Pilih berkas',
   sendAnswer: 'Kirim jawaban', replyHint: 'Tulis jawaban…', messageHint: 'Tulis pesan…', emailHint: 'Alamat email Anda',
   previewRedirect: 'Tujuan pratinjau (tanpa pengalihan)',
   invalidEmail: 'Masukkan alamat email yang valid.', plainText: 'Tulis jawaban Anda sebagai teks biasa, tanpa kode HTML.',

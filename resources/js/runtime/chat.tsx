@@ -52,6 +52,8 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
   const [, rerender] = useState(0);
   const [reveal, setReveal] = useState<{ stepId: string | null; count: number }>({ stepId: null, count: 0 });
   const [endingCount, setEndingCount] = useState(0);
+  // Filenames are local display text only. Never persist them with the answers.
+  const filenames = useRef(new Map<string, string>());
   const [honeypot, setHoneypot] = useState('');
   // After the last question: "off" (default) submits automatically, "button" asks for
   // one click, "show" lists the answers first.
@@ -152,11 +154,11 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
   // Keep the latest prompt above the composer as the host or the input changes height.
   useLayoutEffect(() => {
     const pane = last.current?.parentElement;
-    if (!conversationHost || !pane || typeof ResizeObserver === 'undefined') return;
+    if (!conversationHost || state.phase === 'purpose' || !pane || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => { pane.scrollTop = pane.scrollHeight; });
     observer.observe(pane);
     return () => observer.disconnect();
-  }, [conversationHost]);
+  }, [conversationHost, state.phase]);
   // A growing reply can push its button below the panel without changing steps.
   useLayoutEffect(() => {
     const field = active.current?.querySelector('textarea');
@@ -181,6 +183,7 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
     const behavior = reduced ? 'auto' : 'smooth';
     // A conversation pane with its own scrollbar (launcher, popup, inline) scrolls to its end.
     const conversation = bottom.closest<HTMLElement>('.conversation');
+    if (conversationHost && state.phase === 'purpose') return;
     if (conversation && conversation.scrollHeight > conversation.clientHeight + 1) conversation.scrollTop = conversation.scrollHeight;
     if (conversationHost || conversation?.closest('.launcher-panel')) return;
     engaged.current ||= Object.keys(state.answers).length > 0 || !!state.fieldError || !!state.error || state.phase === 'done';
@@ -207,10 +210,21 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
   }, [state.completion, state.phase, controller, form, endingCount]);
 
   const bot = (text: string, key: string | number) => <div className="bubble bot" key={key}><Markdown text={interpolateRich(text)} /></div>;
+  const upload = async (step: Step, file: File) => {
+    const result = await controller.upload(step, file);
+    if (conversationHost) filenames.current.set(result.uploadId, file.name);
+    return result;
+  };
   const summary = () => <section className="summary" aria-label={phrase('summary')}><h2>{phrase('summary')}</h2><dl>
     {(state.path?.visited ?? []).map(id => form?.schema.steps.find(s => s.id === id)).filter((s): s is Step => !!s && !['hidden', 'statement', 'summary', 'media', 'calculated'].includes(s.type) && Object.prototype.hasOwnProperty.call(state.answers, s.key)).map(s => <div key={s.id}><dt>{s.label}</dt><dd>{answerLabel(s, state.answers[s.key], phrase, locale)} <button className="link-button" disabled={state.busy} onClick={() => controller.edit(s.id)} aria-label={`${phrase('edit')}: ${s.label}`}>{phrase('edit')}</button></dd></div>)}
   </dl></section>;
-  const restart = <button disabled={state.busy || state.offline || state.error === 'submissionPending'} onClick={() => { setConfirmingRestart(false); void controller.restart(); }}>{phrase('startOver')}</button>;
+  const restartChat = async () => {
+    setConfirmingRestart(false);
+    const menu = conversationHost && route?.selected;
+    await controller.restart(!!menu);
+    if (menu && controller.canChangePurpose && !controller.state.error) route.change(route.source);
+  };
+  const restart = <button disabled={state.busy || state.offline || state.error === 'submissionPending'} onClick={restartChat}>{phrase('startOver')}</button>;
   // The header's Start over asks first once something is answered: one click must not wipe every answer.
   const answered = Object.keys(state.answers).length > 0 && state.phase !== 'done';
   useLayoutEffect(() => {
@@ -218,12 +232,12 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
     const requestRestart = () => {
       if (state.busy || state.offline || state.error === 'submissionPending' || state.phase === 'purpose') return;
       restartTrigger.current = document.activeElement as HTMLElement | null;
-      if (answered || route?.selected || state.phase === 'resume') setConfirmingRestart(true);
+      if (state.phase !== 'done' || route?.selected) setConfirmingRestart(true);
       else void controller.restart();
     };
     conversationHost.addEventListener('cff:restart', requestRestart);
     return () => conversationHost.removeEventListener('cff:restart', requestRestart);
-  }, [conversationHost, controller, route, answered]);
+  }, [conversationHost, controller, route]);
   const launcher = controller.options.mode === 'launcher';
   const icon = (path: string) => <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={path} /></svg>;
   const pencil = (launcher || conversationHost) && icon('M4 20l4-1L20 7l-3-3L5 16l-1 4ZM14 7l3 3');
@@ -263,7 +277,7 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
         {enabled && <>
           {step.helpText && <p id={`help-${step.id}`} className="help"><Markdown text={interpolateRich(step.helpText)} /></p>}
           {step.type === 'summary' && summary()}
-          {step.type === 'statement' && !waitsForButton(step) ? null : ['statement', 'summary'].includes(step.type) ? <button disabled={state.busy} onClick={async () => { await controller.answer(null); if (step.type === 'summary' && !controller.state.activeId) await controller.submit(honeypot); }}>{step.settings?.buttonLabel ?? phrase(step.type === 'summary' ? 'submit' : 'continue')}</button> : <FieldInput conversation={!!conversationHost} launcher={launcher} key={`${step.id}:${JSON.stringify(controller.inputValue(step))}`} step={{ ...step, label: interpolateText(step.label), settings: { ...step.settings, ...(step.settings?.consentText ? { consentText: interpolateRich(step.settings.consentText) } : {}) } }} value={controller.inputValue(step)} disabled={state.busy || state.conflict || !!state.completion} phrase={phrase} onAnswer={async value => { await controller.answer(value); if (controller.state.fieldError) focusActive(active.current, step.type); }} {...(state.form?.features.uploads && !controller.options.preview ? { upload: (file: File) => controller.upload(step, file) } : {})} {...(state.fieldError ? { error: phrase(state.fieldError) } : {})} {...(form?.media ? { media: form.media } : {})} />}
+          {step.type === 'statement' && !waitsForButton(step) ? null : ['statement', 'summary'].includes(step.type) ? <button disabled={state.busy} onClick={async () => { await controller.answer(null); if (step.type === 'summary' && !controller.state.activeId) await controller.submit(honeypot); }}>{step.settings?.buttonLabel ?? phrase(step.type === 'summary' ? 'submit' : 'continue')}</button> : <FieldInput conversation={!!conversationHost} launcher={launcher} key={`${step.id}:${JSON.stringify(controller.inputValue(step))}`} step={{ ...step, label: interpolateText(step.label), settings: { ...step.settings, ...(step.settings?.consentText ? { consentText: interpolateRich(step.settings.consentText) } : {}) } }} value={controller.inputValue(step)} disabled={state.busy || state.conflict || !!state.completion} phrase={phrase} onAnswer={async value => { await controller.answer(value); if (controller.state.fieldError) focusActive(active.current, step.type); }} {...(state.form?.features.uploads && !controller.options.preview ? { upload: (file: File) => upload(step, file) } : {})} {...(state.fieldError ? { error: phrase(state.fieldError) } : {})} {...(form?.media ? { media: form.media } : {})} />}
           {/* Under the visitor's input, where they are looking. */}
           {state.fieldError && <p id={`error-${step.id}`} className="field-error" role="alert">{phrase(state.fieldError)}</p>}
           {step.type !== 'file_upload' && controller.canSkip && <button className="link-button" disabled={state.busy || state.conflict} onClick={() => void controller.answer(null)}>{phrase('skip')}</button>}
@@ -284,7 +298,7 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
       {state.phase === 'resume' && <section className="notice"><p>{phrase(state.newerVersion ? 'newerVersion' : 'welcomeBack')}</p><button disabled={state.busy} onClick={() => void controller.continueSaved()}>{phrase(state.newerVersion ? 'continueOld' : 'continue')}</button>{restart}</section>}
       {state.phase !== 'resume' && visibleSteps.map(s => <section key={s.id} className="step" aria-label={s.label}>
         {(s.id === state.activeId && state.phase === 'ready' ? s.messages.slice(0, shown) : s.messages).map((message, index) => bot(message, index))}
-        {s.id !== state.activeId && Object.prototype.hasOwnProperty.call(state.answers, s.key) && <button className="bubble user" disabled={state.busy || state.phase !== 'ready'} onClick={() => controller.edit(s.id)}>{answerLabel(s, state.answers[s.key], phrase, locale)}{pencil}<small className={pencil ? 'sr-only' : undefined}>{phrase('edit')}<span className="sr-only">: {s.label}</span></small></button>}
+        {s.id !== state.activeId && Object.prototype.hasOwnProperty.call(state.answers, s.key) && <button className="bubble user" disabled={state.busy || state.phase !== 'ready'} onClick={() => controller.edit(s.id)}>{(s.type === 'file_upload' ? filenames.current.get(String(state.answers[s.key])) : undefined) ?? answerLabel(s, state.answers[s.key], phrase, locale)}{pencil}<small className={pencil ? 'sr-only' : undefined}>{phrase('edit')}<span className="sr-only">: {s.label}</span></small></button>}
         {s.id !== state.activeId && reactions(s, state.answers[s.key]).map((message, index) => bot(message, `reaction-${index}`))}
       </section>)}
       <div className="sr-only" aria-live="polite" aria-atomic="false">{state.phase === 'ready' ? messages.slice(0, shown).map((message, index) => <p key={`${state.activeId}-${index}`}>{markdownText(interpolateRich(message))}</p>) : state.phase === 'done' ? <><p>{phrase('complete')}</p>{state.completion?.ending.messages.slice(0, endingCount).map((message, index) => <p key={index}>{markdownText(message)}</p>)}</> : null}</div>
