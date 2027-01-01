@@ -11,17 +11,18 @@ const schema = (prompt: string, ending: string) => ({
   endings: [{ id: 'e1', type: 'message', messages: [ending + ' {{topic}}'] }],
 });
 const question = 'How can we help?';
-async function setup(page: Page) {
+async function setup(page: Page, language = 'site') {
   const quote = await publishForm(page, { title: 'Studio pricing', schema: schema('What project?', 'Quote received') });
   const help = await publishForm(page, { title: 'Studio assistance', schema: schema('What issue?', 'Support received') });
   const purpose = { question, choices: [{ label: 'Request a quote', formId: quote.id }, { label: 'Get support', formId: help.id }] };
-  const opener = await publishForm(page, { title: 'Studio', schema: schema('Unused', 'Unused'), settings: { purpose } });
+  const opener = await publishForm(page, { title: 'Studio', schema: schema('Unused', 'Unused'), settings: { purpose, language } });
   return { quote, help, opener };
 }
 
 test('change purpose in place, with separate destination sessions, conditions and one submit each', async ({ page }) => {
   const problems = watch(page);
-  const { quote, help, opener } = await setup(page);
+  // The opener speaks Indonesian. A destination following the site should switch back to English.
+  const { quote, help, opener } = await setup(page, 'id');
   const starts: number[] = [], submits: string[] = [];
   page.on('request', request => {
     if (request.url().endsWith('/sessions') && request.method() === 'POST') starts.push(request.postDataJSON().formId);
@@ -32,6 +33,7 @@ test('change purpose in place, with separate destination sessions, conditions an
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   await click('Get support');
   await expect(page.getByRole('textbox', { name: 'What issue?' })).toBeVisible();
+  await expect(page.locator('button.bubble.user small')).toContainText('Edit');
   await page.locator('button.bubble.user').click();
   await click('Request a quote');
   const project = page.getByRole('textbox', { name: 'What project?' });

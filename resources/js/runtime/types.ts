@@ -2,7 +2,11 @@ import type { AnswerMap, ReplayContext, ReplayResult, Step, PublicSchemaEnvelope
 import type { TrackingOptions } from '../tracking';
 export type { AnswerMap, ReplayContext, ReplayResult, Step };
 
-export type PublicForm = PublicSchemaEnvelope & { features: PublicSchemaEnvelope['features'] & { engagement?: boolean } };
+export type PublicForm = PublicSchemaEnvelope & {
+  features: PublicSchemaEnvelope['features'] & { engagement?: boolean };
+  /** A routed form has no new host element to carry its Laravel translations. */
+  runtime?: { locale: string; phrases: Record<string, string> };
+};
 export type Session = SessionEnvelope;
 export type Completion = SubmitResponse;
 export interface RuntimeOptions {

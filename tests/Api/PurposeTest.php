@@ -46,6 +46,20 @@ final class PurposeTest extends TestCase {
 		$this->assertSame( 0, Database::query( 'submissions' )->count() );
 	}
 
+	public function test_destination_receives_its_own_runtime_language_and_wording(): void {
+		app()->setLocale( 'en' );
+		app( 'translator' )->addLines( array( 'runtime.continue' => 'Continuer' ), 'fr', 'chatflow' );
+		$quote = $this->form( array( 'language' => 'fr', 'phrases' => array( 'continue' => 'Suivant' ) ) );
+		$help  = $this->form();
+		$menu  = $this->form( $this->menu( $quote->id(), $help->id() ) + array( 'language' => 'id' ) );
+		$path  = self::API . 'forms/' . $menu->id() . '/purpose/';
+		$this->getJson( $path . '0?version=1' )->assertOk()
+			->assertJsonPath( 'runtime.locale', 'fr' )
+			->assertJsonPath( 'runtime.phrases.continue', 'Continuer' )
+			->assertJsonPath( 'form.phrases.continue', 'Suivant' );
+		$this->getJson( $path . '1?version=1' )->assertOk()->assertJsonPath( 'runtime.locale', 'en' );
+	}
+
 	public function test_incomplete_self_draft_duplicate_and_nested_routes_cannot_publish(): void {
 		$forms = new FormRepository();
 		$a     = $this->form()->id();

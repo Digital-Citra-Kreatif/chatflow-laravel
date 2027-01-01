@@ -279,6 +279,10 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
       current.close();
       current.dispose();
       const next = { ...config, formId: form.form.id, form, analyticsOptOut: !!current.options.analyticsOptOut };
+      if (label && form.runtime) {
+        next.locale = form.runtime.locale;
+        next.phrases = form.runtime.phrases;
+      }
       delete next.context;
       delete next.previewAnswers;
       delete next.prefill;

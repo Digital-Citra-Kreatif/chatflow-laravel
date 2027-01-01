@@ -7,6 +7,7 @@ use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Forms\PublicProjection;
 use ChatFlow\Laravel\Forms\Purpose;
 use ChatFlow\Laravel\Frontend\Engagement;
+use ChatFlow\Laravel\Frontend\Phrases;
 use ChatFlow\Laravel\Spam\RateLimiter;
 use ChatFlow\Laravel\Submissions\SessionService;
 use ChatFlow\Laravel\Support\Database;
@@ -50,7 +51,14 @@ final class FormController extends Controller {
 				if ( ! $form ) {
 					return $this->respond( Database::error( 'cff_not_found', 'Choice unavailable.', 404 ) );
 				}
-				return $this->respond( PublicProjection::build( $form ) );
+				// Same language and app overrides as a fresh embed, without replacing the chat host.
+				$envelope = PublicProjection::build( $form );
+				$locale   = Phrases::locale( $envelope );
+				$envelope['runtime'] = array(
+					'locale'  => $locale,
+					'phrases' => (object) Phrases::forRuntime( $locale ),
+				);
+				return $this->respond( $envelope );
 			}
 		);
 	}
