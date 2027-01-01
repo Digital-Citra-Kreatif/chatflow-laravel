@@ -15,6 +15,11 @@ export function publicDraft(form: FormDTO, config: AdminConfig): PublicSchemaEnv
       slug: form.slug,
       version: form.version,
       schema: form.schema,
+      ...(form.settings.purpose ? { purpose: {
+        question: form.settings.purpose.question,
+        choices: form.settings.purpose.choices.map(choice => choice.label),
+        previewIds: form.settings.purpose.choices.map(choice => choice.formId),
+      } } : {}),
       appearance: form.settings.appearance ?? config.defaults?.appearance ?? {},
       phrases: form.settings.phrases ?? {},
       session: {

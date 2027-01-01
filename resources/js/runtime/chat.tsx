@@ -4,6 +4,7 @@ import { appearanceDefaults } from '../shared/appearanceDefaults';
 import { interpolate } from '../shared/logic';
 import { RuntimeController } from './controller';
 import { answerLabel, interpolateLink, interpolateMarkdown, Markdown, markdownText, reactions, safeLink } from './content';
+import { Purpose, type PurposeRoute } from './Purpose';
 import { FieldInput } from './inputs';
 import { isWhatsapp } from '../shared/whatsapp';
 import { isOpen } from '../shared/hours';
@@ -47,7 +48,7 @@ export function focusActive(root: HTMLElement | null, type?: Step['type']): void
   (target ?? root.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
 }
 
-export function Chat({ controller, onClose, closable = false }: { controller: RuntimeController; onClose?: () => void; closable?: boolean }) {
+export function Chat({ controller, route, onClose, closable = false }: { route?: PurposeRoute; controller: RuntimeController; onClose?: () => void; closable?: boolean }) {
   const [, rerender] = useState(0);
   const [reveal, setReveal] = useState<{ stepId: string | null; count: number }>({ stepId: null, count: 0 });
   const [endingCount, setEndingCount] = useState(0);
@@ -189,7 +190,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
   const restart = <button disabled={state.busy || state.offline || state.error === 'submissionPending'} onClick={() => { setConfirmingRestart(false); void controller.restart(); }}>{phrase('startOver')}</button>;
   // The header's Start over asks first once something is answered: one click must not wipe every answer.
   const answered = Object.keys(state.answers).length > 0 && state.phase !== 'done';
-  const askRestart = <button ref={askRestartRef} disabled={state.busy || state.offline || state.error === 'submissionPending'} aria-expanded={answered ? confirmingRestart : undefined}
+  const askRestart = !form?.purpose && <button ref={askRestartRef} disabled={state.busy || state.offline || state.error === 'submissionPending'} aria-expanded={answered ? confirmingRestart : undefined}
     onClick={() => (answered ? setConfirmingRestart(true) : void controller.restart())}>{phrase('startOver')}</button>;
   const restartConfirm = confirmingRestart && answered && <section ref={confirmRef} className="notice" role="alertdialog" aria-label={phrase('startOver')} aria-describedby="cff-confirm-restart"
     onKeyDown={(event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); keepAnswers(); } }}>
@@ -226,7 +227,8 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     {!controller.options.preview && globalThis.location?.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname) && <p className="notice" role="alert">{phrase('insecure')}</p>}
     {/* Not <main>: the chat sits inside the host page, which has its own. */}
     <div className="conversation">
-      {state.phase === 'loading' && <p role="status">{phrase('loading')}</p>}
+      {route && <Purpose route={route} locked={!controller.canChangePurpose} phrase={phrase} />}
+      {state.phase === 'loading' && !form?.purpose && <p role="status">{phrase('loading')}</p>}
       {state.phase === 'resume' && <section className="notice"><p>{phrase(state.newerVersion ? 'newerVersion' : 'welcomeBack')}</p><button disabled={state.busy} onClick={() => void controller.continueSaved()}>{phrase(state.newerVersion ? 'continueOld' : 'continue')}</button>{restart}</section>}
       {state.phase !== 'resume' && controller.visibleSteps.map(s => <section key={s.id} className="step" aria-label={s.label}>
         {(s.id === state.activeId && state.phase === 'ready' ? s.messages.slice(0, shown) : s.messages).map((message, index) => bot(message, index))}

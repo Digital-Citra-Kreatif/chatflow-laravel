@@ -5,6 +5,28 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "purpose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "choices"],
+      "properties": {
+        "question": { "type": "string", "maxLength": 300 },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "formId"],
+            "properties": {
+              "label": { "type": "string", "maxLength": 100 },
+              "formId": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+            }
+          }
+        }
+      }
+    },
     "appearance": {
       "$ref": "#/$defs/appearance"
     },

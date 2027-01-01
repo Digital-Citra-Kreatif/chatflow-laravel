@@ -54,7 +54,7 @@ export async function resolvePreviewMedia(envelope: PublicSchemaEnvelope): Promi
 interface RuntimeModule {
   mountRuntime: (
     host: HTMLElement,
-    options: { form: PublicSchemaEnvelope; preview: true; locale: string; context: ReplayContext; previewAnswers?: AnswerMap; frontend?: 'theme'; themeStyle?: string },
+    options: { restUrl?: string; form: PublicSchemaEnvelope; preview: true; locale: string; context: ReplayContext; previewAnswers?: AnswerMap; frontend?: 'theme'; themeStyle?: string },
   ) => PreviewHandle | (() => void) | void;
 }
 export function cleanupPreview(handle: PreviewHandle | (() => void) | void): void {
@@ -93,6 +93,7 @@ export async function mountPublicPreview(
     throw new Error(__('The runtime preview is unavailable. Rebuild the plugin assets.', 'chatflow-forms'));
   return runtime.mountRuntime(host, {
     form: envelope,
+    restUrl: config.publicRestUrl,
     preview: true,
     locale: config.locale,
     context: { now: new Date().toISOString(), ...context },
@@ -112,6 +113,7 @@ export function previewKey(form: FormDTO): string {
   return JSON.stringify({
     title: form.title,
     schema,
+    purpose: form.settings.purpose,
     phrases: form.settings.phrases ?? null,
     sessions: form.settings.sessions ?? null,
     defaultEndingId: form.settings.completion?.defaultEndingId ?? null,

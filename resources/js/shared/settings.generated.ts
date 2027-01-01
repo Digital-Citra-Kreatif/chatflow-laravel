@@ -39,6 +39,7 @@ export type Condition =
     };
 
 export interface ChatFlowPrivateFormSettingsV1 {
+  purpose?: { question: string; choices: { label: string; formId: number }[] };
   appearance?: Appearance;
   phrases?: {
     [k: string]: string;

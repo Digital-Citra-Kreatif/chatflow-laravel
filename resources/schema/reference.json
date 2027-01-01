@@ -181,6 +181,11 @@
     "phrases": "Your own wording for the chat's built-in texts, by name.",
     "language": "Language of the built-in texts: site follows the page, or a code such as en or id.",
 
+    "purpose": "Optional opening menu. It replaces this form’s questions and never submits this form.",
+    "purpose.question": "Ask what the visitor needs.",
+    "purpose.choices": "Offer two to ten distinct choices.",
+    "purpose.choices.label": "The text on the choice button.",
+    "purpose.choices.formId": "A different published form on this site for each choice. The destination cannot have an opening menu.",
     "display": "",
     "display.mode": "inline sits in the page, fullpage is a page of its own, launcher is a floating chat button, popup a pop-up.",
     "display.height": "Of an inline chat, in pixels.",

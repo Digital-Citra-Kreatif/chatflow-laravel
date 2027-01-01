@@ -2,6 +2,11 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+- An optional opening question lets visitors choose a published form and continue in the same chat.
+  Republish the ChatFlow assets and, if installed, the Sunrice assets. No database changes are needed.
+
 ## 0.3.4 (2026-12-31)
 
 No migrations. Publish the assets again: `php artisan vendor:publish --tag=chatflow-assets --force`. With the Sunrice panel, also run

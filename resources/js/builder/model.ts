@@ -184,6 +184,7 @@ export function publishChanges(live: FormDTO | null, draft: FormDTO): string[] {
   ];
   for (const [key, label] of parts) if (!same(live.schema[key], draft.schema[key])) changes.push(sprintf(__('Changed: %s', 'chatflow-forms'), label));
   const sections: [keyof FormSettings, string][] = [
+    ['purpose', __('Opening question', 'chatflow-forms')],
     ['display', __('Display', 'chatflow-forms')],
     ['appearance', __('Appearance', 'chatflow-forms')],
     ['phrases', __('Wording', 'chatflow-forms')],

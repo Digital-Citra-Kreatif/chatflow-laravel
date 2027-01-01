@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef, useState } from '@wordpress/element';
 import { WhatsAppLinkBuilder } from './Contact';
 import { WordingEditor } from './Wording';
 import { fromSiteInput, toSiteInput } from './siteTime';
+import { usePurpose } from './purpose';
 import { PagePicker } from './PagePicker';
 import { __, sprintf } from '@wordpress/i18n';
 import { AnswerArea, Button, Check, CommitField, Field, JsonEditor, Notice, PagesField, Select } from './controls';
@@ -706,6 +707,7 @@ export function SettingsEditor({
   save: () => Promise<FormDTO>;
 }) {
   const [section, setSection] = useState('general');
+  const editor = usePurpose(form, api, onChange);
   // Only keys the admin changes are written; global values are shown as inherited.
   const stored = form.settings,
     inherited = api.config.defaults ?? {};
@@ -757,6 +759,23 @@ export function SettingsEditor({
         ].filter(item => item.value !== 'integrations' || api.config.features.integrations === true).map(item => <Button key={item.value} variant={section === item.value ? 'primary' : 'secondary'} aria-pressed={section === item.value} onClick={() => setSection(item.value)}>{item.label}</Button>)}
       </nav>
       <div className="cff-settings-grid">
+      <section className="cff-card" data-settings-group="general" hidden={section !== 'general'}>
+        <h2>{editor.title}</h2>
+        <Check label={editor.toggle} value={editor.enabled} onChange={editor.enable} />
+        {editor.purpose && <>
+          <p>{editor.help}</p>
+          <Field label={__('Question', 'chatflow-forms')} value={editor.purpose.question} onChange={value => editor.question(value.slice(0, 300))} />
+          {editor.warning && <p role="alert">{editor.warning}</p>}
+          {editor.rows.map((row, i) => <div key={i}>
+            <Field label={row.name} value={row.label} onChange={label => row.change({ label: label.slice(0, 100) })} />
+            <Select label={row.destination} value={String(row.formId)}
+              choices={[{ label: row.formId && !row.options.some(option => Number(option.value) === row.formId) ? __('Form unavailable', 'chatflow-forms') : __('Choose a form', 'chatflow-forms'), value: '0' }, ...row.options]}
+              onChange={value => row.change({ formId: Number(value) })} />
+            {editor.rows.length > 2 && <Button onClick={row.remove}>{sprintf(__('Remove %s', 'chatflow-forms'), row.name)}</Button>}
+          </div>)}
+          {editor.rows.length < 10 && <Button variant="secondary" onClick={editor.add}>{__('Add choice', 'chatflow-forms')}</Button>}
+        </>}
+      </section>
       <section className="cff-card" data-settings-group="general" hidden={section !== 'general'}>
         <h2>{__('Sessions and resume', 'chatflow-forms')}</h2>
         {(

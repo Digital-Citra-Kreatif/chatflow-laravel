@@ -4,6 +4,19 @@ Pilih sebuah pertanyaan di tab **Pertanyaan**, lalu ubah di sebelah kanan. Pesan
 **Validasi** (jawaban seperti apa yang diterima), **Aturan** ([kapan ditanyakan dan apa kelanjutannya](03-rules.md)), dan
 **Lanjutan**.
 
+## Biarkan pengunjung memilih formulir
+
+Terbitkan dulu formulir tujuan, misalnya satu untuk penawaran dan satu lagi untuk bantuan.
+Buka formulir yang ingin Anda tampilkan di situs. Di **Pengaturan → Pertanyaan pembuka**, aktifkan
+**Izinkan pengunjung memilih formulir**. Tulis pertanyaan, beri label pada setiap pilihan, lalu pilih formulir
+yang berbeda untuk masing-masing pilihan. Anda bisa membuat hingga sepuluh pilihan.
+Formulir dengan pertanyaan pembuka tidak bisa menjadi tujuan.
+
+Terbitkan dan bagikan formulir pembuka. Pengunjung akan melewati pertanyaan biasa di formulir ini.
+Sebelum mengirim jawaban, pengunjung bisa menekan **Ubah** pada pilihan mereka.
+Setiap formulir tujuan menyimpan progres dan menerima kiriman masing-masing.
+Jika Anda menghapus formulir tujuan, ganti tujuan tersebut di pertanyaan pembuka lalu terbitkan kembali.
+
 ## Pilih jenis yang tepat
 
 | Dasar | Untuk |

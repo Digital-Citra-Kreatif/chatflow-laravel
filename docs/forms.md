@@ -7,6 +7,29 @@ know what a rule does exactly. The complete definition is in two JSON schemas in
 A form has a **draft**, which the builder edits, and numbered **published versions**, which never change. Visitors get the
 newest version. Submissions remember which version they answered.
 
+## Opening a different form
+
+An optional `settings.purpose` turns a form into a menu in the built-in chat. For example, with two published forms on this installation, use
+
+```json
+{
+  "purpose": {
+    "question": "How can we help?",
+    "choices": [
+      { "label": "Request a quote", "formId": 12 },
+      { "label": "Get support", "formId": 18 }
+    ]
+  }
+}
+```
+
+Publishing requires 2–10 distinct labels and distinct published destinations without opening questions.
+The public envelope exposes the question and labels. The chat resolves a zero-based choice against the current
+published version with `GET forms/{id}/purpose/{choice}?version={version}`. A stale menu or unavailable destination
+returns 404. Refresh the page after republishing a menu. A destination uses its own sessions, validation, tracking,
+spam checks and completion actions. The menu receives a view but no answers or submission. The built-in chat
+handles routing even when a custom frontend is registered. Form file imports require choosing local destinations again.
+
 ## In code
 
 ```php

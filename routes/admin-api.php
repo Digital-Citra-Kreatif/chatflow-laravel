@@ -15,6 +15,7 @@ $export = 'chatflow.admin.api:chatflow.export-submissions';
 
 Route::get( 'forms', array( FormsController::class, 'index' ) )->middleware( $manage )->name( 'forms.index' );
 Route::post( 'forms', array( FormsController::class, 'store' ) )->middleware( $manage )->name( 'forms.store' );
+Route::get( 'purpose-options', array( FormsController::class, 'purposeOptions' ) )->middleware( $manage )->name( 'purpose-options' );
 Route::get( 'forms/{id}', array( FormsController::class, 'show' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.show' );
 Route::put( 'forms/{id}', array( FormsController::class, 'update' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.update' );
 Route::delete( 'forms/{id}', array( FormsController::class, 'destroy' ) )->whereNumber( 'id' )->middleware( $manage )->name( 'forms.destroy' );

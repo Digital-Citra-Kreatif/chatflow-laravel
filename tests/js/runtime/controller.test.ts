@@ -32,6 +32,21 @@ function server() {
   return { fetcher, api: new ApiClient('/cff/v1/', fetcher, async () => {}), setRemote: (answers: AnswerMap, revision: number) => { remote = session(answers, revision); }, deny: (mode: typeof deny) => { deny = mode; } };
 }
 describe('replay-driven visitor controller', () => {
+  it('never starts, prefills or submits the opener as an ordinary form', async () => {
+    const menu = form();
+    menu.form.purpose = { question: 'What do you need?', choices: ['Quote', 'Support'] };
+    const network = server();
+    const controller = new RuntimeController({ form: menu, prefill: { name: 'Ignored' } }, network.api);
+    await controller.initialize();
+    controller.engage();
+    await controller.start();
+    await controller.restart();
+    await controller.submit();
+    expect(controller.state.answers).toEqual({});
+    expect(controller.visibleSteps).toEqual([]);
+    expect(network.fetcher).not.toHaveBeenCalled();
+  });
+
   it('accepts later answers during a slow save and serializes them before submission', async () => {
     const network = server(); const base = network.fetcher.getMockImplementation()!;
     let release!: () => void;

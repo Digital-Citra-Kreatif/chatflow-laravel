@@ -90,6 +90,7 @@ export class RuntimeController {
       this.state.form = this.options.form ?? await this.api!.form(this.options.formId!);
       if (this.disposed) return;
       this.latest = this.state.form;
+      if (this.state.form.form.purpose) return; // A menu has no answers, engagement or visitor session.
       allowFieldTypes(this.state.form.features?.fieldTypes ?? []);
       if (this.options.preview) { if (this.options.previewAnswers) this.state.answers = { ...this.options.previewAnswers }; this.state.phase = 'ready'; this.compute(); return; }
       this.prefill = { ...readPrefill(globalThis.location?.search ?? '', this.state.form.form.schema), ...this.prefill };
@@ -160,7 +161,7 @@ export class RuntimeController {
   }
   /** @param quiet A lazy start behind the visitor's typing: the input stays usable meanwhile. */
   async start(quiet = false): Promise<void> {
-    if (this.state.busy || this.disposed) return;
+    if (this.state.form?.form.purpose || this.state.busy || this.disposed) return;
     this.state.busy = !quiet; this.state.error = null; this.notify();
     try {
       if (!this.options.preview) {
@@ -304,7 +305,7 @@ export class RuntimeController {
   }
   jumpToStep(id: string): boolean {
     const step = this.state.form?.form.schema.steps.find(step => step.id === id);
-    if (!this.options.preview || !step || step.type === 'hidden' || step.type === 'calculated') return false;
+    if (!this.options.preview || this.state.form?.form.purpose || !step || step.type === 'hidden' || step.type === 'calculated') return false;
     this.editing = id; this.state.activeId = id; this.state.phase = 'ready';
     this.state.error = null; this.state.fieldError = null; this.notify(); return true;
   }
@@ -387,8 +388,12 @@ export class RuntimeController {
       } catch (error) { this.handle(error); this.notify(); return; }
     }
   }
+  get canChangePurpose(): boolean {
+    return !this.state.busy && !this.submittedOnce && this.pending?.method !== 'POST'
+      && ['ready', 'resume', 'error'].includes(this.state.phase);
+  }
   async submit(honeypot = ''): Promise<void> {
-    if (this.disposed || this.state.busy || this.state.offline || this.state.conflict || this.state.phase === 'done') return;
+    if (this.state.form?.form.purpose || this.disposed || this.state.busy || this.state.offline || this.state.conflict || this.state.phase === 'done') return;
     if (this.state.activeId && !this.pending) return;
     const validation = replay(this.state.form!.form.schema, this.inputAnswers(), this.context, 'complete');
     if (validation.errors.length && !this.pending) { this.state.fieldError = 'invalid'; this.notify(); return; }
@@ -436,7 +441,7 @@ export class RuntimeController {
     finally { this.state.busy = false; this.notify(); }
   }
   async restart(): Promise<void> {
-    if (this.disposed || this.state.busy || this.pending?.method === 'POST' || this.pendingStart || this.state.offline) return;
+    if (this.state.form?.form.purpose || this.disposed || this.state.busy || this.pending?.method === 'POST' || this.pendingStart || this.state.offline) return;
     if (this.saving) { await this.saving; if (this.disposed || this.state.busy || this.state.offline || this.state.conflict) return; }
     this.state.busy = true; this.notify();
     try {

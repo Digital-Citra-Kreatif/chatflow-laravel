@@ -12,6 +12,10 @@ use Illuminate\Http\Request;
 
 /** Builder endpoints: forms CRUD, edit lock, publish, duplicate, templates and pickers. */
 final class FormsController extends ApiController {
+	public function purposeOptions( Request $request ): array {
+		return \ChatFlow\Laravel\Forms\Purpose::options( $request->integer( 'source' ) );
+	}
+
 	public function index( Request $request ): array {
 		[$page, $per] = $this->pagination( $request );
 		$search       = $request->query( 'search' );

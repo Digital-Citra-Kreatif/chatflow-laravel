@@ -3,6 +3,17 @@
 Select a question under **Questions** to change it on the right. The first card holds the bot’s message. Expand **Validation**
 (which answers are accepted), **Rules** ([when it is asked, and what follows](03-rules.md)) and **Advanced**.
 
+## Let visitors choose a form
+
+Publish the destination forms first. For example, create one for quotes and one for support.
+Open the form you want to put on your site. Under **Settings → Opening question**, turn on **Let visitors choose a form**.
+Write the question, give each choice a label and select a different published form for each one. You can add up to ten choices.
+Forms with an opening question cannot be destinations.
+
+Publish and share the opening form. Visitors skip its regular questions. They can select **Edit** on their choice
+to change it before submitting. Each form keeps its own saved progress and receives its own submissions.
+If you remove a destination, replace it in the opening question and publish again.
+
 ## Which kind to use
 
 | Basic | Use it for |

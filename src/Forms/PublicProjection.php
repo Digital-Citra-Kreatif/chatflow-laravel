@@ -57,6 +57,12 @@ final class PublicProjection {
 				'engagement' => true,
 			),
 		);
+		if ( isset( $settings['purpose'] ) ) {
+			$envelope['form']['purpose'] = array(
+				'question' => $settings['purpose']['question'],
+				'choices'  => array_column( $settings['purpose']['choices'], 'label' ),
+			);
+		}
 		// The media library is not available in this version.
 		$envelope['form']['media'] = (object) array();
 		$hook_envelope             = $envelope;

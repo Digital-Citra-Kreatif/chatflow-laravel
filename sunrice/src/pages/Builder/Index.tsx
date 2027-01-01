@@ -1,3 +1,4 @@
+import { PurposeSettings } from '@/components/builder/PurposeSettings';
 import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {
@@ -263,6 +264,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
         <TabsContent value="settings" className="cf:mt-4">
           <CollapsibleCardGroup className="cf:gap-6">
+            <Editable><PurposeSettings form={form} api={api} onChange={(next) => edit(() => next)} /></Editable>
             {(['general', 'privacy', 'spam'] as const).map((group) => (
               <SettingSections key={group} form={form} group={group} defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} timezone={api.config.timezone} onChange={(next) => edit(() => next)} />
             ))}
