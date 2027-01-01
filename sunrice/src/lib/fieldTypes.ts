@@ -125,8 +125,8 @@ export function settingDescriptors(): SettingDescriptor[] {
     { path: 'validation.minAge', label: __('Minimum age (years)'), kind: 'number', section: 'validation', min: 0, max: 150, types: ['date'] },
     { path: 'validation.minSelections', label: __('Minimum selections'), kind: 'number', section: 'validation', min: 0, types: ['multi_choice'] },
     { path: 'validation.maxSelections', label: __('Maximum selections'), kind: 'number', section: 'validation', min: 0, types: ['multi_choice'] },
-    { path: 'validation.maxBytes', label: __('Maximum bytes per file (blank = 10 MiB)'), kind: 'number', section: 'validation', min: 1, max: 52428800, types: ['file_upload'] },
-    { path: 'validation.mimeTypes', label: __('Allowed file types (comma separated)'), kind: 'list', section: 'validation', types: ['file_upload'] },
+    { path: 'validation.maxBytes', label: __('Maximum file size in bytes (up to 5 MiB)'), kind: 'number', section: 'validation', min: 1, max: 5242880, types: ['file_upload'] },
+    { path: 'validation.mimeTypes', label: __('Allowed types (image/png, image/jpeg, application/pdf)'), kind: 'list', section: 'validation', types: ['file_upload'] },
 
     { path: 'hiddenByDefault', label: __('Hidden until a rule shows it'), kind: 'toggle', section: 'advanced', types: 'all', fallback: false },
     { path: 'settings.autocomplete', label: __('Autocomplete'), kind: 'text', section: 'advanced', types: 'input', help: () => __('A browser autocomplete token, such as name, email or tel.') },

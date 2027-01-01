@@ -45,6 +45,10 @@ final class SchemaValidator {
 				$this->checkCondition( $step['showIf'], $schema, $path . '/showIf', $errors );
 			}
 			$v = $step['validation'] ?? array();
+			if ( 'file_upload' === $step['type'] && ( isset( $step['defaultValue'] ) || ( $v['maxBytes'] ?? 0 ) > \ChatFlow\Laravel\Submissions\Uploads::MAX_BYTES
+				|| array_diff( $v['mimeTypes'] ?? array(), array( 'image/png', 'image/jpeg', 'application/pdf' ) ) ) ) {
+				$errors[] = $this->error( $path . '/validation', 'invalid_upload', 'Use PNG, JPEG or PDF up to 5 MiB without a default file.' );
+			}
 			if ( in_array( $step['type'], array( 'rating', 'scale', 'nps' ), true ) && ( isset( $v['min'] ) || isset( $v['max'] ) || isset( $v['step'] ) ) ) {
 				$errors[] = $this->error( $path . '/validation', 'unsupported_validation', 'Score fields use a fixed numeric range.' );
 			}

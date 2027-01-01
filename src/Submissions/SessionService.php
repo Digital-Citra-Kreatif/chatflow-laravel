@@ -142,6 +142,11 @@ final class SessionService {
 				$replay = $this->replay( $form, $prefill, $context, 'partial' );
 				if ( Error::is( $replay ) ) {
 					return $replay; }
+				foreach ( $form->schema()['steps'] as $step ) {
+					if ( 'file_upload' === $step['type'] && isset( $replay['answers'][ $step['key'] ] ) ) {
+						return Database::error( 'cff_upload_owner', 'Uploads cannot be prefilled.', 422 );
+					}
+				}
 				$context['_answers']    = $replay['answers'];
 				$context['_startScope'] = Idempotency::scopeHash( 'start:' . hash( 'sha256', $token ) );
 				if ( null !== $claims ) {
@@ -332,9 +337,6 @@ final class SessionService {
 					$replay = $this->replay( $form, $answers, $context, 'submit' === $operation ? 'complete' : 'partial' );
 					if ( Error::is( $replay ) ) {
 						return $replay; }
-					$upload_error = $this->uploadAnswers( $form, $replay['answers'] );
-					if ( $upload_error ) {
-						return $upload_error; }
 					$timings = $this->timings( $body['stepTimings'] ?? array(), $replay['visited'] );
 					if ( Error::is( $timings ) ) {
 						return $timings; }
@@ -378,6 +380,13 @@ final class SessionService {
 							$this->lifecycle( 'submission_partial_saved', $submission, $form );
 						}
 						$response = $this->envelope( array_merge( $row, array( 'revision' => $revision ) ), $form, $replay );
+					}
+				}
+				if ( in_array( 'file_upload', array_column( $form->schema()['steps'], 'type' ), true ) ) {
+					$claim = 'submit' === $operation && ! $reasons ? $submission->id() : null;
+					$error = Uploads::sync( $form, $row, $replay['answers'] ?? array(), $claim, 'patch' !== $operation );
+					if ( $error ) {
+						return $error;
 					}
 				}
 				$changes['revision'] = $revision;
@@ -492,9 +501,8 @@ final class SessionService {
 	 * @param array<string,mixed> $row
 	 * @return array<string,mixed>|Error */
 	private function storedReplay( array $row, Form $form ): array|Error {
-		$submission = $row['submission_id'] ? $this->submissions->get( (int) $row['submission_id'] ) : null;
-		$context    = CookieSources::context( $form->schema(), Database::decode( $row['context'] ) );
-		return $this->replay( $form, Experiments::inputs( $submission?->answers() ?? $context['_answers'] ?? array(), $form->schema() ), $context, 'partial' );
+		$context = CookieSources::context( $form->schema(), Database::decode( $row['context'] ) );
+		return $this->replay( $form, Experiments::inputs( $context['_answers'] ?? $this->submissions->get( (int) $row['submission_id'] )?->answers() ?? array(), $form->schema() ), $context, 'partial' );
 	}
 
 	/**
@@ -516,16 +524,22 @@ final class SessionService {
 		return $issues || $replay['discardedKeys'] ? Database::error( 'cff_validation_failed', 'Please check your answers.', 422, array( 'errors' => $issues ) ) : $replay;
 	}
 
-	/**
-	 * Uploads are not available in this version, so no answer can reference an owned upload.
-	 *
-	 * @param array<string,mixed> $answers */
-	private function uploadAnswers( Form $form, array $answers ): ?Error {
-		foreach ( $form->schema()['steps'] as $step ) {
-			if ( 'file_upload' === $step['type'] && null !== ( $answers[ $step['key'] ] ?? null ) ) {
-				return Database::error( 'cff_upload_owner', 'Select an owned upload.', 422 ); }
+	public function upload( string $id, string $token, string $field, \Illuminate\Http\UploadedFile $file ): array|Error {
+		$ip = ( new IpResolver() )->resolve( $this->server, Settings::get()['proxy'] );
+		$limiter = new RateLimiter();
+		if ( ! $limiter->consume( 'uploads:' . IpResolver::network( $ip ), 30, 600 )
+			|| ! $limiter->consume( 'uploads-session:' . hash( 'sha256', $id . $token ), 12, 600 ) ) {
+			return Database::error( 'cff_upload_limit', 'Please wait before uploading again.', 429 );
 		}
-		return null;
+		$uuid = (string) Str::uuid();
+		return Database::transaction( function () use ( $id, $token, $field, $file, $uuid ) {
+			$row = $this->authenticate( $id, $token );
+			if ( Error::is( $row ) ) {
+				return $row;
+			}
+			$form = $this->snapshot( $row );
+			return Error::is( $form ) ? $form : Uploads::store( $row, $form, $field, $file, $uuid );
+		} );
 	}
 
 	/**
@@ -569,6 +583,11 @@ final class SessionService {
 	 * @param array<string,mixed> $meta
 	 * @return array<string,mixed> */
 	private function data( Form $form, array $replay, array $meta ): array {
+		foreach ( $form->schema()['steps'] as $step ) {
+			if ( 'file_upload' === $step['type'] ) {
+				unset( $replay['answers'][ $step['key'] ] );
+			}
+		}
 		$data = array(
 			'form_id'         => $form->id(),
 			'form_version'    => $form->version(),

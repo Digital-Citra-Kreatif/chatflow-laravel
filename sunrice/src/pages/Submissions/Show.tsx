@@ -15,6 +15,7 @@ import { answerText, formatDateTime, formatDuration, formatPercent, optionLabels
 import { __, sprintf } from '@/lib/i18n';
 import { statusTone } from '@/lib/status';
 import { urls, usePageTab } from '@/lib/urls';
+import { downloadUpload, uploadIds } from '@chatflow/submissions/downloads';
 import { visitorDetails } from '@/lib/visitorDetails';
 
 interface Activity {
@@ -162,7 +163,12 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
                     : Object.entries(detail.answers).map(([key, value]) => [key, key, value, undefined] as const)).map(([key, question, answer, options]) => (
                     <div key={key} className="cf:grid cf:gap-1 cf:py-3 cf:sm:grid-cols-[minmax(0,14rem)_1fr] cf:sm:gap-4">
                       <dt className="cf:text-sm cf:text-muted-foreground">{question}</dt>
-                      <dd className="cf:whitespace-pre-wrap cf:break-words">{answerText(answer, displayValue, options) || '—'}</dd>
+                      <dd className="cf:whitespace-pre-wrap cf:break-words">{steps.some(step => step.id === key && step.type === 'file_upload')
+                        ? uploadIds(answer).map(id => <Button key={id} variant="outline" disabled={busy} onClick={async () => {
+                          setBusy(true);
+                          try { await downloadUpload(api, id); } catch (error) { toast.error(errorMessage(error)); } finally { setBusy(false); }
+                        }}>{__('Download attached file')}</Button>)
+                        : answerText(answer, displayValue, options) || '—'}</dd>
                     </div>
                   ))}
                   {!Object.keys(detail.answers).length && <p className="cf:py-3 cf:text-muted-foreground">{__('No answers yet.')}</p>}
@@ -187,7 +193,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
                         ))}
                         {Object.prototype.hasOwnProperty.call(detail.answers, step.key) && (
                           <p className="cf:max-w-[80%] cf:self-end cf:rounded-lg cf:bg-primary cf:px-3 cf:py-2 cf:text-sm cf:text-primary-foreground">
-                            {answerText(detail.answers[step.key], displayValue, optionLabels(step)) || __('Skipped')}
+                            {step.type === 'file_upload' ? __('File upload') : answerText(detail.answers[step.key], displayValue, optionLabels(step)) || __('Skipped')}
                           </p>
                         )}
                       </li>

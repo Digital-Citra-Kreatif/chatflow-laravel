@@ -86,6 +86,8 @@ return [
 	'address_city'       => 'City',
 	'address_postcode'   => 'Postal code',
 	'address_country'    => 'Country',
+	'keepFile'           => 'Keep file',
+	'removeFile'         => 'Remove file',
 	'uploading'          => 'Uploading…',
 	'uploadFailed'       => 'Upload failed. Check file type and size, then try again.',
 	'uploadSaved'        => 'Uploaded file',

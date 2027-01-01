@@ -272,7 +272,7 @@ export function Detail({
                     <dt>
                       {step.label || step.key}
                     </dt>
-                    <dd>{displayValue(detail.answers[step.key]) || '—'}
+                    <dd>{step.type !== 'file_upload' && (displayValue(detail.answers[step.key]) || '—')}
                       {step.type === 'file_upload' && can(api.config, 'view_submissions') && uploadIds(detail.answers[step.key]).map(uuid => <Button key={uuid} disabled={busy} onClick={async () => { setBusy(true); try { await downloadUpload(api, uuid); } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); } }}>{__('Download attached file', 'chatflow-forms')}</Button>)}
                     </dd>
                   </Fragment>
@@ -295,7 +295,7 @@ export function Detail({
                     </div>
                     {Object.prototype.hasOwnProperty.call(detail.answers, step.key) && (
                       <div className="cff-answer">
-                        {displayValue(detail.answers[step.key]) || __('Skipped', 'chatflow-forms')}
+                        {step.type === 'file_upload' ? __('File upload', 'chatflow-forms') : displayValue(detail.answers[step.key]) || __('Skipped', 'chatflow-forms')}
                       </div>
                     )}
                   </li>

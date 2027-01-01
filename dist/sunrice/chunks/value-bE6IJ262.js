@@ -1,4 +1,4 @@
-import { c as d } from "./urls-QVWi-iX9.js";
+import { c as d } from "./urls-Sb2ngYKS.js";
 const y = {
   name: "copy",
   size: 24,

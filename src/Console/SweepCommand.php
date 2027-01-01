@@ -36,6 +36,7 @@ final class SweepCommand extends Command {
 		$pruned    = $this->prune();
 		$sessions  = $this->purgeOrphanSessions();
 		( new Export() )->expire();
+		\ChatFlow\Laravel\Submissions\Uploads::sweep();
 		$this->info( "Abandoned {$abandoned} submission(s); deleted {$retained} submission(s) past retention; pruned {$pruned} expired row(s) and {$sessions} orphan session(s)." );
 		return self::SUCCESS;
 	}
@@ -66,6 +67,7 @@ final class SweepCommand extends Command {
 								'closed_at' => Database::now(),
 							)
 						);
+						\ChatFlow\Laravel\Submissions\Uploads::discard( Database::query( 'uploads' )->where( 'session_uuid', $row->public_id )->whereNull( 'submission_id' ) );
 						$submission = $row->submission_id ? $submissions->get( (int) $row->submission_id ) : null;
 						if ( ! $submission || 'partial' !== $submission->status() ) {
 							return null; }

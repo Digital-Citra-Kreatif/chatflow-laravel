@@ -1,4 +1,4 @@
-import { _ as i } from "./urls-QVWi-iX9.js";
+import { _ as i } from "./urls-Sb2ngYKS.js";
 function n(t) {
   const e = structuredClone(t.settings);
   return Array.isArray(e.purpose?.choices) && (e.purpose.choices = e.purpose.choices.map((s) => ({ ...s, formId: 0 }))), e.integrations?.webhooks && (e.integrations.webhooks = e.integrations.webhooks.map((s) => ({

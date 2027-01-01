@@ -26,7 +26,9 @@ final class PublicBoundary {
 
 	private function reject( Request $request ): ?Response {
 		$length = (int) $request->server( 'CONTENT_LENGTH', 0 );
-		if ( $length > self::MAX_BODY || strlen( (string) $request->getContent() ) > self::MAX_BODY ) {
+		$limit = $request->routeIs( 'chatflow.api.sessions.uploads' ) && \ChatFlow\Laravel\Submissions\Uploads::enabled()
+			? \ChatFlow\Laravel\Submissions\Uploads::MAX_BYTES + 65536 : self::MAX_BODY;
+		if ( $length > $limit || strlen( (string) $request->getContent() ) > $limit ) {
 			return ChatFlowServiceProvider::respond( Database::error( 'cff_request_too_large', 'Request too large.', 413 ) );
 		}
 		foreach ( $request->query->keys() as $key ) {

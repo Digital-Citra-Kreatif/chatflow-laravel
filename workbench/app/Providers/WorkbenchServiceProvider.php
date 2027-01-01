@@ -14,6 +14,7 @@ use Workbench\App\Models\User;
 /** The host-app glue the browser tests need: a one-click login as a panel super admin. */
 final class WorkbenchServiceProvider extends ServiceProvider {
 	public function boot(): void {
+		config( array( 'chatflow.uploads.enabled' => true ) );
 		require_once __DIR__ . '/../spam-clock.php';
 
 		// Test-only: Turnstile with made-up keys and a stand-in for Cloudflare that accepts "good-token".

@@ -9,8 +9,8 @@ import type { Step } from '../../../resources/js/runtime/types';
 
 it.each([
   [1, '1 B'], [1023, '1023 B'], [1024, '1 KB'], [1536, '1.5 KB'],
-  [1048575, '1024 KB'], [1048576, '1 MB'], [1572864, '1.5 MB'],
-  [10485760, '10 MB'], [undefined, '10 MB'], [104857600, '50 MB'],
+  [1048575, '1024 KB'], [1048576, '1 MiB'], [1572864, '1.5 MiB'],
+  [10485760, '5 MiB'], [undefined, '5 MiB'], [104857600, '5 MiB'],
 ] as const)('keeps byte/unit boundaries, default and hard cap readable for %s', async (maxBytes, label) => {
   const host = document.createElement('div');
   const step: Step = { id: 'file', key: 'file', type: 'file_upload', label: 'File', messages: [], validation: maxBytes === undefined ? {} : { maxBytes } };

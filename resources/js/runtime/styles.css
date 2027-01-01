@@ -215,3 +215,9 @@ input[type=checkbox][aria-invalid=true]{outline:2px solid var(--cff-error);outli
 .launcher-root .chat .active form.custom-action{grid-template-columns:minmax(0,1fr)}
 .launcher-root .chat .active form.custom-action button{overflow-wrap:anywhere;white-space:normal}
 @media(forced-colors:active){.reply-bar:focus-within{outline:2px solid Highlight}}
+
+.active .attachment{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:start;max-width:100%}
+.active .attachment input{width:100%;max-width:100%;padding:8px}
+.active .attachment input::file-selector-button{font:inherit;border:none;border-radius:6px;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit;min-height:44px;padding:6px 12px;margin-inline-end:8px;cursor:pointer}
+.active .attachment [id^="limits-"]{font-size:14px}
+.active .attachment small{font:inherit}

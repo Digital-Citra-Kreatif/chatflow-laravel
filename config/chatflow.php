@@ -1,6 +1,7 @@
 <?php
 
 return [
+	'uploads' => [ 'enabled' => env( 'CHATFLOW_UPLOADS_ENABLED', false ) ],
 
 	/*
 	| Database table prefix for every ChatFlow table.
@@ -113,7 +114,7 @@ return [
 
 	/*
 	| Field types offered in the builder and accepted on publish.
-	| file_upload is not available in this version.
+	| file_upload also requires uploads.enabled.
 	*/
 	'field_types' => null, // null = all supported types
 

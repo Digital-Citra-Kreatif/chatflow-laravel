@@ -363,6 +363,7 @@ final class Repository {
 				if ( $form ) {
 					Database::afterCommit( static fn() => Hooks::action( 'submission_deleted', array( $submission, $form ) ) ); }
 				$sessions = Database::query( 'sessions' )->where( 'submission_id', $id )->get( array( 'id', 'public_id', 'context' ) );
+				Uploads::discard( Database::query( 'uploads' )->where( 'submission_id', $id )->orWhereIn( 'session_uuid', array_column( $sessions->all(), 'public_id' ) ) );
 				foreach ( $sessions as $session ) {
 					$context = Database::decode( $session->context );
 					if ( ! empty( $context['_startScope'] ) ) {
