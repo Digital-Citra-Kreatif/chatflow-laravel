@@ -210,9 +210,13 @@ test('launcher: the first reply sits near the bottom without a layout jump', asy
   await page.locator('[data-cff-placeholder]').click();
   const panel = page.locator('.launcher-panel');
   await expect(panel).toBeVisible();
+  const opening = (await panel.boundingBox())!;
+  // The loading panel grows upwards. Once the greeting appears, the action stays put.
+  const reply = panel.getByRole('button', { name: 'Send reply' });
+  await expect(reply).toBeVisible();
+  await expect(panel.getByPlaceholder('Your name')).toBeFocused();
   const first = (await panel.boundingBox())!;
-  // The welcome and input share the first frame.
-  await expect(page.locator('.active input:not([type=hidden])').first()).toBeVisible();
+  expect(Math.round(first.y + first.height)).toBe(Math.round(opening.y + opening.height));
   await page.waitForTimeout(500);
   const later = (await panel.boundingBox())!;
   const action = (await panel.locator('.active button[type=submit]').boundingBox())!;

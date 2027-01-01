@@ -224,3 +224,19 @@ describe('runtime polish regressions', () => {
     controller.dispose();
   });
 });
+
+describe('launcher reply bar', () => {
+  it('labels the send arrow and respects custom wording', async () => {
+    for (const custom of [false, true]) {
+      const step = custom ? { ...email, placeholder: 'Email kantor', settings: { buttonLabel: 'Simpan' } } : email;
+      const controller = new RuntimeController({ form: form([step]), mode: 'launcher', preview: true, locale: 'id' }, null);
+      await controller.initialize();
+      await act(() => render(<Chat key={String(custom)} controller={controller} />, host));
+      expect(host.querySelector('input')?.placeholder).toBe(custom ? 'Email kantor' : 'Alamat email Anda');
+      const action = host.querySelector('button[type=submit]')!;
+      if (custom) expect(action.textContent).toBe('Simpan');
+      else expect(action.getAttribute('aria-label')).toBe('Kirim jawaban');
+      controller.dispose();
+    }
+  });
+});

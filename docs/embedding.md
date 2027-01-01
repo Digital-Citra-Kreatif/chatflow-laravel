@@ -29,9 +29,13 @@ again on the same page to continue with the current draft. The page keeps the sa
 Minimizing adds no browser storage. After a reload, the form’s existing resume settings apply.
 Once an answer is recorded, **Start over** asks for confirmation before clearing it.
 
+The corner panel grows upward from the reply bar, then scrolls within the panel. Ordinary text and
+email questions use a send arrow. An explicit button label takes priority, and a review step keeps
+its Submit button. Visitors can select a previous answer to edit it.
+
 Enter sends a text answer. Shift+Enter adds a line in a longer answer. The chat confirms a successful
 submission alongside any configured ending message. Customize the new labels with the
-`minimizeChat` and `submitted` runtime translations.
+`minimizeChat`, `submitted`, `sendAnswer`, `replyHint`, `messageHint` and `emailHint` runtime translations.
 
 ## Options
 
