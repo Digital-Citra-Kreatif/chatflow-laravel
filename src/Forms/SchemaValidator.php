@@ -1,6 +1,7 @@
 <?php
 namespace ChatFlow\Laravel\Forms;
 
+use ChatFlow\Laravel\Submissions\Uploads;
 use Opis\JsonSchema\Validator;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
@@ -45,7 +46,7 @@ final class SchemaValidator {
 				$this->checkCondition( $step['showIf'], $schema, $path . '/showIf', $errors );
 			}
 			$v = $step['validation'] ?? array();
-			if ( 'file_upload' === $step['type'] && ( isset( $step['defaultValue'] ) || ( $v['maxBytes'] ?? 0 ) > \ChatFlow\Laravel\Submissions\Uploads::MAX_BYTES
+			if ( 'file_upload' === $step['type'] && ( isset( $step['defaultValue'] ) || ( $v['maxBytes'] ?? 0 ) > Uploads::MAX_BYTES
 				|| array_diff( $v['mimeTypes'] ?? array(), array( 'image/png', 'image/jpeg', 'application/pdf' ) ) ) ) {
 				$errors[] = $this->error( $path . '/validation', 'invalid_upload', 'Use PNG, JPEG or PDF up to 5 MiB without a default file.' );
 			}
@@ -122,7 +123,12 @@ final class SchemaValidator {
 		if ( $errors ) {
 			return $errors;
 		}
+		$uploads = 0;
 		foreach ( $schema['steps'] as $index => $step ) {
+			if ( 'file_upload' === $step['type'] && ++$uploads > Uploads::MAX_FIELDS ) {
+				$errors[] = $this->error( '/steps/' . $index . '/type', 'upload_limit', (string) __( 'chatflow::admin.upload_limit', array( 'max' => Uploads::MAX_FIELDS ) ) );
+				break;
+			}
 			if ( ! in_array( $step['type'], $enabled_types, true ) ) {
 				$errors[] = $this->error( '/steps/' . $index . '/type', 'unsupported_type', 'This known field type is not enabled in this release.' );
 			}

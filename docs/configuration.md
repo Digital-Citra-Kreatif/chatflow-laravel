@@ -80,10 +80,16 @@ offset, root reference, end marker and common active content markers. These chec
 that a document is safe to open. Treat downloads as untrusted.
 
 The upload endpoint uses the active session's request token. Each ten-minute window allows 30 attempts
-per network and 12 per session credential. A session can stage six files including pending replacements.
+per network and 12 per session credential. A published form may contain up to six file questions,
+including optional and conditional questions. Each question can hold one saved file and one
+pending replacement. The previous file survives until the replacement answer commits.
+A delayed or retried save of earlier answers leaves newly staged files alone.
 An unsaved file expires after one hour or at session expiry, whichever comes first. Saving an answer
 keeps the file through the session. Replacing or removing it discards the old file once the change commits.
-Restart, abandonment, spam, permanent deletion and retention remove associated files. The sweep retries
+Restart, abandonment, spam, permanent deletion and retention remove associated files. Marking a submission
+as spam or abandoned closes its session and permanently removes its files after commit, even if the
+submission is later restored. Moving a completed submission to trash keeps its files until permanent
+deletion or retention. Restoring it makes them available again. The sweep retries
 cleanup and removes orphaned files, even after uploads are disabled.
 
 Only completed submissions expose a download in the inbox, behind `chatflow.view-submissions`.

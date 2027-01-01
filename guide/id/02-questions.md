@@ -55,7 +55,8 @@ Jika Anda menghapus formulir tujuan, ganti tujuan tersebut di pertanyaan pembuka
 | **Isian tersembunyi** | Nilai yang tidak dilihat pengunjung, misalnya nama kampanye dari alamat halaman. |
 | **Ringkasan** | Semua jawaban sejauh ini, untuk diperiksa sebelum lanjut. |
 
-Jika situs Anda mengaktifkan **Unggah file**, pengunjung bisa melampirkan satu PNG, JPEG, atau PDF
+Jika situs Anda mengaktifkan **Unggah file**, Anda bisa menambahkan hingga enam pertanyaan untuk
+mengunggah file per formulir. Untuk setiap pertanyaan, pengunjung bisa melampirkan satu PNG, JPEG, atau PDF
 hingga 5 MiB. Batas di server Anda mungkin lebih kecil. Matikan **Wajib** agar pengunjung bisa
 melewati pertanyaan ini. Mereka bisa mengedit jawaban untuk mengganti atau menghapus file.
 Buka kiriman yang sudah selesai dan pilih **Unduh lampiran**. Lampiran tidak disertakan dalam email maupun hasil ekspor.

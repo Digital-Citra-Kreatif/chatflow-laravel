@@ -13,6 +13,10 @@
 | Abandoned | They stopped; nothing happened for 30 days. |
 | Spam | It looked like a bot, or you marked it. [More](08-privacy-spam.md) |
 
+Marking a submission as **Spam** or **Abandoned** permanently deletes its attachments.
+To keep the files for a possible restore, move the completed submission to the trash instead.
+Permanent deletion and retention rules still apply.
+
 A partial chat can still be a customer: if they left an email address, you can write to them.
 
 ## Find something

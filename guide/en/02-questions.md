@@ -52,7 +52,8 @@ If you remove a destination, replace it in the opening question and publish agai
 | **Hidden field** | A value visitors don't see, such as the campaign in the page's address. |
 | **Summary** | All answers so far, to check before going on. |
 
-When your site enables **File upload**, visitors can attach one PNG, JPEG or PDF up to 5 MiB.
+When your site enables **File upload**, you can add up to six file questions per form.
+Visitors can attach one PNG, JPEG or PDF up to 5 MiB per question.
 Your server may set a lower limit. Leave **Required** off to let visitors skip the question.
 They can edit the answer to replace or remove the file. Open a completed submission and choose
 **Download attached file**. Files stay out of emails and exports.

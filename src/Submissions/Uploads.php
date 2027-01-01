@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /** Only the authenticated session and completed inbox detail ever receive upload IDs. */
 final class Uploads {
+	public const MAX_FIELDS = 6;
 	public const MAX_BYTES = 5242880;
 	private const TYPES = array( 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'pdf' => 'application/pdf' );
 
@@ -82,7 +83,8 @@ final class Uploads {
 		}
 		$saved = Database::decode( $session['context'] )['_answers'][ $step['key'] ] ?? '';
 		self::discard( self::pending( $session )->where( 'field_id', $field )->where( 'uuid', '!=', $saved ?: $uuid ) );
-		if ( self::pending( $session )->count() >= 6 ) {
+		// Each question can have a saved answer and one replacement awaiting its PATCH.
+		if ( self::pending( $session )->count() >= 2 * self::MAX_FIELDS ) {
 			return Database::error( 'cff_upload_limit', 'Upload limit reached.', 429 );
 		}
 		Database::query( 'uploads' )->insert( array(
@@ -97,9 +99,18 @@ final class Uploads {
 
 	/** Validate the entire replay and claim only on a clean submit, in the submission transaction. */
 	public static function sync( Form $form, array $session, array $answers, ?int $submission, bool $close ): ?Error {
+		$previous = Database::decode( $session['context'] )['_answers'] ?? array();
+		$removed = array();
 		$keep = array();
 		foreach ( $form->schema()['steps'] as $step ) {
-			if ( 'file_upload' !== $step['type'] || ! isset( $answers[ $step['key'] ] ) ) {
+			if ( 'file_upload' !== $step['type'] ) {
+				continue;
+			}
+			$old = $previous[ $step['key'] ] ?? null;
+			if ( $old && $old !== ( $answers[ $step['key'] ] ?? null ) ) {
+				$removed[] = $old;
+			}
+			if ( ! isset( $answers[ $step['key'] ] ) ) {
 				continue;
 			}
 			$id = $answers[ $step['key'] ];
@@ -116,8 +127,17 @@ final class Uploads {
 				'expires_at' => $submission ? null : $session['expires_at'],
 			) );
 		}
-		self::discard( self::pending( $session )->whereNotIn( 'uuid', $close ? array() : $keep ) );
+		// An earlier PATCH can arrive after a newer file has been staged.
+		if ( $close ) {
+			self::discard( self::pending( $session ) );
+		} elseif ( $removed ) {
+			self::discard( self::pending( $session )->whereIn( 'uuid', $removed ) );
+		}
 		return null;
+	}
+
+	public static function discardSubmission( int $id, array $sessions ): void {
+		self::discard( Database::query( 'uploads' )->where( 'submission_id', $id )->orWhereIn( 'session_uuid', $sessions ) );
 	}
 
 	/** Mark unavailable now. A failed unlink remains eligible for the next sweep. */

@@ -6,7 +6,10 @@ What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#
 
 - Both builders now offer [private file uploads](docs/configuration.md#private-file-uploads) when enabled.
   Visitors can attach a PNG, JPEG or PDF to a direct or routed chat. Inbox readers can download
-  the file after submission. Run `php artisan migrate`, republish `chatflow-assets` with `--force`
+  the file after submission. Each form supports six file questions with room to replace each file.
+  Retrying an earlier save preserves new uploads. Marking a submission as spam or abandoned
+  permanently removes attachments. Moving it to trash keeps them available for restoration.
+  Run `php artisan migrate`, republish `chatflow-assets` with `--force`
   and run `php artisan sunrice:assets` for the panel. Uploads default to off.
 
 ## 0.4.1 (2027-01-01)

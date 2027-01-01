@@ -1,14 +1,19 @@
 <?php
 namespace ChatFlow\Laravel\Tests\Api;
 
+use ChatFlow\Laravel\Forms\Form;
+use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Submissions\Uploads;
 use ChatFlow\Laravel\Support\Database;
+use ChatFlow\Laravel\Support\Error;
 use ChatFlow\Laravel\Tests\TestCase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class UploadsTest extends TestCase {
 	use VisitorApi { schema as baseSchema; }
@@ -36,6 +41,147 @@ final class UploadsTest extends TestCase {
 		return $this->post( self::API . 'sessions/' . $session['sessionId'] . '/uploads',
 			array( 'fieldId' => $field, 'file' => $file ?? UploadedFile::fake()->image( 'private.png' ) ),
 			array( 'X-CFF-Request-Token' => $session['requestToken'] ) );
+	}
+
+	private function saveAnswers( array $session, array $answers, ?string $key = null ): TestResponse {
+		return $this->mutate( 'PATCH', $session, array( 'version' => 1, 'revision' => $session['revision'], 'answers' => $answers ), $key );
+	}
+
+	public function test_retry_of_earlier_text_patch_preserves_new_upload(): void {
+		$session = $this->start( $this->form() )->json();
+		$key = (string) Str::uuid();
+		$answers = array( 'name' => 'Test' );
+		$broken = true;
+		DB::beforeExecuting( static function ( string $query ) use ( &$broken ): void {
+			if ( $broken && str_contains( $query, Database::table( 'submissions' ) ) ) {
+				throw new \RuntimeException( 'Simulated failed text save' );
+			}
+		} );
+		$this->saveAnswers( $session, $answers, $key )->assertStatus( 500 );
+		$broken = false;
+		$file = $this->upload( $session )->assertCreated()->json( 'uploadId' );
+		$session = $this->saveAnswers( $session, $answers, $key )->assertOk()->json();
+		$answers['attachment'] = $file;
+		$session = $this->saveAnswers( $session, $answers )->assertOk()->json();
+		$this->submit( $session, $answers )->assertOk();
+	}
+
+	public function test_delayed_patch_keeps_saved_file_and_staged_replacement(): void {
+		$session = $this->start( $this->form() )->json();
+		$first = $this->upload( $session )->assertCreated()->json( 'uploadId' );
+		$answers = array( 'name' => 'Test', 'attachment' => $first );
+		$session = $this->saveAnswers( $session, $answers )->assertOk()->json();
+		$next = $this->upload( $session )->assertCreated()->json( 'uploadId' );
+		$answers['name'] = 'Edited';
+		$session = $this->saveAnswers( $session, $answers )->assertOk()->json();
+		$this->assertFileExists( storage_path( 'chatflow-private/' . $first ) );
+		$this->assertFileExists( storage_path( 'chatflow-private/' . $next ) );
+		$answers['attachment'] = $next;
+		$this->saveAnswers( $session, $answers )->assertOk();
+		$this->assertFileDoesNotExist( storage_path( 'chatflow-private/' . $first ) );
+	}
+
+	public static function cleanupCases(): iterable {
+		foreach ( array( 'spam', 'abandoned' ) as $status ) {
+			yield $status . ' claimed' => array( $status, true );
+			yield $status . ' linked' => array( $status, false );
+		}
+	}
+
+	#[DataProvider( 'cleanupCases' )]
+	public function test_manual_cleanup_respects_transaction_and_restore( string $status, bool $claimed ): void {
+		$session = $this->start( $this->form() )->json();
+		$file = $this->upload( $session )->assertCreated()->json( 'uploadId' );
+		$answers = array( 'name' => 'Test', 'attachment' => $file );
+		$files = array( $file );
+		if ( $claimed ) {
+			$this->submit( $session, $answers )->assertOk();
+		} else {
+			$session = $this->saveAnswers( $session, $answers )->assertOk()->json();
+			$files[] = $this->upload( $session )->assertCreated()->json( 'uploadId' );
+		}
+		$id = Database::query( 'submissions' )->sole()->id;
+		$repo = new Repository();
+		DB::beginTransaction();
+		try {
+			$repo->update( $id, array( 'status' => $status ) );
+			$this->assertSame( count( $files ), Database::query( 'uploads' )->whereNull( 'submission_id' )->where( 'expires_at', '<=', Database::now() )->count() );
+			foreach ( $files as $uuid ) {
+				$this->assertFileExists( storage_path( 'chatflow-private/' . $uuid ) );
+			}
+		} finally {
+			DB::rollBack();
+		}
+		Uploads::sweep();
+		$this->assertSame( $claimed ? 'completed' : 'partial', $repo->get( $id )->status() );
+		$this->assertSame( count( $files ), Database::query( 'uploads' )->count() );
+		foreach ( $files as $uuid ) {
+			$this->assertFileExists( storage_path( 'chatflow-private/' . $uuid ) );
+		}
+		$repo->update( $id, array( 'status' => $status ) );
+		$this->assertSame( 'closed', Database::query( 'sessions' )->sole()->status );
+		foreach ( $files as $uuid ) {
+			$this->assertFileDoesNotExist( storage_path( 'chatflow-private/' . $uuid ) );
+		}
+		$repo->update( $id, array( 'status' => 'restore' ) );
+		Uploads::sweep();
+		$this->assertSame( 0, Database::query( 'uploads' )->count() );
+		Gate::define( 'chatflow.view-submissions', static fn() => true );
+		$this->actingAs( $this->user( 1 ) )->getJson( '/chatflow/admin/api/admin/uploads/' . $file )->assertNotFound();
+	}
+
+	public function test_trash_and_restore_keep_claimed_file(): void {
+		$session = $this->start( $this->form() )->json();
+		$file = $this->upload( $session )->assertCreated()->json( 'uploadId' );
+		$this->submit( $session, array( 'name' => 'Test', 'attachment' => $file ) )->assertOk();
+		$id = Database::query( 'submissions' )->sole()->id;
+		$repo = new Repository();
+		$repo->update( $id, array( 'status' => 'trash' ) );
+		Uploads::sweep();
+		Gate::define( 'chatflow.view-submissions', static fn() => true );
+		$url = '/chatflow/admin/api/admin/uploads/' . $file;
+		$this->actingAs( $this->user( 1 ) )->getJson( $url )->assertNotFound();
+		$repo->update( $id, array( 'status' => 'restore' ) );
+		$this->getJson( $url )->assertOk()->assertDownload( 'attachment.png' );
+	}
+
+	private function publishFiles( int $count ): Form|Error {
+		$schema = self::schema();
+		$file = array_pop( $schema['steps'] );
+		foreach ( range( 1, $count ) as $i ) {
+			$schema['steps'][] = array_merge( $file, array( 'id' => 'file' . $i, 'key' => 'upload' . $i, 'required' => true ) );
+		}
+		$forms = new FormRepository();
+		$draft = $forms->create( 'Attachments', $schema, array( 'spam' => array( 'minSeconds' => 0 ) ) );
+		$this->assertInstanceOf( Form::class, $draft );
+		return $forms->publish( $draft->id(), $draft->draftRevision() );
+	}
+
+	public function test_seven_upload_steps_cannot_publish(): void {
+		$result = $this->publishFiles( 7 );
+		$this->assertInstanceOf( Error::class, $result );
+		$this->assertContains( 'upload_limit', array_column( $result->data()['errors'], 'code' ) );
+	}
+
+	public function test_six_required_files_can_be_saved_replaced_and_submitted(): void {
+		$session = $this->start( $this->publishFiles( 6 ) )->json();
+		$answers = array( 'name' => 'Test' );
+		foreach ( range( 1, 6 ) as $i ) {
+			$answers[ 'upload' . $i ] = $this->upload( $session, null, 'file' . $i )->assertCreated()->json( 'uploadId' );
+			$session = $this->saveAnswers( $session, $answers )->assertOk()->json();
+		}
+		$old = array();
+		foreach ( range( 1, 6 ) as $i ) {
+			$old[] = $answers[ 'upload' . $i ];
+			$answers[ 'upload' . $i ] = $this->upload( $session, null, 'file' . $i )->assertCreated()->json( 'uploadId' );
+		}
+		$this->assertSame( 12, Database::query( 'uploads' )->count() );
+		$session = $this->saveAnswers( $session, $answers )->assertOk()->json();
+		foreach ( $old as $uuid ) {
+			$this->assertFileDoesNotExist( storage_path( 'chatflow-private/' . $uuid ) );
+		}
+		$this->submit( $session, $answers )->assertOk();
+		$this->assertSame( 6, Database::query( 'uploads' )->whereNotNull( 'submission_id' )->count() );
 	}
 
 	public function test_session_isolation_retry_and_private_download(): void {

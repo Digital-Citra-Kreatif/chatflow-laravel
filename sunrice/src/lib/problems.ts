@@ -105,7 +105,7 @@ function describe(form: FormDTO, issue: Issue, path: string, watch: string): str
     case 'unknown_ending': return __('Choose an ending.');
     case 'too_large': return __('The form is too large to save. Shorten its texts or remove questions.');
     // Already in the panel's language.
-    case 'invalid_purpose': case 'invalid_page': case 'too_many_pages': case 'no_pages': case 'invalid_button_link': case 'incomplete_button': return issue.message;
+    case 'upload_limit': case 'invalid_purpose': case 'invalid_page': case 'too_many_pages': case 'no_pages': case 'invalid_button_link': case 'incomplete_button': return issue.message;
     case 'invalid_power': if (path.endsWith('.settings.expression')) return __('Use numbers, + - * / and brackets, with answer.key for an earlier question that gives a number, and variable.key for a number variable.');
   }
   const limit = String(issue.limit);

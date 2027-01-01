@@ -31,6 +31,10 @@ describe('what a refused save says is wrong', () => {
     }
   });
 
+  it('shows the localized upload limit on the affected question', () => {
+    expect(one(issue('/steps/1/type', 'upload_limit'))).toMatchObject({ tab: 'build', stepId: 's2', text: 'As the server says it.' });
+  });
+
   it('finds the field, its tab and its name', () => {
     expect(one(issue('/appearance/radius', 'schema', { rule: 'maximum', limit: 32 }))).toMatchObject({ path: 'settings.appearance.radius', tab: 'design', where: 'Design · Corner radius (px)', text: 'Enter 32 or less.' });
     expect(one(issue('/steps/0/key', 'immutable'))).toMatchObject({ path: 'schema.steps.s1.key', tab: 'build', part: 'advanced', stepId: 's1', where: 'Questions · Your name · Field key' });
