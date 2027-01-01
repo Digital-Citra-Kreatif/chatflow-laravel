@@ -56,9 +56,11 @@ Sunrice panel; the standalone admin has the same features with a different layou
 
 [CHANGELOG.md](CHANGELOG.md) lists what changed, [CONTRIBUTING.md](CONTRIBUTING.md) how to build and test.
 
+[Private file uploads](docs/configuration.md#private-file-uploads) are optional and disabled by default.
+
 ## Not in this version
 
-File uploads, analytics dashboards, webhooks and other connectors, captchas other than Turnstile, XLSX export, and image uploads
+Analytics dashboards, webhooks and other connectors, captchas other than Turnstile, XLSX export, and image uploads
 (images are added by address).
 
 ## License

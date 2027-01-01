@@ -67,18 +67,18 @@ final class SessionController extends Controller {
 		);
 	}
 
-	/** POST sessions/{uuid}/uploads. Uploads are not available in this version. */
+	/** POST sessions/{uuid}/uploads. */
 	public function upload( Request $request, string $uuid ): Response {
 		return $this->guarded(
 			function () use ( $request, $uuid ): Response {
 				$cross = $this->crossSite( $request );
 				if ( $cross ) {
 					return $this->respond( $cross ); }
-				if ( ! $request->hasFile( 'file' ) || ! is_string( $request->input( 'fieldId' ) ) ) {
+				if ( ! ( $request->file( 'file' ) instanceof \Illuminate\Http\UploadedFile ) || count( $request->allFiles() ) !== 1 || ! is_string( $request->input( 'fieldId' ) ) ) {
 					return $this->respond( Database::error( 'cff_upload_invalid', 'Select an upload field and file.', 422 ) ); }
-				$sessions = $this->sessions( $request );
-				$row      = Database::transaction( fn() => $sessions->authenticate( $uuid, $this->header( $request, 'X-CFF-Request-Token' ) ) );
-				return $this->respond( Error::is( $row ) ? $row : Database::error( 'cff_upload_field', 'Select a configured upload field.', 422 ) );
+				return $this->respond( $this->sessions( $request )->upload(
+					$uuid, $this->header( $request, 'X-CFF-Request-Token' ), $request->input( 'fieldId' ), $request->file( 'file' )
+				), 201 );
 			}
 		);
 	}

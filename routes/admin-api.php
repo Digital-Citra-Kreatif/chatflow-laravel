@@ -36,6 +36,7 @@ Route::post( 'notifications/preview', array( NotificationsController::class, 'pr
 Route::post( 'notifications/test', array( NotificationsController::class, 'test' ) )->middleware( $manage )->name( 'notifications.test' );
 Route::get( 'notifications/summary', array( NotificationsController::class, 'summary' ) )->middleware( $view )->name( 'notifications.summary' );
 
+Route::get( 'uploads/{uuid}', array( SubmissionsController::class, 'attachment' ) )->whereUuid( 'uuid' )->middleware( $view )->name( 'uploads.download' );
 Route::get( 'submissions', array( SubmissionsController::class, 'index' ) )->middleware( $view )->name( 'submissions.index' );
 Route::post( 'submissions/bulk', array( SubmissionsController::class, 'bulk' ) )->middleware( $edit )->name( 'submissions.bulk' );
 Route::post( 'submissions/export', array( SubmissionsController::class, 'export' ) )->middleware( $export )->name( 'submissions.export' );

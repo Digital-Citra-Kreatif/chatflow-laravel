@@ -66,7 +66,7 @@ final class Config {
 			'tools'         => false,
 			'features'      => array(
 				'fieldTypes'    => $types,
-				'uploads'       => false,
+				'uploads'       => in_array( 'file_upload', $types, true ),
 				'xlsx'          => false,
 				'ai'            => false,
 				'pageTargeting' => false,

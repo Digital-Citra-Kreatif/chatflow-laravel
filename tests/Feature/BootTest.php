@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 final class BootTest extends TestCase {
 	public function test_migrations_create_every_table(): void {
-		foreach ( array( 'forms', 'form_versions', 'submissions', 'submission_values', 'submission_notes', 'sessions', 'requests', 'rate_limits', 'deliveries', 'stats_daily', 'exports' ) as $name ) {
+		foreach ( array( 'forms', 'form_versions', 'submissions', 'submission_values', 'submission_notes', 'sessions', 'requests', 'rate_limits', 'deliveries', 'stats_daily', 'exports', 'uploads' ) as $name ) {
 			$this->assertTrue( Schema::hasTable( Database::table( $name ) ), $name );
 		}
 	}

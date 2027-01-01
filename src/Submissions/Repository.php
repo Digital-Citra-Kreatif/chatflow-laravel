@@ -310,13 +310,19 @@ final class Repository {
 						)
 					);
 				}
-				if ( isset( $changes['status'] ) && in_array( $changes['status'], $parked, true ) ) {
-					Database::query( 'sessions' )->where( 'submission_id', $id )->update(
+				$status = $changes['status'] ?? null;
+				if ( in_array( $status, array( 'trash', 'spam', 'abandoned' ), true ) ) {
+					$sessions = Database::query( 'sessions' )->where( 'submission_id', $id );
+					$sessions->update(
 						array(
 							'status'    => 'closed',
 							'closed_at' => Database::now(),
 						)
-					); }
+					);
+					if ( 'trash' !== $status ) {
+						Uploads::discardSubmission( $id, $sessions->pluck( 'public_id' )->all() );
+					}
+				}
 				return $this->get( $id );
 			}
 		);
@@ -363,6 +369,7 @@ final class Repository {
 				if ( $form ) {
 					Database::afterCommit( static fn() => Hooks::action( 'submission_deleted', array( $submission, $form ) ) ); }
 				$sessions = Database::query( 'sessions' )->where( 'submission_id', $id )->get( array( 'id', 'public_id', 'context' ) );
+				Uploads::discardSubmission( $id, $sessions->pluck( 'public_id' )->all() );
 				foreach ( $sessions as $session ) {
 					$context = Database::decode( $session->context );
 					if ( ! empty( $context['_startScope'] ) ) {

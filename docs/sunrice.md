@@ -27,7 +27,7 @@ submission in emails (`{{admin_link}}`) then opens the panel.
 | --- | --- |
 | `chatflow.manage-forms` | Forms, the builder, templates, publishing |
 | `chatflow.view-submissions` | The inbox, submission details, the dashboard tiles |
-| `chatflow.edit-submissions` | Status, read, star, notes, sending emails again |
+| `chatflow.edit-submissions` | Status, read, star, notes, sending emails again. Marking a submission as spam or abandoned permanently deletes its attachments even without permission to delete submissions. |
 | `chatflow.delete-submissions` | Trashing and deleting submissions (privileged) |
 | `chatflow.export-submissions` | CSV export (privileged) |
 | `chatflow.settings.chatflow` | Settings → ChatFlow (privileged) |

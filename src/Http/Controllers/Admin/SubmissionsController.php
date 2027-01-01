@@ -7,6 +7,7 @@ use ChatFlow\Laravel\Notifications\Notifications;
 use ChatFlow\Laravel\Privacy\Export;
 use ChatFlow\Laravel\Submissions\Repository;
 use ChatFlow\Laravel\Submissions\Submission;
+use ChatFlow\Laravel\Submissions\Uploads;
 use ChatFlow\Laravel\Support\Database;
 use ChatFlow\Laravel\Support\Error;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +65,10 @@ final class SubmissionsController extends ApiController {
 		);
 	}
 
+	public function attachment( string $uuid ): Response {
+		return Uploads::download( $uuid );
+	}
+
 	public function show( int $id ): array|Error {
 		$submission = $this->repository()->get( $id );
 		if ( ! $submission ) {
@@ -80,6 +85,14 @@ final class SubmissionsController extends ApiController {
 			'schema'        => $form->schema(),
 			'emailSubjects' => (object) array_column( array_merge( $emails['admin'] ?? array(), $emails['autoresponders'] ?? array() ), 'subject', 'id' ),
 		) : null;
+		if ( $form && 'completed' === $submission->status() && Uploads::enabled() ) {
+			$files = Database::query( 'uploads' )->where( 'submission_id', $id )->pluck( 'uuid', 'field_id' );
+			foreach ( $form->schema()['steps'] as $step ) {
+				if ( 'file_upload' === $step['type'] && isset( $files[ $step['id'] ] ) ) {
+					$data['answers']->{$step['key']} = $files[ $step['id'] ];
+				}
+			}
+		}
 		$data['notes'] = $this->repository()->notes( $submission->id() );
 		return $data;
 	}

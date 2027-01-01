@@ -493,17 +493,17 @@ export function Inspector({
         <Fragment>
           {step.type === 'file_upload' && <Fragment>
             <Field
-              label={__('Maximum bytes per file (blank = 10 MiB)', 'chatflow-forms')}
+              label={__('Maximum file size in bytes (up to 5 MiB)', 'chatflow-forms')}
               type="number"
               value={validation.maxBytes ?? ''}
               onChange={(value) => {
                 const next = { ...validation };
                 if (value === '') delete next.maxBytes;
-                else next.maxBytes = Math.max(1, Number(value) || 1);
+                else next.maxBytes = Math.min(5242880, Math.max(1, Number(value) || 1));
                 onChange({ ...step, validation: next });
               }}
             />
-            <Field label={__('Allowed file types (e.g. image/png, application/pdf; blank = default)','chatflow-forms')} value={(validation.mimeTypes ?? []).join(',')} onChange={(value)=>onChange({...step,validation:{...validation,mimeTypes:value.split(',').map((mime)=>mime.trim()).filter(Boolean)}})} />
+            <Field label={__('Allowed types (image/png, image/jpeg, application/pdf)','chatflow-forms')} value={(validation.mimeTypes ?? []).join(',')} onChange={(value)=>onChange({...step,validation:{...validation,mimeTypes:value.split(',').map((mime)=>mime.trim()).filter(Boolean)}})} />
           </Fragment>}
           {['short_text', 'long_text', 'email', 'phone'].includes(step.type) && (
             <Fragment>

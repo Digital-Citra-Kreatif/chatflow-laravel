@@ -17,6 +17,10 @@ final class PublicProjection {
 		unset( $schema['experiments'] );
 		// Cookie/default hidden sources stay on the server until an uncached handshake.
 		foreach ( $schema['steps'] as &$step ) {
+			if ( 'file_upload' === $step['type'] ) {
+				$limit = \ChatFlow\Laravel\Submissions\Uploads::limit();
+				$step['validation']['maxBytes'] = min( $step['validation']['maxBytes'] ?? $limit, $limit );
+			}
 			if ( 'hidden' === $step['type'] ) {
 				unset( $step['defaultValue'] ); }
 		}
@@ -53,7 +57,7 @@ final class PublicProjection {
 			),
 			'features' => array(
 				'fieldTypes' => $types,
-				'uploads'    => false,
+				'uploads'    => in_array( 'file_upload', $types, true ),
 				'engagement' => true,
 			),
 		);

@@ -8,13 +8,14 @@ import {
 import { Copy, Mail, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
 import type { AnswerMap } from '@chatflow/shared/contracts';
 import { interpolate } from '@chatflow/shared/logic/index';
-import { displayValue, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
+import { statusWarning, displayValue, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
 import { can, errorMessage, useAdminApi, type AdminConfig } from '@/lib/api';
 import { deliveryName, deliveryProblem, deliveryStatus, historyText, type Delivery } from '@/lib/deliveries';
 import { answerText, formatDateTime, formatDuration, formatPercent, optionLabels, responseLabel } from '@/lib/format';
 import { __, sprintf } from '@/lib/i18n';
 import { statusTone } from '@/lib/status';
 import { urls, usePageTab } from '@/lib/urls';
+import { downloadUpload, uploadIds } from '@chatflow/submissions/downloads';
 import { visitorDetails } from '@/lib/visitorDetails';
 
 interface Activity {
@@ -62,8 +63,10 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
 
   const changeStatus = (status: Status) => {
     if (!detail || status === detail.status) return;
-    if (status === 'trash') trash();
-    else confirm(sprintf(__('Change the status to “%s”? You can change it back.'), statusLabel(status)), () => update({ status }, __('Status changed.')), { label: __('Change status') });
+    if (status === 'trash') return trash();
+    const warning = statusWarning(status);
+    confirm(warning ?? sprintf(__('Change the status to “%s”? You can change it back.'), statusLabel(status)),
+      () => update({ status }, __('Status changed.')), { label: __('Change status'), destructive: !!warning });
   };
 
   const resend = () => confirm(__('Send this submission’s emails again? Your team and the visitor get them once more.'), async () => {
@@ -162,7 +165,12 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
                     : Object.entries(detail.answers).map(([key, value]) => [key, key, value, undefined] as const)).map(([key, question, answer, options]) => (
                     <div key={key} className="cf:grid cf:gap-1 cf:py-3 cf:sm:grid-cols-[minmax(0,14rem)_1fr] cf:sm:gap-4">
                       <dt className="cf:text-sm cf:text-muted-foreground">{question}</dt>
-                      <dd className="cf:whitespace-pre-wrap cf:break-words">{answerText(answer, displayValue, options) || '—'}</dd>
+                      <dd className="cf:whitespace-pre-wrap cf:break-words">{steps.some(step => step.id === key && step.type === 'file_upload')
+                        ? uploadIds(answer).map(id => <Button key={id} variant="outline" disabled={busy} onClick={async () => {
+                          setBusy(true);
+                          try { await downloadUpload(api, id); } catch (error) { toast.error(errorMessage(error)); } finally { setBusy(false); }
+                        }}>{__('Download attached file')}</Button>)
+                        : answerText(answer, displayValue, options) || '—'}</dd>
                     </div>
                   ))}
                   {!Object.keys(detail.answers).length && <p className="cf:py-3 cf:text-muted-foreground">{__('No answers yet.')}</p>}
@@ -187,7 +195,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
                         ))}
                         {Object.prototype.hasOwnProperty.call(detail.answers, step.key) && (
                           <p className="cf:max-w-[80%] cf:self-end cf:rounded-lg cf:bg-primary cf:px-3 cf:py-2 cf:text-sm cf:text-primary-foreground">
-                            {answerText(detail.answers[step.key], displayValue, optionLabels(step)) || __('Skipped')}
+                            {step.type === 'file_upload' ? __('File upload') : answerText(detail.answers[step.key], displayValue, optionLabels(step)) || __('Skipped')}
                           </p>
                         )}
                       </li>

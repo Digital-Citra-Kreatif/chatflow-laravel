@@ -9,7 +9,7 @@ import type { AnswerMap } from '../shared/contracts';
 import { Area, Button, Notice, Select } from '../builder/controls';
 import { can, errorMessage } from '../builder/api';
 import type { AdminApi } from '../builder/api';
-import { displayValue, retryable, statuses, statusLabel, responseLabel, readableDate } from './model';
+import { statusWarning, displayValue, retryable, statuses, statusLabel, responseLabel, readableDate } from './model';
 import { decodeTitle } from './FormPicker';
 import type { Status, SubmissionDetail, SubmissionDTO } from './model';
 import { downloadUpload, storedIp, uploadIds } from './downloads';
@@ -231,7 +231,7 @@ export function Detail({
                   .map((value) => ({ value, label: statusLabel(value) }))}
                 onChange={(status) => {
                   if (status === detail.status) return;
-                  if (!window.confirm(sprintf(__('Change this submission to “%s”?', 'chatflow-forms'), statusLabel(status)))) return;
+                  if (!window.confirm(statusWarning(status) ?? sprintf(__('Change this submission to “%s”?', 'chatflow-forms'), statusLabel(status)))) return;
                   void update({ status: status as Status });
                 }}
               />
@@ -272,7 +272,7 @@ export function Detail({
                     <dt>
                       {step.label || step.key}
                     </dt>
-                    <dd>{displayValue(detail.answers[step.key]) || '—'}
+                    <dd>{step.type !== 'file_upload' && (displayValue(detail.answers[step.key]) || '—')}
                       {step.type === 'file_upload' && can(api.config, 'view_submissions') && uploadIds(detail.answers[step.key]).map(uuid => <Button key={uuid} disabled={busy} onClick={async () => { setBusy(true); try { await downloadUpload(api, uuid); } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); } }}>{__('Download attached file', 'chatflow-forms')}</Button>)}
                     </dd>
                   </Fragment>
@@ -295,7 +295,7 @@ export function Detail({
                     </div>
                     {Object.prototype.hasOwnProperty.call(detail.answers, step.key) && (
                       <div className="cff-answer">
-                        {displayValue(detail.answers[step.key]) || __('Skipped', 'chatflow-forms')}
+                        {step.type === 'file_upload' ? __('File upload', 'chatflow-forms') : displayValue(detail.answers[step.key]) || __('Skipped', 'chatflow-forms')}
                       </div>
                     )}
                   </li>

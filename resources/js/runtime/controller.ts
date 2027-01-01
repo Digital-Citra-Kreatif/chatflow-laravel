@@ -76,8 +76,11 @@ export class RuntimeController {
   contactClicked(): void { this.event('cff:contact', this.state.activeId ? { stepId: this.state.activeId } : {}); }
   close(): void { if (this.session && this.state.phase !== 'done') { this.analytics?.add({ event: 'abandon', ...(this.state.activeId && this.state.form?.form.session.savePartial !== false ? { stepId: this.state.activeId } : {}) }); void this.analytics?.flush(this.session); } }
   async upload(step: Step, file: File) {
+    if (this.lazy && !this.session) await this.ensureSession();
     if (!this.session || !this.api || !this.state.form?.features.uploads || this.options.preview || this.state.offline || this.state.busy || this.state.conflict) throw new ApiError('cff_upload_unavailable', 0);
-    return this.ownerOperation(() => this.api!.upload(this.session!, step.id, file));
+    this.state.busy = true; this.notify();
+    try { return await this.ownerOperation(() => this.api!.upload(this.session!, step.id, file)); }
+    finally { this.state.busy = false; this.notify(); }
   }
 
   async initialize(): Promise<void> {

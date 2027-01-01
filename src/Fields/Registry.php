@@ -50,8 +50,7 @@ final class Registry {
 
 	/**
 	 * Field types offered in the builder and accepted on publish: the registry,
-	 * narrowed by config('chatflow.field_types') when set. file_upload is never
-	 * enabled (uploads are not available in this version).
+	 * narrowed by config('chatflow.field_types') when set.
 	 *
 	 * @return list<string>
 	 */
@@ -61,6 +60,6 @@ final class Registry {
 		if ( is_array( $configured ) ) {
 			$types = array_intersect( $types, $configured );
 		}
-		return array_values( array_diff( $types, array( 'file_upload' ) ) );
+		return array_values( true === config( 'chatflow.uploads.enabled' ) ? $types : array_diff( $types, array( 'file_upload' ) ) );
 	}
 }

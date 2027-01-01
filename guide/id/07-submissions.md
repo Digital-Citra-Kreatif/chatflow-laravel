@@ -13,6 +13,10 @@
 | Ditinggalkan | Berhenti; tidak ada kelanjutan selama 30 hari. |
 | Spam | Terlihat seperti bot, atau Anda yang menandainya. [Selengkapnya](08-privacy-spam.md) |
 
+Jika Anda menandai kiriman sebagai **Spam** atau **Ditinggalkan**, lampirannya akan dihapus permanen.
+Jika ingin memulihkan kiriman yang sudah selesai beserta lampirannya nanti, pindahkan ke tempat sampah.
+Batas waktu penyimpanan dan penghapusan permanen tetap berlaku.
+
 Obrolan yang belum selesai tetap bisa jadi calon pelanggan: kalau alamat emailnya sudah diisi, Anda bisa menghubunginya.
 
 ## Mencari

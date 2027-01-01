@@ -13,7 +13,7 @@ import { Settings } from './Settings';
 import { Tools } from './Tools';
 import { Analytics } from './Analytics';
 import { Export } from './Export';
-import { displayValue, freezeFilters, statuses, statusLabel, responseLabel, readableDate } from './model';
+import { bulkSpamWarning, displayValue, freezeFilters, statuses, statusLabel, responseLabel, readableDate } from './model';
 import type { Filters as FilterValues, Status, SubmissionDTO } from './model';
 import { decodeTitle } from './FormPicker';
 import { answerColumns, answerKeys, readAnswerColumns } from './answer-columns';
@@ -132,6 +132,7 @@ function SubmissionList({ api }: { api: AdminApi }) {
   }, [api, applied, page, perPage, revision]);
   const bulk = async (changes: { isRead?: boolean; isStarred?: boolean; status?: Status | 'restore' } | 'delete' | 'permanent') => {
     if (!selected.length) return;
+    if (typeof changes === 'object' && changes.status === 'spam' && !window.confirm(bulkSpamWarning(selected.length))) return;
     if (changes === 'delete' && !window.confirm(__('Trash all selected submissions?', 'chatflow-forms')))
       return;
     if (changes === 'permanent' && window.prompt(__('Type DELETE to permanently erase selected submissions, files and activity.', 'chatflow-forms')) !== 'DELETE') return;

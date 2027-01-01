@@ -310,6 +310,7 @@ final class FormRepository {
 				$this->versions = array();
 				Database::query( 'form_versions' )->where( 'form_id', $id )->delete();
 				Database::query( 'stats_daily' )->where( 'form_id', $id )->delete();
+				\ChatFlow\Laravel\Submissions\Uploads::discard( Database::query( 'uploads' )->where( 'form_id', $id ) );
 				Database::query( 'sessions' )->where( 'form_id', $id )->delete();
 				Database::query( 'forms' )->where( 'id', $id )->delete();
 				return true;
