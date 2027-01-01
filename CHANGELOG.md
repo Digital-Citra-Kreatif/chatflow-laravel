@@ -2,11 +2,19 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
-## Unreleased
+## 0.6.0 (2027-01-01)
 
-- [Inline conversations](docs/embedding.md#a-conversation-inside-your-own-page) can use the site’s
-  header and colors, with editable replies, a pinned composer and explicit final submission.
-  Opt in with `presentation="conversation"` and refresh published ChatFlow assets.
+Refresh the assets with `php artisan vendor:publish --tag=chatflow-assets --force` and clear views
+with `php artisan view:clear`. With the Sunrice panel, also run `php artisan sunrice:assets`.
+
+### Added
+
+- [Inline conversations](docs/embedding.md#a-conversation-inside-your-own-page) let your site
+  supply the header, restart button, colors and font. Add `presentation="conversation"` to an
+  inline Blade embed to opt in. Existing embeds keep their current appearance and behavior.
+- In this presentation, visitors can edit replies and change topics while the reply controls stay
+  below the scrolling conversation. Visitors confirm submission even if the form normally submits
+  automatically.
 
 ## 0.5.0 (2027-01-01)
 
