@@ -2,12 +2,22 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
-## Unreleased
+## 0.4.0 (2027-01-01)
 
-- An optional opening question lets visitors choose a published form and continue in the same chat.
-- Visitors can answer the opening question immediately, minimize a corner chat and return to their draft.
-  Chat controls adapt to the mobile keyboard, and a receipt confirms submission. The header no longer
-  implies someone is online. Republish the ChatFlow assets after updating. No database changes.
+No migrations. Publish the assets again with `php artisan vendor:publish --tag=chatflow-assets --force`.
+With the Sunrice panel, also run `php artisan sunrice:assets`. The panel needs `sunrice/admin` 0.8.33 or later.
+
+### Added
+
+- In either builder, turn on **Settings → Opening question** to let visitors choose a published form.
+  For example, “Request a quote” and “Get support” can open different forms in the same chat.
+  Visitors can change their choice before submitting. Only the selected form receives the submission.
+
+### Changed
+
+- Visitors can answer the first question immediately, minimize the corner chat and return to their draft.
+  The controls adapt to the mobile keyboard, and a receipt confirms submission. The header no longer
+  implies someone is online.
 
 ## 0.3.4 (2026-12-31)
 
