@@ -35,7 +35,7 @@ function ChipInput(props: FieldProps & { media?: PublicForm['form']['media'] }) 
     else if (step.options?.some(option => option.value === value && option.isOther)) setOtherOption(String(value));
     else { setOtherOption(''); onAnswer(value); }
   };
-  const otherInput = (option: string) => <div className="other-input"><label for={`other-${step.id}`}>{phrase('other')}</label><input id={`other-${step.id}`} type="text" value={other} maxLength={1000} disabled={disabled} aria-invalid={!!props.error} aria-describedby={`help-${step.id} error-${step.id}`} onInput={event => setOther(event.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (other.trim()) onAnswer({ value: option, other }); } }} /></div>;
+  const otherInput = (option: string) => <div className="other-input"><label for={`other-${step.id}`}>{phrase('other')}</label><input id={`other-${step.id}`} type="text" value={other} maxLength={1000} disabled={disabled} aria-invalid={!!props.error} aria-describedby={`help-${step.id} error-${step.id}`} onInput={event => setOther(event.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); if (other.trim()) onAnswer({ value: option, other }); } }} /></div>;
   useEffect(() => { if (otherOption) ref.current?.querySelector<HTMLInputElement>(`#other-${step.id}`)?.focus(); }, [otherOption, step.id]);
   const keyboard = (event: JSX.TargetedKeyboardEvent<HTMLDivElement>) => {
     if (disabled || event.altKey || event.ctrlKey || event.metaKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement).tagName)) return;
@@ -64,7 +64,7 @@ function ChipInput(props: FieldProps & { media?: PublicForm['form']['media'] }) 
   </div>;
 }
 
-function TextInput({ step, value, disabled, onAnswer, phrase, error }: FieldProps) {
+function TextInput({ step, value, disabled, onAnswer, phrase, error, launcher }: FieldProps & { launcher?: boolean }) {
   const [draft, setDraft] = useState(value === null || value === undefined ? '' : String(value));
   const defaultCountry = (step.settings?.country ?? 'ID') as CountryCode;
   const [country, setCountry] = useState<CountryCode>(getCountries().includes(defaultCountry) ? defaultCountry : 'ID');
@@ -72,13 +72,28 @@ function TextInput({ step, value, disabled, onAnswer, phrase, error }: FieldProp
   const submit = () => onAnswer(step.type === 'number' ? (draft.trim() ? Number(draft) : null) : step.type === 'phone' ? normalizePhone(draft, country) : draft);
   useEffect(() => { if (textarea.current) { textarea.current.style.height = 'auto'; textarea.current.style.height = `${Math.min(240, textarea.current.scrollHeight)}px`; } }, [draft]);
   const type = step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel' : step.type === 'number' ? 'number' : step.type === 'date' ? 'date' : 'text';
-  const common = { id: `input-${step.id}`, value: draft, disabled, placeholder: step.placeholder, 'aria-invalid': !!error, 'aria-describedby': `help-${step.id} error-${step.id}`, maxLength: step.validation?.maxLength, autoComplete: step.settings?.autocomplete ?? (step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel-national' : 'off'), onInput: (event: JSX.TargetedEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(event.currentTarget.value) };
-  return <form noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
+  const reply = launcher && ['short_text', 'long_text', 'email'].includes(step.type) && !step.settings?.buttonLabel && !step.settings?.unit;
+  const hint = step.type === 'long_text' ? phrase('messageHint') : step.type === 'email' ? phrase('emailHint') : step.label || phrase('replyHint');
+  const common = { id: `input-${step.id}`, value: draft, disabled, placeholder: step.placeholder || (reply ? hint : undefined), 'aria-invalid': !!error, 'aria-describedby': `help-${step.id} error-${step.id}`, maxLength: step.validation?.maxLength, autoComplete: step.settings?.autocomplete ?? (step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel-national' : 'off'), onInput: (event: JSX.TargetedEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(event.currentTarget.value) };
+  const sendOnEnter = (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); submit(); } };
+  const counter = <small>{phrase('longTextHint')} · {draft.length}{step.validation?.maxLength ? `/${step.validation.maxLength}` : ''} {phrase('characters')}</small>;
+  if (reply) return <form className="composer" noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
+    <label for={common.id}>{step.label}</label>
+    <div className="reply-bar">
+      {step.type === 'long_text' ? <textarea {...common} ref={textarea} rows={1} onKeyDown={sendOnEnter} />
+        : <input {...common} type={type} inputMode={step.settings?.inputMode ?? (step.type === 'email' ? 'email' : 'text')} />}
+      <button type="submit" disabled={disabled} aria-label={phrase('sendAnswer')} title={phrase('sendAnswer')}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7" /></svg>
+      </button>
+    </div>
+    {step.type === 'long_text' && counter}
+  </form>;
+  return <form className={launcher && step.settings?.buttonLabel ? 'custom-action' : undefined} noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
     <label for={`input-${step.id}`}>{step.label}</label>
     {step.type === 'phone' && <label className="country">{phrase('country')}<select value={country} disabled={disabled} onChange={e => setCountry(e.currentTarget.value as CountryCode)}>{getCountries().map(code => <option value={code} key={code}>{code} +{getCountryCallingCode(code)}</option>)}</select></label>}
     {step.type === 'long_text' ? <>
-      <textarea {...common} ref={textarea} rows={3} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); submit(); } }} />
-      <small>{phrase('longTextHint')} · {draft.length}{step.validation?.maxLength ? `/${step.validation.maxLength}` : ''} {phrase('characters')}</small>
+      <textarea {...common} ref={textarea} rows={3} onKeyDown={sendOnEnter} />
+      {counter}
     </> : <div className="input-row"><input {...common} type={type} inputMode={step.settings?.inputMode ?? (step.type === 'number' ? 'decimal' : step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel' : 'text')} min={step.validation?.min} max={step.validation?.max} step={step.validation?.step ?? (step.type === 'number' ? 'any' : undefined)} />{step.settings?.unit && <span>{step.settings.unit}</span>}</div>}
     <button type="submit" disabled={disabled}>{step.settings?.buttonLabel ?? phrase('continue')}</button>
   </form>;
@@ -127,7 +142,7 @@ function ConsentInput({ step, value, disabled, onAnswer, phrase, error }: FieldP
     <button disabled={disabled}>{step.settings?.buttonLabel ?? phrase('continue')}</button>
   </form>;
 }
-export function FieldInput(props: FieldProps & { media?: PublicForm['form']['media'] }) {
+export function FieldInput(props: FieldProps & { launcher?: boolean; media?: PublicForm['form']['media'] }) {
   const type = props.step.type;
   const Registered = fieldRenderer(type);
   if (Registered) return <Registered {...props} />;

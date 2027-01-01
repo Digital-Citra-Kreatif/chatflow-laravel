@@ -317,6 +317,9 @@ describe('replay-driven visitor controller', () => {
     expect(controller.state.fieldError).toBe('plainText');
     await controller.answer('');
     expect(controller.state.fieldError).toBe('required');
+    controller.changed();
+    expect(controller.state.fieldError).toBeNull();
+    expect(controller.state.activeId).toBe('name');
   });
   it('clears expired resume data without rewriting credentials from the stale in-memory session', async () => {
     const network = server(); const controller = new RuntimeController({ form: form() }, network.api);

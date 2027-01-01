@@ -1,10 +1,10 @@
-import { c as ue, d as B, j as e, _ as n, s as P, u as c, i as Ln, f as fn, e as Ee, A as bt, r as xt, a as Rn, b as me, g as Dn } from "./urls-DjdYiCu7.js";
-import { T as Y } from "./trash-B36gsxtj.js";
-import { P as U } from "./plus-B5wtlQ6t.js";
-import { e as K, r as Fn, u as lt, n as hn, c as qn, w as Un, m as St, a as Nt, d as On, f as Vn, g as zn, D as Hn, p as Kn, h as Wn, i as Yn, j as Gn, k as Jn, l as Qn } from "./model-B0h7DIhe.js";
-import { i as mn, n as fe, r as Tt, C as ot } from "./value-YlgiJdaa.js";
-import { R as Xn } from "./rotate-ccw-CEKGV-Kr.js";
-import { C as Zn, D as es } from "./download-pIM3dJhW.js";
+import { c as ue, d as B, j as e, _ as n, s as P, u as c, i as Ln, f as fn, e as Ee, A as bt, r as xt, a as Rn, b as me, g as Dn } from "./urls-CUfOG-1f.js";
+import { T as Y } from "./trash-CQpbWN0w.js";
+import { P as U } from "./plus-D5sj3zhC.js";
+import { e as K, r as Fn, u as lt, n as hn, c as qn, w as Un, m as St, a as Nt, d as On, f as Vn, g as zn, D as Hn, p as Kn, h as Wn, i as Yn, j as Jn, k as Gn, l as Qn } from "./model-C2yH9PcU.js";
+import { i as mn, n as fe, r as Tt, C as ot } from "./value-Dq652Q3n.js";
+import { R as Xn } from "./rotate-ccw-Dg9UjxkI.js";
+import { C as Zn, D as es } from "./download-i6Q6h3Tf.js";
 const gn = {
   name: "circle-alert",
   size: 24,
@@ -360,8 +360,8 @@ function jn(t) {
       }
     });
     const $ = (y, E) => {
-      y.length > 100 && a(E, "invalid_schema", "A field may have at most 100 rules."), y.forEach((I, _) => {
-        f(I.if, `${E}/${_}/if`, x), p(I.then, `${E}/${_}/then`);
+      y.length > 100 && a(E, "invalid_schema", "A field may have at most 100 rules."), y.forEach((I, A) => {
+        f(I.if, `${E}/${A}/if`, x), p(I.then, `${E}/${A}/then`);
       });
     };
     $(g.logic ?? [], w + "/logic"), (g.options ?? []).forEach((y, E) => $(y.logic ?? [], `${w}/options/${E}/logic`)), g.options && g.options.length > 200 && a(w + "/options", "invalid_schema", "A field may have at most 200 options.");
@@ -924,7 +924,7 @@ const Ts = () => [
   { value: "email", label: n("Email") },
   { value: "chat", label: n("Chat bubble") },
   { value: "none", label: n("No icon, show the label") }
-], _s = 80, As = () => n("With an icon, visitors see the label when they point at the button, and screen readers read it out."), $s = () => n("For example https://wa.me/6281234567890, tel:+6281234567890, mailto:hello@example.com, or a page on this site such as /contact.");
+], As = 80, _s = () => n("With an icon, visitors see the label when they point at the button, and screen readers read it out."), $s = () => n("For example https://wa.me/6281234567890, tel:+6281234567890, mailto:hello@example.com, or a page on this site such as /contact.");
 function Ms(t) {
   return !t || /^(?:\/(?!\/)[^\\\s\x00-\x1f]*|https:\/\/[^/?#\s@\\]+(?:[/?#][^\s\\\x00-\x1f]*)?|mailto:[^\s\\\x00-\x1f]+|tel:[+0-9().\s-]{3,40})$/i.test(t) ? "" : n("This link can’t be used. Start it with https://, tel: or mailto:, or with / for a page on this site.");
 }
@@ -1136,7 +1136,7 @@ const re = "__inherit";
 function ke({ target: t, setting: i, at: a, onChange: s }) {
   const r = B.useId(), l = a ? `${a}.${i.path}` : i.path, { field: d, error: h } = X(l), u = jt(t, i.path), o = u ?? i.fallback, f = (j) => s(Vs(t, i.path, j)), p = i.help?.(), m = i.inherited?.(), b = m === void 0 ? "" : typeof m == "boolean" ? m ? n("Yes") : n("No") : i.options?.().find((j) => j.value === m)?.label ?? String(m), v = P(n("Site default (%s)"), b || n("empty"));
   if (i.kind === "toggle" && i.inherited)
-    return /* @__PURE__ */ e.jsx(_t, { id: r, label: i.label, help: p, error: h, children: /* @__PURE__ */ e.jsxs(c.Select, { value: u === void 0 ? re : u ? "on" : "off", onValueChange: (j) => f(j === re ? void 0 : j === "on"), children: [
+    return /* @__PURE__ */ e.jsx(At, { id: r, label: i.label, help: p, error: h, children: /* @__PURE__ */ e.jsxs(c.Select, { value: u === void 0 ? re : u ? "on" : "off", onValueChange: (j) => f(j === re ? void 0 : j === "on"), children: [
       /* @__PURE__ */ e.jsx(c.SelectTrigger, { id: r, ...d, children: /* @__PURE__ */ e.jsx(c.SelectValue, {}) }),
       /* @__PURE__ */ e.jsxs(c.SelectContent, { children: [
         /* @__PURE__ */ e.jsx(c.SelectItem, { value: re, children: v }),
@@ -1175,7 +1175,7 @@ function ke({ target: t, setting: i, at: a, onChange: s }) {
   if (i.kind === "link")
     return /* @__PURE__ */ e.jsx(Ie, { label: i.label, path: l, value: String(u ?? ""), validate: (j) => i.validate?.(j.trim()) ?? "", onCommit: (j) => f(j.trim()), ...p ? { help: p } : {} });
   const k = i.inherited ? v : i.fallback !== void 0 && typeof i.fallback != "object" ? String(i.fallback) : void 0;
-  return /* @__PURE__ */ e.jsx(_t, { id: r, label: i.label, help: p, error: h, children: i.kind === "select" ? /* @__PURE__ */ e.jsxs(c.Select, { value: u === void 0 && i.inherited ? re : String(o ?? ""), onValueChange: (j) => f(j === re ? void 0 : j), children: [
+  return /* @__PURE__ */ e.jsx(At, { id: r, label: i.label, help: p, error: h, children: i.kind === "select" ? /* @__PURE__ */ e.jsxs(c.Select, { value: u === void 0 && i.inherited ? re : String(o ?? ""), onValueChange: (j) => f(j === re ? void 0 : j), children: [
     /* @__PURE__ */ e.jsx(c.SelectTrigger, { id: r, ...d, children: /* @__PURE__ */ e.jsx(c.SelectValue, {}) }),
     /* @__PURE__ */ e.jsxs(c.SelectContent, { children: [
       i.inherited && /* @__PURE__ */ e.jsx(c.SelectItem, { value: re, children: v }),
@@ -1224,7 +1224,7 @@ function ke({ target: t, setting: i, at: a, onChange: s }) {
     }
   ) });
 }
-function _t({ id: t, label: i, help: a, error: s, children: r }) {
+function At({ id: t, label: i, help: a, error: s, children: r }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-1.5", children: [
     /* @__PURE__ */ e.jsx(c.Label, { htmlFor: t, children: i }),
     r,
@@ -1297,7 +1297,7 @@ function Ws({ step: t, schema: i, reservedValues: a, onChange: s, onRenameKey: r
     /* @__PURE__ */ e.jsxs(c.CollapsibleCard, { ...p("content"), title: t.label || t.key, description: wt(t.type), headerAction: /* @__PURE__ */ e.jsx(q, { children: d }), children: [
       /* @__PURE__ */ e.jsx(D, { path: `${o}.type` }),
       /* @__PURE__ */ e.jsxs(q, { children: [
-        /* @__PURE__ */ e.jsx(Gs, { step: t, onChange: s }),
+        /* @__PURE__ */ e.jsx(Js, { step: t, onChange: s }),
         h && /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:items-center cf:gap-3", children: [
           /* @__PURE__ */ e.jsx(
             c.Switch,
@@ -1311,7 +1311,7 @@ function Ws({ step: t, schema: i, reservedValues: a, onChange: s, onRenameKey: r
           /* @__PURE__ */ e.jsx(c.Label, { htmlFor: `cf-required-${t.id}`, children: n("Required") })
         ] }),
         je(t.type, "content").map((b) => /* @__PURE__ */ e.jsx(ke, { at: o, target: t, setting: b, onChange: s }, b.path)),
-        (t.type === "single_choice" || t.type === "multi_choice") && /* @__PURE__ */ e.jsx(Js, { step: t, schema: i, reservedValues: a, onChange: s, onRenameOption: l }),
+        (t.type === "single_choice" || t.type === "multi_choice") && /* @__PURE__ */ e.jsx(Gs, { step: t, schema: i, reservedValues: a, onChange: s, onRenameOption: l }),
         ["rating", "scale", "nps"].includes(t.type) && /* @__PURE__ */ e.jsx("p", { className: "cf:text-[0.8125rem] cf:text-muted-foreground", children: n("Rating: 1–5, scale: 1–10, NPS: 0–10. Answers are stored as numbers.") })
       ] })
     ] }),
@@ -1363,7 +1363,7 @@ function Ys({ step: t, schema: i, onChange: a }) {
     t.showIf ? /* @__PURE__ */ e.jsx(ge, { at: `schema.steps.${t.id}.showIf`, schema: l, value: t.showIf, near: d, onChange: (u) => h(de(u) || ("any" in u ? u.any : u.all).length ? u : null) }) : /* @__PURE__ */ e.jsx("p", { className: "cf:text-[0.8125rem] cf:text-muted-foreground", children: d ? n("Off: every visitor who gets here is asked.") : n("Add a question before this one to use its answer here.") })
   ] });
 }
-function Gs({ step: t, onChange: i }) {
+function Js({ step: t, onChange: i }) {
   const a = (s) => i(Un(t, s));
   return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-3", children: [
     t.messages.map((s, r) => /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-1.5", children: [
@@ -1392,7 +1392,7 @@ function Gs({ step: t, onChange: i }) {
     ] })
   ] });
 }
-function Js({ step: t, schema: i, reservedValues: a, onChange: s, onRenameOption: r }) {
+function Gs({ step: t, schema: i, reservedValues: a, onChange: s, onRenameOption: r }) {
   const l = t.options ?? [], [d, h] = B.useState(""), u = (m) => s({ ...t, options: m }), o = () => [...a, ...l.map((m) => m.value)], f = () => {
     const m = P(n("Option %d"), l.length + 1);
     u([...l, St(Nt(m, o()), m)]);
@@ -1537,7 +1537,7 @@ function Zs(t, i) {
 function ea(t) {
   typeof t == "function" ? t() : t?.unmount ? t.unmount() : t?.destroy?.();
 }
-function At({ form: t, config: i, height: a = 560 }) {
+function _t({ form: t, config: i, height: a = 560 }) {
   const s = B.useRef(null), [r, l] = B.useState(""), [d, h] = B.useState(0), { flowPositions: u, ...o } = t.schema, f = JSON.stringify({ title: t.title, schema: o, settings: t.settings });
   return B.useEffect(() => {
     let p, m = !0;
@@ -1696,11 +1696,17 @@ function ta({ form: t, onChange: i, onOpenStep: a }) {
   ] });
 }
 const Ce = {
+  sendAnswer: "Send reply",
+  replyHint: "Type a reply…",
+  messageHint: "Write a message…",
+  emailHint: "Your email address",
   previewRedirect: "Preview destination (no redirect)",
   invalidEmail: "Enter a valid email address.",
   plainText: "Please write your answer as plain text, without HTML code.",
   openChat: "Open chat",
   closeChat: "Close chat",
+  minimizeChat: "Minimize chat",
+  submitted: "Response submitted",
   formDialog: "Chat form",
   loading: "Loading chat…",
   continue: "Continue",
@@ -1783,11 +1789,17 @@ const Ce = {
   captchaFailed: "The spam check did not complete. Try again to submit.",
   captchaUnavailable: "The spam check could not load. Check your connection or turn off your ad blocker, then try again."
 }, Nn = {
+  sendAnswer: "Kirim jawaban",
+  replyHint: "Tulis jawaban…",
+  messageHint: "Tulis pesan…",
+  emailHint: "Alamat email Anda",
   previewRedirect: "Tujuan pratinjau (tanpa pengalihan)",
   invalidEmail: "Masukkan alamat email yang valid.",
   plainText: "Tulis jawaban Anda sebagai teks biasa, tanpa kode HTML.",
   openChat: "Buka chat",
   closeChat: "Tutup chat",
+  minimizeChat: "Kecilkan chat",
+  submitted: "Jawaban terkirim",
   formDialog: "Formulir chat",
   loading: "Memuat percakapan…",
   continue: "Lanjut",
@@ -2012,7 +2024,7 @@ function Tn(t = {}, i, a = "en", s = "UTC") {
       when: pt,
       help: () => n("What visitors see in the chat button’s place on pages where the chat isn’t shown.")
     },
-    { path: "settings.display.launcher.elsewhere.label", label: n("Button label"), kind: "text", group: "general", heading: o, max: _s, help: As, when: xe },
+    { path: "settings.display.launcher.elsewhere.label", label: n("Button label"), kind: "text", group: "general", heading: o, max: As, help: _s, when: xe },
     { path: "settings.display.launcher.elsewhere.url", label: n("Button link"), kind: "link", group: "general", heading: o, help: $s, validate: Ms, when: xe },
     { path: "settings.display.launcher.elsewhere.icon", label: n("Button icon"), kind: "select", group: "general", heading: o, fallback: "whatsapp", options: Bs, when: xe },
     { path: "settings.display.launcher.elsewhere.newTab", label: n("Open the link in a new tab"), kind: "toggle", group: "general", heading: o, fallback: !1, when: xe },
@@ -2234,7 +2246,7 @@ function fa({ api: t, form: i, siteEmails: a, onChange: s, save: r }) {
       ] }),
       /* @__PURE__ */ e.jsxs(c.CardContent, { className: "cf:flex cf:flex-col cf:gap-4", children: [
         $.map((y, E) => {
-          const I = y.subject || P(n("Email %d"), E + 1), _ = `settings.notifications.${x}.${y.id}`;
+          const I = y.subject || P(n("Email %d"), E + 1), A = `settings.notifications.${x}.${y.id}`;
           return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-4", children: [
             /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-2", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:min-w-0 cf:items-center cf:gap-2", children: [
@@ -2258,29 +2270,29 @@ function fa({ api: t, form: i, siteEmails: a, onChange: s, save: r }) {
               ] })
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:grid-cols-1 cf:gap-3 cf:sm:grid-cols-3", children: [
-              x === "admin" ? /* @__PURE__ */ e.jsx(Q, { at: `${_}.to`, label: n("To"), value: (y.to ?? []).join(", "), placeholder: "team@example.com", onChange: (N) => C({ ...y, to: Re(N) }) }) : /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-1.5", children: [
+              x === "admin" ? /* @__PURE__ */ e.jsx(Q, { at: `${A}.to`, label: n("To"), value: (y.to ?? []).join(", "), placeholder: "team@example.com", onChange: (N) => C({ ...y, to: Re(N) }) }) : /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-1.5", children: [
                 /* @__PURE__ */ e.jsx(c.Label, { htmlFor: `cf-email-field-${y.id}`, children: n("Send to the address in") }),
                 /* @__PURE__ */ e.jsxs(c.Select, { value: y.emailField ?? "", onValueChange: (N) => C({ ...y, emailField: N }), children: [
-                  /* @__PURE__ */ e.jsx(D, { path: `${_}.emailField`, children: (N) => /* @__PURE__ */ e.jsx(c.SelectTrigger, { id: `cf-email-field-${y.id}`, ...N, children: /* @__PURE__ */ e.jsx(c.SelectValue, { placeholder: n("Choose an email question") }) }) }),
+                  /* @__PURE__ */ e.jsx(D, { path: `${A}.emailField`, children: (N) => /* @__PURE__ */ e.jsx(c.SelectTrigger, { id: `cf-email-field-${y.id}`, ...N, children: /* @__PURE__ */ e.jsx(c.SelectValue, { placeholder: n("Choose an email question") }) }) }),
                   /* @__PURE__ */ e.jsx(c.SelectContent, { children: u.map((N) => /* @__PURE__ */ e.jsx(c.SelectItem, { value: N.key, children: N.label || N.key }, N.id)) })
                 ] })
               ] }),
-              /* @__PURE__ */ e.jsx(Q, { at: `${_}.cc`, label: n("Cc"), value: (y.cc ?? []).join(", "), onChange: (N) => C({ ...y, cc: Re(N) }) }),
-              /* @__PURE__ */ e.jsx(Q, { at: `${_}.bcc`, label: n("Bcc"), value: (y.bcc ?? []).join(", "), onChange: (N) => C({ ...y, bcc: Re(N) }) })
+              /* @__PURE__ */ e.jsx(Q, { at: `${A}.cc`, label: n("Cc"), value: (y.cc ?? []).join(", "), onChange: (N) => C({ ...y, cc: Re(N) }) }),
+              /* @__PURE__ */ e.jsx(Q, { at: `${A}.bcc`, label: n("Bcc"), value: (y.bcc ?? []).join(", "), onChange: (N) => C({ ...y, bcc: Re(N) }) })
             ] }),
-            /* @__PURE__ */ e.jsx(Q, { at: `${_}.subject`, label: n("Subject"), value: y.subject, onChange: (N) => C({ ...y, subject: N }) }),
+            /* @__PURE__ */ e.jsx(Q, { at: `${A}.subject`, label: n("Subject"), value: y.subject, onChange: (N) => C({ ...y, subject: N }) }),
             /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-1.5", children: [
               /* @__PURE__ */ e.jsx(c.Label, { htmlFor: `cf-body-${y.id}`, children: n("Message") }),
-              /* @__PURE__ */ e.jsx(D, { path: `${_}.body`, children: (N) => /* @__PURE__ */ e.jsx(c.Textarea, { id: `cf-body-${y.id}`, ...N, rows: 6, value: y.body, onChange: (A) => C({ ...y, body: A.target.value }) }) }),
+              /* @__PURE__ */ e.jsx(D, { path: `${A}.body`, children: (N) => /* @__PURE__ */ e.jsx(c.Textarea, { id: `cf-body-${y.id}`, ...N, rows: 6, value: y.body, onChange: (_) => C({ ...y, body: _.target.value }) }) }),
               /* @__PURE__ */ e.jsx("p", { className: "cf:text-[0.8125rem] cf:text-muted-foreground", children: x === "admin" ? n("Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}, {{admin_link}}, {{meta_table}}") : n("Merge tags: {{all_answers}}, {{field_key}}, {{form_title}}, {{submission_id}}, {{site_name}}, {{date}}") })
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:grid-cols-1 cf:gap-3 cf:sm:grid-cols-3", children: [
-              /* @__PURE__ */ e.jsx(Q, { at: `${_}.replyTo`, label: n("Reply-to"), value: y.replyTo ?? "", onChange: (N) => C({ ...y, replyTo: N }) }),
-              /* @__PURE__ */ e.jsx(Q, { at: `${_}.fromName`, label: n("From name"), value: y.fromName ?? "", placeholder: n("Site default"), onChange: (N) => C({ ...y, fromName: N }) }),
+              /* @__PURE__ */ e.jsx(Q, { at: `${A}.replyTo`, label: n("Reply-to"), value: y.replyTo ?? "", onChange: (N) => C({ ...y, replyTo: N }) }),
+              /* @__PURE__ */ e.jsx(Q, { at: `${A}.fromName`, label: n("From name"), value: y.fromName ?? "", placeholder: n("Site default"), onChange: (N) => C({ ...y, fromName: N }) }),
               /* @__PURE__ */ e.jsx(
                 Q,
                 {
-                  at: `${_}.delaySeconds`,
+                  at: `${A}.delaySeconds`,
                   label: n("Delay (seconds)"),
                   value: y.delaySeconds ? String(y.delaySeconds) : "",
                   placeholder: "0",
@@ -2294,12 +2306,12 @@ function fa({ api: t, form: i, siteEmails: a, onChange: s, save: r }) {
                 {
                   id: `cf-conditions-${y.id}`,
                   checked: !!y.conditions,
-                  onCheckedChange: (N) => C(N ? { ...y, conditions: { all: [Z(i.schema)] } } : (({ conditions: A, ...M }) => M)(y))
+                  onCheckedChange: (N) => C(N ? { ...y, conditions: { all: [Z(i.schema)] } } : (({ conditions: _, ...M }) => M)(y))
                 }
               ),
               /* @__PURE__ */ e.jsx(c.Label, { htmlFor: `cf-conditions-${y.id}`, children: n("Only when the answers match") })
             ] }),
-            y.conditions && /* @__PURE__ */ e.jsx(ge, { at: `${_}.conditions`, schema: i.schema, value: y.conditions, onChange: (N) => C({ ...y, conditions: N }) })
+            y.conditions && /* @__PURE__ */ e.jsx(ge, { at: `${A}.conditions`, schema: i.schema, value: y.conditions, onChange: (N) => C({ ...y, conditions: N }) })
           ] }, y.id);
         }),
         /* @__PURE__ */ e.jsxs(c.Button, { variant: "outline", size: "sm", className: "cf:self-start", disabled: $.length >= ua, onClick: () => b(x), children: [
@@ -2448,9 +2460,9 @@ function ba() {
     return typeof Promise == "function" && Promise.prototype && Promise.prototype.then;
   }), De;
 }
-var Fe = {}, G = {}, Rt;
+var Fe = {}, J = {}, Rt;
 function te() {
-  if (Rt) return G;
+  if (Rt) return J;
   Rt = 1;
   let t;
   const i = [
@@ -2497,26 +2509,26 @@ function te() {
     3532,
     3706
   ];
-  return G.getSymbolSize = function(s) {
+  return J.getSymbolSize = function(s) {
     if (!s) throw new Error('"version" cannot be null or undefined');
     if (s < 1 || s > 40) throw new Error('"version" should be in range from 1 to 40');
     return s * 4 + 17;
-  }, G.getSymbolTotalCodewords = function(s) {
+  }, J.getSymbolTotalCodewords = function(s) {
     return i[s];
-  }, G.getBCHDigit = function(a) {
+  }, J.getBCHDigit = function(a) {
     let s = 0;
     for (; a !== 0; )
       s++, a >>>= 1;
     return s;
-  }, G.setToSJISFunction = function(s) {
+  }, J.setToSJISFunction = function(s) {
     if (typeof s != "function")
       throw new Error('"toSJISFunc" is not a valid function.');
     t = s;
-  }, G.isKanjiModeEnabled = function() {
+  }, J.isKanjiModeEnabled = function() {
     return typeof t < "u";
-  }, G.toSJIS = function(s) {
+  }, J.toSJIS = function(s) {
     return t(s);
-  }, G;
+  }, J;
 }
 var qe = {}, Dt;
 function kt() {
@@ -2737,7 +2749,7 @@ function ja() {
   })(He)), He;
 }
 var ve = {}, zt;
-function _n() {
+function An() {
   if (zt) return ve;
   zt = 1;
   const t = kt(), i = [
@@ -3165,16 +3177,16 @@ function Sa() {
     return l;
   }, We = i, We;
 }
-var Ye = {}, Ge = {}, Je = {}, Yt;
-function An() {
-  return Yt || (Yt = 1, Je.isValid = function(i) {
+var Ye = {}, Je = {}, Ge = {}, Yt;
+function _n() {
+  return Yt || (Yt = 1, Ge.isValid = function(i) {
     return !isNaN(i) && i >= 1 && i <= 40;
-  }), Je;
+  }), Ge;
 }
-var V = {}, Gt;
+var V = {}, Jt;
 function $n() {
-  if (Gt) return V;
-  Gt = 1;
+  if (Jt) return V;
+  Jt = 1;
   const t = "[0-9]+", i = "[A-Z $%*+\\-./:]+";
   let a = "(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";
   a = a.replace(/u/g, "\\u");
@@ -3190,10 +3202,10 @@ function $n() {
     return d.test(u);
   }, V;
 }
-var Jt;
+var Gt;
 function ne() {
-  return Jt || (Jt = 1, (function(t) {
-    const i = An(), a = $n();
+  return Gt || (Gt = 1, (function(t) {
+    const i = _n(), a = $n();
     t.NUMERIC = {
       id: "Numeric",
       bit: 1,
@@ -3250,12 +3262,12 @@ function ne() {
         return d;
       }
     };
-  })(Ge)), Ge;
+  })(Je)), Je;
 }
 var Qt;
 function Na() {
   return Qt || (Qt = 1, (function(t) {
-    const i = te(), a = _n(), s = kt(), r = ne(), l = An(), d = 7973, h = i.getBCHDigit(d);
+    const i = te(), a = An(), s = kt(), r = ne(), l = _n(), d = 7973, h = i.getBCHDigit(d);
     function u(m, b, v) {
       for (let k = 1; k <= 40; k++)
         if (b <= t.getCapacity(k, v, m))
@@ -3442,7 +3454,7 @@ function Ba() {
   }, tt = i, tt;
 }
 var nt, nn;
-function _a() {
+function Aa() {
   if (nn) return nt;
   nn = 1;
   const t = ne(), i = te();
@@ -3473,7 +3485,7 @@ Make sure your charset is UTF-8`
   }, nt = a, nt;
 }
 var st = { exports: {} }, sn;
-function Aa() {
+function _a() {
   return sn || (sn = 1, (function(t) {
     var i = {
       single_source_shortest_paths: function(a, s, r) {
@@ -3543,7 +3555,7 @@ function Aa() {
 var an;
 function $a() {
   return an || (an = 1, (function(t) {
-    const i = ne(), a = Ea(), s = Ia(), r = Ba(), l = _a(), d = $n(), h = te(), u = Aa();
+    const i = ne(), a = Ea(), s = Ia(), r = Ba(), l = Aa(), d = $n(), h = te(), u = _a();
     function o(g) {
       return unescape(encodeURIComponent(g)).length;
     }
@@ -3628,11 +3640,11 @@ function $a() {
       for (let C = 0; C < g.length; C++) {
         const y = g[C], E = [];
         for (let I = 0; I < y.length; I++) {
-          const _ = y[I], N = "" + C + I;
-          E.push(N), w[N] = { node: _, lastCount: 0 }, T[N] = {};
-          for (let A = 0; A < $.length; A++) {
-            const M = $[A];
-            w[M] && w[M].node.mode === _.mode ? (T[M][N] = m(w[M].lastCount + _.length, _.mode) - m(w[M].lastCount, _.mode), w[M].lastCount += _.length) : (w[M] && (w[M].lastCount = _.length), T[M][N] = m(_.length, _.mode) + 4 + i.getCharCountIndicator(_.mode, x));
+          const A = y[I], N = "" + C + I;
+          E.push(N), w[N] = { node: A, lastCount: 0 }, T[N] = {};
+          for (let _ = 0; _ < $.length; _++) {
+            const M = $[_];
+            w[M] && w[M].node.mode === A.mode ? (T[M][N] = m(w[M].lastCount + A.length, A.mode) - m(w[M].lastCount, A.mode), w[M].lastCount += A.length) : (w[M] && (w[M].lastCount = A.length), T[M][N] = m(A.length, A.mode) + 4 + i.getCharCountIndicator(A.mode, x));
           }
         }
         $ = E;
@@ -3678,15 +3690,15 @@ var rn;
 function Ma() {
   if (rn) return Fe;
   rn = 1;
-  const t = te(), i = kt(), a = xa(), s = va(), r = ya(), l = wa(), d = ja(), h = _n(), u = Sa(), o = Na(), f = Ta(), p = ne(), m = $a();
+  const t = te(), i = kt(), a = xa(), s = va(), r = ya(), l = wa(), d = ja(), h = An(), u = Sa(), o = Na(), f = Ta(), p = ne(), m = $a();
   function b(C, y) {
     const E = C.size, I = l.getPositions(y);
-    for (let _ = 0; _ < I.length; _++) {
-      const N = I[_][0], A = I[_][1];
+    for (let A = 0; A < I.length; A++) {
+      const N = I[A][0], _ = I[A][1];
       for (let M = -1; M <= 7; M++)
         if (!(N + M <= -1 || E <= N + M))
           for (let L = -1; L <= 7; L++)
-            A + L <= -1 || E <= A + L || (M >= 0 && M <= 6 && (L === 0 || L === 6) || L >= 0 && L <= 6 && (M === 0 || M === 6) || M >= 2 && M <= 4 && L >= 2 && L <= 4 ? C.set(N + M, A + L, !0, !0) : C.set(N + M, A + L, !1, !0));
+            _ + L <= -1 || E <= _ + L || (M >= 0 && M <= 6 && (L === 0 || L === 6) || L >= 0 && L <= 6 && (M === 0 || M === 6) || M >= 2 && M <= 4 && L >= 2 && L <= 4 ? C.set(N + M, _ + L, !0, !0) : C.set(N + M, _ + L, !1, !0));
     }
   }
   function v(C) {
@@ -3699,37 +3711,37 @@ function Ma() {
   function k(C, y) {
     const E = r.getPositions(y);
     for (let I = 0; I < E.length; I++) {
-      const _ = E[I][0], N = E[I][1];
-      for (let A = -2; A <= 2; A++)
+      const A = E[I][0], N = E[I][1];
+      for (let _ = -2; _ <= 2; _++)
         for (let M = -2; M <= 2; M++)
-          A === -2 || A === 2 || M === -2 || M === 2 || A === 0 && M === 0 ? C.set(_ + A, N + M, !0, !0) : C.set(_ + A, N + M, !1, !0);
+          _ === -2 || _ === 2 || M === -2 || M === 2 || _ === 0 && M === 0 ? C.set(A + _, N + M, !0, !0) : C.set(A + _, N + M, !1, !0);
     }
   }
   function j(C, y) {
     const E = C.size, I = o.getEncodedBits(y);
-    let _, N, A;
+    let A, N, _;
     for (let M = 0; M < 18; M++)
-      _ = Math.floor(M / 3), N = M % 3 + E - 8 - 3, A = (I >> M & 1) === 1, C.set(_, N, A, !0), C.set(N, _, A, !0);
+      A = Math.floor(M / 3), N = M % 3 + E - 8 - 3, _ = (I >> M & 1) === 1, C.set(A, N, _, !0), C.set(N, A, _, !0);
   }
   function g(C, y, E) {
-    const I = C.size, _ = f.getEncodedBits(y, E);
-    let N, A;
+    const I = C.size, A = f.getEncodedBits(y, E);
+    let N, _;
     for (N = 0; N < 15; N++)
-      A = (_ >> N & 1) === 1, N < 6 ? C.set(N, 8, A, !0) : N < 8 ? C.set(N + 1, 8, A, !0) : C.set(I - 15 + N, 8, A, !0), N < 8 ? C.set(8, I - N - 1, A, !0) : N < 9 ? C.set(8, 15 - N - 1 + 1, A, !0) : C.set(8, 15 - N - 1, A, !0);
+      _ = (A >> N & 1) === 1, N < 6 ? C.set(N, 8, _, !0) : N < 8 ? C.set(N + 1, 8, _, !0) : C.set(I - 15 + N, 8, _, !0), N < 8 ? C.set(8, I - N - 1, _, !0) : N < 9 ? C.set(8, 15 - N - 1 + 1, _, !0) : C.set(8, 15 - N - 1, _, !0);
     C.set(I - 8, 8, 1, !0);
   }
   function x(C, y) {
     const E = C.size;
-    let I = -1, _ = E - 1, N = 7, A = 0;
+    let I = -1, A = E - 1, N = 7, _ = 0;
     for (let M = E - 1; M > 0; M -= 2)
       for (M === 6 && M--; ; ) {
         for (let L = 0; L < 2; L++)
-          if (!C.isReserved(_, M - L)) {
+          if (!C.isReserved(A, M - L)) {
             let O = !1;
-            A < y.length && (O = (y[A] >>> N & 1) === 1), C.set(_, M - L, O), N--, N === -1 && (A++, N = 7);
+            _ < y.length && (O = (y[_] >>> N & 1) === 1), C.set(A, M - L, O), N--, N === -1 && (_++, N = 7);
           }
-        if (_ += I, _ < 0 || E <= _) {
-          _ -= I, I = -I;
+        if (A += I, A < 0 || E <= A) {
+          A -= I, I = -I;
           break;
         }
       }
@@ -3739,48 +3751,48 @@ function Ma() {
     E.forEach(function(L) {
       I.put(L.mode.bit, 4), I.put(L.getLength(), p.getCharCountIndicator(L.mode, C)), L.write(I);
     });
-    const _ = t.getSymbolTotalCodewords(C), N = h.getTotalCodewordsCount(C, y), A = (_ - N) * 8;
-    for (I.getLengthInBits() + 4 <= A && I.put(0, 4); I.getLengthInBits() % 8 !== 0; )
+    const A = t.getSymbolTotalCodewords(C), N = h.getTotalCodewordsCount(C, y), _ = (A - N) * 8;
+    for (I.getLengthInBits() + 4 <= _ && I.put(0, 4); I.getLengthInBits() % 8 !== 0; )
       I.putBit(0);
-    const M = (A - I.getLengthInBits()) / 8;
+    const M = (_ - I.getLengthInBits()) / 8;
     for (let L = 0; L < M; L++)
       I.put(L % 2 ? 17 : 236, 8);
     return T(I, C, y);
   }
   function T(C, y, E) {
-    const I = t.getSymbolTotalCodewords(y), _ = h.getTotalCodewordsCount(y, E), N = I - _, A = h.getBlocksCount(y, E), M = I % A, L = A - M, O = Math.floor(I / A), J = Math.floor(N / A), Be = J + 1, pe = O - J, S = new u(pe);
+    const I = t.getSymbolTotalCodewords(y), A = h.getTotalCodewordsCount(y, E), N = I - A, _ = h.getBlocksCount(y, E), M = I % _, L = _ - M, O = Math.floor(I / _), G = Math.floor(N / _), Be = G + 1, pe = O - G, S = new u(pe);
     let R = 0;
-    const F = new Array(A), se = new Array(A);
-    let _e = 0;
+    const F = new Array(_), se = new Array(_);
+    let Ae = 0;
     const Pn = new Uint8Array(C.buffer);
-    for (let ae = 0; ae < A; ae++) {
-      const $e = ae < L ? J : Be;
-      F[ae] = Pn.slice(R, R + $e), se[ae] = S.encode(F[ae]), R += $e, _e = Math.max(_e, $e);
+    for (let ae = 0; ae < _; ae++) {
+      const $e = ae < L ? G : Be;
+      F[ae] = Pn.slice(R, R + $e), se[ae] = S.encode(F[ae]), R += $e, Ae = Math.max(Ae, $e);
     }
-    const Ae = new Uint8Array(I);
+    const _e = new Uint8Array(I);
     let Ct = 0, z, H;
-    for (z = 0; z < _e; z++)
-      for (H = 0; H < A; H++)
-        z < F[H].length && (Ae[Ct++] = F[H][z]);
+    for (z = 0; z < Ae; z++)
+      for (H = 0; H < _; H++)
+        z < F[H].length && (_e[Ct++] = F[H][z]);
     for (z = 0; z < pe; z++)
-      for (H = 0; H < A; H++)
-        Ae[Ct++] = se[H][z];
-    return Ae;
+      for (H = 0; H < _; H++)
+        _e[Ct++] = se[H][z];
+    return _e;
   }
   function $(C, y, E, I) {
-    let _;
+    let A;
     if (Array.isArray(C))
-      _ = m.fromArray(C);
+      A = m.fromArray(C);
     else if (typeof C == "string") {
       let O = y;
       if (!O) {
-        const J = m.rawSplit(C);
-        O = o.getBestVersionForData(J, E);
+        const G = m.rawSplit(C);
+        O = o.getBestVersionForData(G, E);
       }
-      _ = m.fromString(C, O || 40);
+      A = m.fromString(C, O || 40);
     } else
       throw new Error("Invalid data");
-    const N = o.getBestVersionForData(_, E);
+    const N = o.getBestVersionForData(A, E);
     if (!N)
       throw new Error("The amount of data is too big to be stored in a QR Code");
     if (!y)
@@ -3792,8 +3804,8 @@ The chosen QR Code version cannot contain this amount of data.
 Minimum version required to store current data is: ` + N + `.
 `
       );
-    const A = w(y, E, _), M = t.getSymbolSize(y), L = new s(M);
-    return b(L, y), v(L), k(L, y), g(L, E, 0), y >= 7 && j(L, y), x(L, A), isNaN(I) && (I = d.getBestMask(
+    const _ = w(y, E, A), M = t.getSymbolSize(y), L = new s(M);
+    return b(L, y), v(L), k(L, y), g(L, E, 0), y >= 7 && j(L, y), x(L, _), isNaN(I) && (I = d.getBestMask(
       L,
       g.bind(null, L, E)
     )), d.applyMask(I, L), g(L, E, I), {
@@ -3801,14 +3813,14 @@ Minimum version required to store current data is: ` + N + `.
       version: y,
       errorCorrectionLevel: E,
       maskPattern: I,
-      segments: _
+      segments: A
     };
   }
   return Fe.create = function(y, E) {
     if (typeof y > "u" || y === "")
       throw new Error("No input text");
-    let I = i.M, _, N;
-    return typeof E < "u" && (I = i.from(E.errorCorrectionLevel, i.M), _ = o.from(E.version), N = d.from(E.maskPattern), E.toSJISFunc && t.setToSJISFunction(E.toSJISFunc)), $(y, _, I, N);
+    let I = i.M, A, N;
+    return typeof E < "u" && (I = i.from(E.errorCorrectionLevel, i.M), A = o.from(E.version), N = d.from(E.maskPattern), E.toSJISFunc && t.setToSJISFunction(E.toSJISFunc)), $(y, A, I, N);
   }, Fe;
 }
 var at = {}, it = {}, ln;
@@ -4118,8 +4130,8 @@ function Ya(t) {
     });
   });
 }
-const Ga = 3e3;
-function Ja(t, i) {
+const Ja = 3e3;
+function Ga(t, i) {
   const a = B.useMemo(() => new Hn(t, i), [t, i]), s = B.useSyncExternalStore(a.subscribe, a.snapshot), [r, l] = B.useState(!1), d = r || s.locked, [h, u] = B.useState(null), o = a.dirty(), f = B.useRef(i), [p, m] = B.useState(null);
   B.useEffect(() => {
     let j = !1;
@@ -4149,7 +4161,7 @@ function Ja(t, i) {
       const g = a.state;
       !d && !g.conflict && !(g.error && g.form === f.current) && !g.saving && a.dirty() && a.save().catch(() => {
       });
-    }, Ga);
+    }, Ja);
     return () => window.clearInterval(j);
   }, [a, d]);
   const v = B.useMemo(() => p ? da(p.problems, p.form, s.form) : [], [p, s.form]);
@@ -4173,7 +4185,7 @@ function li({ formId: t, title: i, config: a, siteEmails: s }) {
   ] });
 }
 function Qa({ api: t, initial: i, siteEmails: a }) {
-  const s = Ja(t, i), { controller: r, state: l, form: d, dirty: h, edit: u, locked: o, problems: f } = s, p = d.schema;
+  const s = Ga(t, i), { controller: r, state: l, form: d, dirty: h, edit: u, locked: o, problems: f } = s, p = d.schema;
   c.useBreadcrumbs([{ label: n("Forms"), href: me.forms() }, { label: d.title || n("Untitled form") }]);
   const [m, b] = c.useConfirm(), [v, k] = B.useState(p.steps[0]?.id ?? ""), [j, g] = B.useState(!1), x = Dn("build", ["endings", "logic", "design", "settings", "emails", "share", "preview"]), [w, T] = B.useState(null), [$, C] = B.useState(null), y = p.steps.find((S) => S.id === v), E = (S) => {
     S.tab && S.tab !== x.value && x.onValueChange(S.tab), S.stepId && k(S.stepId), T(S);
@@ -4193,10 +4205,10 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
       S = !1;
     };
   }, [t, d.id, d.version]);
-  const I = B.useMemo(() => Kn($, d), [$, d]), _ = B.useMemo(() => xs(d, t.config.siteUrl, t.config.features.turnstile, t.config.defaults?.spam?.captcha), [d, t.config]), N = d.version > 0 && $ !== null && I.length > 0, A = (S) => u((R) => ({ ...R, schema: S })), M = (S) => A({ ...p, steps: p.steps.map((R) => R.id === S.id ? S : R) }), L = (S) => {
+  const I = B.useMemo(() => Kn($, d), [$, d]), A = B.useMemo(() => xs(d, t.config.siteUrl, t.config.features.turnstile, t.config.defaults?.spam?.captcha), [d, t.config]), N = d.version > 0 && $ !== null && I.length > 0, _ = (S) => u((R) => ({ ...R, schema: S })), M = (S) => _({ ...p, steps: p.steps.map((R) => R.id === S.id ? S : R) }), L = (S) => {
     const R = p.steps.findIndex((se) => se.id === v), F = R >= 0 ? [...p.steps.slice(0, R + 1), S, ...p.steps.slice(R + 1)] : [...p.steps, S];
-    A({ ...p, steps: F }), k(S.id);
-  }, O = (S) => L(Jn(S, p.steps, r.reservedKeys())), J = (S) => {
+    _({ ...p, steps: F }), k(S.id);
+  }, O = (S) => L(Gn(S, p.steps, r.reservedKeys())), G = (S) => {
     p.steps.length <= 1 || m(
       P(n("Delete “%s”? Rules that use it are removed, and emails that depend on it are switched off. You can undo this."), S.label || S.key),
       () => u((R) => Qn(R, S.id)),
@@ -4275,7 +4287,7 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
               disabled: o,
               getId: (S) => S.id,
               getLabel: (S) => S.label || S.key,
-              onReorder: (S) => A({ ...p, steps: S }),
+              onReorder: (S) => _({ ...p, steps: S }),
               children: (S, { handle: R, index: F }) => /* @__PURE__ */ e.jsxs("div", { className: `cf:flex cf:items-center cf:gap-2 cf:rounded-md cf:border cf:bg-card cf:p-2 ${S.id === v ? "cf:border-primary cf:ring-1 cf:ring-primary" : ""}`, children: [
                 /* @__PURE__ */ e.jsx(c.SortableHandle, { ...R, label: P(n("Move %s"), S.label || S.key) }),
                 /* @__PURE__ */ e.jsxs(
@@ -4312,7 +4324,7 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
             schema: p,
             reservedValues: r.reservedOptionValues(y.id),
             onChange: M,
-            onRenameKey: (S) => u((R) => Gn(R, y.id, S)),
+            onRenameKey: (S) => u((R) => Jn(R, y.id, S)),
             onRenameOption: (S, R) => u((F) => Yn(F, y.id, S, R)),
             actions: /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:gap-1", children: [
               /* @__PURE__ */ e.jsx(
@@ -4335,7 +4347,7 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
                   className: "cf:size-8 cf:text-destructive",
                   "aria-label": P(n("Delete “%s”"), y.label || y.key),
                   disabled: p.steps.length <= 1,
-                  onClick: () => J(y),
+                  onClick: () => G(y),
                   children: /* @__PURE__ */ e.jsx(Y, {})
                 }
               )
@@ -4350,7 +4362,7 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
           /* @__PURE__ */ e.jsx(q, { children: /* @__PURE__ */ e.jsx(pa, { form: d, onChange: (S) => u(() => S) }) }),
           /* @__PURE__ */ e.jsx(Pt, { form: d, group: "design", defaults: t.config.defaults, languages: t.config.languages, locale: t.config.locale, onChange: (S) => u(() => S) })
         ] }),
-        /* @__PURE__ */ e.jsx("div", { className: "cf:xl:sticky cf:xl:top-4 cf:xl:self-start", children: /* @__PURE__ */ e.jsx(At, { form: d, config: t.config }) })
+        /* @__PURE__ */ e.jsx("div", { className: "cf:xl:sticky cf:xl:top-4 cf:xl:self-start", children: /* @__PURE__ */ e.jsx(_t, { form: d, config: t.config }) })
       ] }) }),
       /* @__PURE__ */ e.jsx(c.TabsContent, { value: "settings", className: "cf:mt-4", children: /* @__PURE__ */ e.jsxs(c.CollapsibleCardGroup, { className: "cf:gap-6", children: [
         /* @__PURE__ */ e.jsx(q, { children: /* @__PURE__ */ e.jsx(os, { form: d, api: t, onChange: (S) => u(() => S) }) }),
@@ -4359,7 +4371,7 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
       ] }) }),
       /* @__PURE__ */ e.jsx(c.TabsContent, { value: "emails", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx(q, { children: /* @__PURE__ */ e.jsx(fa, { api: t, form: d, siteEmails: a, onChange: (S) => u(() => S), save: () => r.save() }) }) }),
       /* @__PURE__ */ e.jsx(c.TabsContent, { value: "share", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx(Va, { form: d, config: t.config }) }),
-      /* @__PURE__ */ e.jsx(c.TabsContent, { value: "preview", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx("div", { className: "cf:mx-auto cf:w-full cf:max-w-3xl", children: /* @__PURE__ */ e.jsx(At, { form: d, config: t.config, height: 680 }) }) }),
+      /* @__PURE__ */ e.jsx(c.TabsContent, { value: "preview", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx("div", { className: "cf:mx-auto cf:w-full cf:max-w-3xl", children: /* @__PURE__ */ e.jsx(_t, { form: d, config: t.config, height: 680 }) }) }),
       /* @__PURE__ */ e.jsx(c.TabsContent, { value: "logic", className: "cf:mt-4", children: /* @__PURE__ */ e.jsx(ta, { form: d, onChange: (S) => u(() => S), onOpenStep: (S) => {
         k(S), x.onValueChange("build");
       } }) })
@@ -4370,9 +4382,9 @@ function Qa({ api: t, initial: i, siteEmails: a }) {
         /* @__PURE__ */ e.jsx(c.DialogDescription, { children: d.version > 0 ? n("Visitors who start the form from now on get the new version. Conversations in progress keep the one they started with.") : n("The form becomes available to visitors. Later edits stay in the draft until you publish again.") })
       ] }),
       d.version > 0 && (I.length ? /* @__PURE__ */ e.jsx("ul", { className: "cf:list-disc cf:pl-5 cf:text-sm", children: I.map((S) => /* @__PURE__ */ e.jsx("li", { children: S }, S)) }) : /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-muted-foreground", children: n("Nothing changed since the live version.") })),
-      _.length > 0 && /* @__PURE__ */ e.jsxs("div", { role: "status", className: "cf:rounded-lg cf:border cf:border-amber-500/40 cf:bg-amber-500/10 cf:p-3 cf:text-sm", children: [
+      A.length > 0 && /* @__PURE__ */ e.jsxs("div", { role: "status", className: "cf:rounded-lg cf:border cf:border-amber-500/40 cf:bg-amber-500/10 cf:p-3 cf:text-sm", children: [
         /* @__PURE__ */ e.jsx("p", { className: "cf:font-medium", children: n("Check before you publish") }),
-        /* @__PURE__ */ e.jsx("ul", { className: "cf:mt-1 cf:list-disc cf:pl-5", children: _.map((S) => /* @__PURE__ */ e.jsx("li", { children: S.text }, S.text)) })
+        /* @__PURE__ */ e.jsx("ul", { className: "cf:mt-1 cf:list-disc cf:pl-5", children: A.map((S) => /* @__PURE__ */ e.jsx("li", { children: S.text }, S.text)) })
       ] }),
       /* @__PURE__ */ e.jsxs(c.DialogFooter, { children: [
         /* @__PURE__ */ e.jsx(c.Button, { variant: "outline", onClick: () => g(!1), children: n("Cancel") }),

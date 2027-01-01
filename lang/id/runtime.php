@@ -4,11 +4,17 @@
 // "npm run lang:sync". Apps change it in lang/vendor/chatflow/{locale}/runtime.php.
 
 return [
+	'sendAnswer'         => 'Kirim jawaban',
+	'replyHint'          => 'Tulis jawaban…',
+	'messageHint'        => 'Tulis pesan…',
+	'emailHint'          => 'Alamat email Anda',
 	'previewRedirect'    => 'Tujuan pratinjau (tanpa pengalihan)',
 	'invalidEmail'       => 'Masukkan alamat email yang valid.',
 	'plainText'          => 'Tulis jawaban Anda sebagai teks biasa, tanpa kode HTML.',
 	'openChat'           => 'Buka chat',
 	'closeChat'          => 'Tutup chat',
+	'minimizeChat'       => 'Kecilkan chat',
+	'submitted'          => 'Jawaban terkirim',
 	'formDialog'         => 'Formulir chat',
 	'loading'            => 'Memuat percakapan…',
 	'continue'           => 'Lanjut',
