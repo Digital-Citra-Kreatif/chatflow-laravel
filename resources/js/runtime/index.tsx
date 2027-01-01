@@ -82,6 +82,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   if (themeStyle && /^https?:/.test(themeStyle)) { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = themeStyle; shadow.insertBefore(link, root); }
   const config: RuntimeOptions = { ...options, formId: id, locale: options.locale ?? host.dataset.locale ?? document.documentElement.lang ?? 'en', mode: options.mode ?? (['fullpage', 'launcher', 'popup'].includes(host.dataset.mode ?? '') ? host.dataset.mode as 'fullpage' | 'launcher' | 'popup' : 'inline') };
   const conversation = config.mode === 'inline' && host.dataset.presentation === 'conversation';
+  const presentation = conversation ? { conversationHost: host } : {};
   if (conversation) root.className = 'inline-conversation';
   const captchaRoot = document.createElement('div'); captchaRoot.className = 'captcha';
   // The widget lives in the page itself, where its script can find it. The conversation shows it through a slot
@@ -305,7 +306,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
       initialize();
     };
     const route = { source, change, api: api ?? new ApiClient(restUrl!), preview: !!options.preview, ...(selected ? { selected } : {}) };
-    render(<Chat {...(conversation ? { conversationHost: host } : {})} key={selected ? 'destination' : 'opener'} controller={current} route={route} closable={isLauncher} onClose={close} />, chatRoot);
+    render(<Chat {...presentation} key={selected ? 'destination' : 'opener'} controller={current} route={route} closable={isLauncher} onClose={close} />, chatRoot);
   };
   if (wantsTheme && themeFrontend && !config.form?.form.purpose) {
     try {
@@ -314,9 +315,9 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
       // A broken theme frontend must never leave visitors without a form.
       console.error('ChatFlow: the theme frontend failed; using the built-in chat.', error);
       chatRoot.replaceChildren();
-      render(<Chat {...(conversation ? { conversationHost: host } : {})} controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
+      render(<Chat {...presentation} controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
     }
-  } else render(<Chat {...(conversation ? { conversationHost: host } : {})} controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
+  } else render(<Chat {...presentation} controller={controller} closable={isLauncher} onClose={close} />, chatRoot);
   const handle: RuntimeHandle = {
     unmount: () => { if (autoTimer) clearTimeout(autoTimer); stopFollowing?.(); if (scrollHandler) window.removeEventListener('scroll', scrollHandler); if (viewportHandler) for (const event of ['resize', 'scroll']) globalThis.visualViewport?.removeEventListener(event, viewportHandler); if (openTrigger) document.removeEventListener('click', openTrigger); if (keyHandler) document.removeEventListener('keydown', keyHandler); unsubscribe(); releaseFont(); colorScheme?.removeEventListener('change', restyle); controller.dispose(); if (typeof cleanupFrontend === 'function') { try { cleanupFrontend(); } catch { /* Theme cleanup errors must not block unmount. */ } } render(null, chatRoot); shadow.replaceChildren(); captchaWidget.remove(); window.removeEventListener('online', connection); window.removeEventListener('offline', connection); window.removeEventListener('storage', externalChange); mounted.delete(host); },
     prefill: answers => controller.prefillAnswers(answers),

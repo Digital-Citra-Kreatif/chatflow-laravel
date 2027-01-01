@@ -88,7 +88,9 @@ function TextInput({ step, value, disabled, onAnswer, phrase, error, launcher, c
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7" /></svg>
       </button>
     </div>
-    {step.type === 'long_text' && counter}
+    {step.type === 'long_text' && (conversation
+      ? <small><span className="sr-only">{phrase('longTextHint')}</span>{step.validation?.maxLength && `${draft.length}/${step.validation.maxLength} ${phrase('characters')}`}</small>
+      : counter)}
   </form>;
   return <form className={launcher && step.settings?.buttonLabel ? 'custom-action' : undefined} noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
     <label for={`input-${step.id}`}>{step.label}</label>

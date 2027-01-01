@@ -69,7 +69,7 @@ export function Chat({ controller, conversationHost, route, onClose, closable = 
   const restartTrigger = useRef<HTMLElement | null>(null);
   /** Leave the confirmation (Cancel, or Escape) for the button that opened it. */
   const keepAnswers = () => { setConfirmingRestart(false); (restartTrigger.current ?? askRestartRef.current)?.focus({ preventScroll: true }); };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const box = confirmRef.current;
     if (!confirmingRestart || !box) return;
     if (!conversationHost) box.scrollIntoView?.({ block: 'nearest' });
