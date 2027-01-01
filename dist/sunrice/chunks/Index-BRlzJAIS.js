@@ -1,9 +1,9 @@
-import { c as x, u as a, _ as t, a as _, j as e, r as i, b as n, s as d, e as H } from "./urls-CUfOG-1f.js";
-import { d as L } from "./formIO-B6XUHznd.js";
-import { f as v, a as F, r as R, b as P } from "./format-Yc9e7oCo.js";
-import { P as U } from "./plus-D5sj3zhC.js";
-import { T as g } from "./trash-CQpbWN0w.js";
-import { R as E } from "./rotate-ccw-Dg9UjxkI.js";
+import { c as x, u as a, _ as t, a as _, j as e, r as i, b as n, s as d, e as H } from "./urls-QVWi-iX9.js";
+import { d as L } from "./formIO-DH5M_gfR.js";
+import { f as g, a as F, r as R, b as P } from "./format-CTxUVgi2.js";
+import { P as U } from "./plus-3mx9D3Ue.js";
+import { T as v } from "./trash-BilKrZQj.js";
+import { R as E } from "./rotate-ccw-BVTnFGYL.js";
 const w = {
   name: "arrow-down",
   size: 24,
@@ -48,10 +48,10 @@ const T = {
 };
 T.node;
 const J = x(T);
-function Z({ forms: m, filters: l, counts: u, config: S }) {
+function Z({ forms: m, filters: r, counts: u, config: S }) {
   a.useBreadcrumbs([{ label: t("Forms") }]);
-  const c = { ...m, data: m.data.map((s) => ({ ...s, name: s.name.trim() || t("Untitled form") })) }, C = _(S), [j, k] = a.useConfirm(), r = l.status === "trash", p = (s) => {
-    const o = { ...l, page: 1, ...s };
+  const c = { ...m, data: m.data.map((s) => ({ ...s, name: s.name.trim() || t("Untitled form") })) }, C = _(S), [j, k] = a.useConfirm(), l = r.status === "trash", p = (s) => {
+    const o = { ...r, page: 1, ...s };
     return n.forms({
       status: o.status,
       search: o.search,
@@ -59,7 +59,7 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
       order: o.sort === "title" ? o.order : void 0,
       page: o.page > 1 ? o.page : void 0
     });
-  }, h = (s) => i.router.get(p(s), {}, { preserveState: !0, preserveScroll: !0, replace: !0 }), D = () => h({ sort: "title", order: l.sort === "title" && l.order === "asc" ? "desc" : "asc" }), f = (s) => i.router.post(s, {}, { preserveScroll: !0 }), M = async (s) => {
+  }, h = (s) => i.router.get(p(s), {}, { preserveState: !0, preserveScroll: !0, replace: !0 }), D = () => h({ sort: "title", order: r.sort === "title" && r.order === "asc" ? "desc" : "asc" }), f = (s) => i.router.post(s, {}, { preserveScroll: !0 }), M = async (s) => {
     try {
       L(await C.request(`admin/forms/${s.id}`));
     } catch (o) {
@@ -78,26 +78,25 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
     d(t("Permanently delete “%s”? This can’t be undone. A form that still has submissions can’t be deleted."), s.name),
     () => i.router.delete(n.form(s.id), { preserveScroll: !0 }),
     { label: t("Permanently delete"), destructive: !0 }
-  ), z = /* @__PURE__ */ new Date(), b = !!l.search || l.status === "draft" || l.status === "publish";
-  return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
+  ), z = /* @__PURE__ */ new Date(), b = !!r.search || r.status === "draft" || r.status === "publish";
+  return /* @__PURE__ */ e.jsxs("div", { className: "chatflow-page cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(i.Head, { title: t("Forms") }),
     k,
     /* @__PURE__ */ e.jsx(
       a.PageHeader,
       {
-        title: r ? /* @__PURE__ */ e.jsx(a.TrashTitle, { children: t("Forms") }) : t("Forms"),
-        description: r ? void 0 : t("Conversational forms that feel like a chat. Draft here, publish when you are ready to share."),
-        primary: !r && /* @__PURE__ */ e.jsx(a.Button, { asChild: !0, children: /* @__PURE__ */ e.jsxs(i.Link, { href: n.createForm(), children: [
+        title: l ? /* @__PURE__ */ e.jsx(a.TrashTitle, { children: t("Forms") }) : t("Forms"),
+        primary: !l && /* @__PURE__ */ e.jsx(a.Button, { asChild: !0, children: /* @__PURE__ */ e.jsxs(i.Link, { href: n.createForm(), children: [
           /* @__PURE__ */ e.jsx(U, {}),
           " ",
           t("New form")
         ] }) })
       }
     ),
-    r && /* @__PURE__ */ e.jsx(a.TrashBanner, { items: t("forms"), onBack: () => h({ status: "" }) }),
+    l && /* @__PURE__ */ e.jsx(a.TrashBanner, { items: t("forms"), onBack: () => h({ status: "" }) }),
     /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-wrap cf:items-center cf:gap-2", children: [
-      /* @__PURE__ */ e.jsx(a.SearchInput, { value: l.search, onSearch: (s) => h({ search: s }), placeholder: t("Search forms…"), "aria-label": t("Search forms") }),
-      !r && /* @__PURE__ */ e.jsxs(a.Select, { value: l.status || "all", onValueChange: (s) => h({ status: s === "all" ? "" : s }), children: [
+      /* @__PURE__ */ e.jsx(a.SearchInput, { value: r.search, onSearch: (s) => h({ search: s }), placeholder: t("Search forms…"), "aria-label": t("Search forms") }),
+      !l && /* @__PURE__ */ e.jsxs(a.Select, { value: r.status || "all", onValueChange: (s) => h({ status: s === "all" ? "" : s }), children: [
         /* @__PURE__ */ e.jsx(a.SelectTrigger, { className: "cf:w-auto cf:min-w-40 cf:max-w-full", "aria-label": t("Status"), children: /* @__PURE__ */ e.jsx(a.SelectValue, {}) }),
         /* @__PURE__ */ e.jsxs(a.SelectContent, { children: [
           /* @__PURE__ */ e.jsx(a.SelectItem, { value: "all", children: d(t("Status: all (%d)"), u.all) }),
@@ -105,8 +104,8 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
           /* @__PURE__ */ e.jsx(a.SelectItem, { value: "draft", children: d(t("Draft (%d)"), u.draft) })
         ] })
       ] }),
-      !r && u.trash > 0 && /* @__PURE__ */ e.jsxs(a.Button, { variant: "ghost", className: "cf:ml-auto", onClick: () => h({ status: "trash" }), children: [
-        /* @__PURE__ */ e.jsx(g, {}),
+      !l && u.trash > 0 && /* @__PURE__ */ e.jsxs(a.Button, { variant: "ghost", className: "cf:ml-auto", onClick: () => h({ status: "trash" }), children: [
+        /* @__PURE__ */ e.jsx(v, {}),
         " ",
         t("Trash")
       ] })
@@ -114,7 +113,7 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
     /* @__PURE__ */ e.jsxs(a.Card, { className: "cf:gap-0 cf:overflow-hidden cf:py-0", children: [
       /* @__PURE__ */ e.jsxs(a.Table, { className: "sunrice-resource-table", role: "table", children: [
         /* @__PURE__ */ e.jsx(a.TableHeader, { className: "cf:bg-muted/60", role: "rowgroup", children: /* @__PURE__ */ e.jsxs(a.TableRow, { className: "cf:hover:bg-transparent", role: "row", children: [
-          /* @__PURE__ */ e.jsx(a.TableHead, { role: "columnheader", "data-col": "sort", "aria-sort": l.sort !== "title" ? void 0 : l.order === "asc" ? "ascending" : "descending", children: /* @__PURE__ */ e.jsxs(
+          /* @__PURE__ */ e.jsx(a.TableHead, { role: "columnheader", "data-col": "sort", "aria-sort": r.sort !== "title" ? void 0 : r.order === "asc" ? "ascending" : "descending", children: /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
@@ -122,7 +121,7 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
               className: "cf:-ml-2 cf:inline-flex cf:h-8 cf:items-center cf:gap-1 cf:rounded-md cf:px-2 cf:hover:bg-accent cf:hover:text-accent-foreground",
               children: [
                 t("Name"),
-                l.sort !== "title" ? /* @__PURE__ */ e.jsx(V, { className: "cf:size-3 cf:opacity-40" }) : l.order === "asc" ? /* @__PURE__ */ e.jsx($, { className: "cf:size-3" }) : /* @__PURE__ */ e.jsx(q, { className: "cf:size-3" })
+                r.sort !== "title" ? /* @__PURE__ */ e.jsx(V, { className: "cf:size-3 cf:opacity-40" }) : r.order === "asc" ? /* @__PURE__ */ e.jsx($, { className: "cf:size-3" }) : /* @__PURE__ */ e.jsx(q, { className: "cf:size-3" })
               ]
             }
           ) }),
@@ -133,20 +132,20 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
           /* @__PURE__ */ e.jsx(a.TableHead, { role: "columnheader", className: "cf:w-px", children: /* @__PURE__ */ e.jsx("span", { className: "cf:sr-only", children: t("Actions") }) })
         ] }) }),
         /* @__PURE__ */ e.jsxs(a.TableBody, { role: "rowgroup", children: [
-          c.data.map((s) => /* @__PURE__ */ e.jsxs(a.TableRow, { role: "row", className: r ? "cf:text-muted-foreground" : void 0, children: [
-            /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "title", children: /* @__PURE__ */ e.jsx("div", { className: "cf:max-w-80 cf:truncate cf:max-lg:max-w-none cf:max-lg:whitespace-normal", children: r ? /* @__PURE__ */ e.jsx("span", { className: "cf:font-medium", children: s.name }) : /* @__PURE__ */ e.jsx(i.Link, { href: n.form(s.id), className: "cf:font-medium cf:underline-offset-4 cf:hover:underline", children: s.name }) }) }),
+          c.data.map((s) => /* @__PURE__ */ e.jsxs(a.TableRow, { role: "row", className: l ? "cf:text-muted-foreground" : void 0, children: [
+            /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "title", children: /* @__PURE__ */ e.jsx("div", { className: "cf:max-w-80 cf:truncate cf:max-lg:max-w-none cf:max-lg:whitespace-normal", children: l ? /* @__PURE__ */ e.jsx("span", { className: "cf:font-medium", children: s.name }) : /* @__PURE__ */ e.jsx(i.Link, { href: n.form(s.id), className: "cf:font-medium cf:underline-offset-4 cf:hover:underline", children: s.name }) }) }),
             /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "field", "data-label": t("Status"), children: /* @__PURE__ */ e.jsx(O, { form: s }) }),
-            /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "field", "data-label": t("Submissions"), className: "cf:text-right cf:tabular-nums", children: s.completed > 0 && !r ? /* @__PURE__ */ e.jsx(i.Link, { href: n.submissions({ formId: s.id }), className: "cf:underline-offset-4 cf:hover:underline", children: v(s.completed) }) : v(s.completed) }),
+            /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "field", "data-label": t("Submissions"), className: "cf:text-right cf:tabular-nums", children: s.completed > 0 && !l ? /* @__PURE__ */ e.jsx(i.Link, { href: n.submissions({ formId: s.id }), className: "cf:underline-offset-4 cf:hover:underline", children: g(s.completed) }) : g(s.completed) }),
             /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "field", "data-label": t("Completion"), className: "cf:text-right cf:tabular-nums", children: s.started > 0 ? F(s.completionRate) : "—" }),
             /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "field", "data-label": t("Last submission"), className: "cf:whitespace-nowrap", title: s.lastSubmissionAt ? P(s.lastSubmissionAt) : void 0, children: R(s.lastSubmissionAt, z) || "—" }),
-            /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": r ? "trash-actions" : "actions", className: "cf:w-px cf:text-right", children: r ? /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:justify-end cf:gap-2", children: [
+            /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": l ? "trash-actions" : "actions", className: "cf:w-px cf:text-right", children: l ? /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:justify-end cf:gap-2", children: [
               /* @__PURE__ */ e.jsxs(a.Button, { variant: "outline", size: "sm", "aria-label": d(t("Restore %s"), s.name), onClick: () => f(n.formAction(s.id, "restore")), children: [
                 /* @__PURE__ */ e.jsx(E, {}),
                 " ",
                 t("Restore")
               ] }),
               /* @__PURE__ */ e.jsxs(a.Button, { variant: "ghost", size: "sm", className: "cf:text-destructive cf:hover:text-destructive", "aria-label": d(t("Permanently delete %s"), s.name), onClick: () => A(s), children: [
-                /* @__PURE__ */ e.jsx(g, {}),
+                /* @__PURE__ */ e.jsx(v, {}),
                 " ",
                 t("Permanently delete")
               ] })
@@ -168,8 +167,8 @@ function Z({ forms: m, filters: l, counts: u, config: S }) {
             ] }) })
           ] }, s.id)),
           c.data.length === 0 && /* @__PURE__ */ e.jsx(a.TableRow, { role: "row", children: /* @__PURE__ */ e.jsx(a.TableCell, { role: "cell", "data-col": "empty", colSpan: 6, className: "cf:h-24 cf:text-center cf:text-muted-foreground", children: /* @__PURE__ */ e.jsxs("span", { className: "cf:flex cf:flex-col cf:items-center cf:gap-1", children: [
-            b ? /* @__PURE__ */ e.jsx(a.NothingMatches, { onClear: () => h({ search: "", status: r ? "trash" : "" }) }) : r ? t("The trash is empty.") : t("No forms yet. Create one from a template or start blank."),
-            !r && !b && /* @__PURE__ */ e.jsx(a.TrashHint, { count: u.trash, onShow: () => h({ status: "trash" }) })
+            b ? /* @__PURE__ */ e.jsx(a.NothingMatches, { onClear: () => h({ search: "", status: l ? "trash" : "" }) }) : l ? t("The trash is empty.") : t("No forms yet. Create one from a template or start blank."),
+            !l && !b && /* @__PURE__ */ e.jsx(a.TrashHint, { count: u.trash, onShow: () => h({ status: "trash" }) })
           ] }) }) })
         ] })
       ] }),

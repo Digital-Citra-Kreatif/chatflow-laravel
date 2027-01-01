@@ -118,7 +118,7 @@ function ShowIf({ step, schema, onChange }: { step: Step; schema: FormSchema; on
   const near = answerSteps(earlier).at(-1)?.id;
   const set = (showIf: Step['showIf'] | null) => onChange(withShowIf(step, showIf));
   return (
-    <div className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-3">
+    <div className="cf:flex cf:flex-col cf:gap-3 cf:border-t cf:pt-4">
       <div className="cf:flex cf:items-center cf:gap-3">
         <Switch id={`cf-show-if-${step.id}`} checked={Boolean(step.showIf)} disabled={!step.showIf && !near}
           onCheckedChange={(on: boolean) => set(on ? { all: [newPredicate(earlier, near)] } : null)} />
@@ -200,7 +200,7 @@ function Options({ step, schema, reservedValues, onChange, onRenameOption }: {
           const at = `schema.steps.${step.id}.options.${option.id}`;
           const change = (changes: Partial<Option>) => setOptions(options.map((item) => (item.id === option.id ? { ...item, ...changes } : item)));
           return (
-          <div className="cf:flex cf:flex-col cf:gap-2 cf:rounded-md cf:border cf:p-3">
+          <div className="cf:flex cf:flex-col cf:gap-2 cf:border-t cf:pt-4">
             <div className="cf:flex cf:items-center cf:gap-2">
               <SortableHandle {...handle} label={sprintf(__('Move %s'), option.label)} />
               <div className="cf:min-w-0 cf:flex-1">

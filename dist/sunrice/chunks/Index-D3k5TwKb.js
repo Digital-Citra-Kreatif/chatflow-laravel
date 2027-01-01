@@ -1,9 +1,9 @@
-import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, h as q, r as G, b as de } from "./urls-CUfOG-1f.js";
-import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-BFrE47hr.js";
-import { C as oe, D as fe } from "./download-i6Q6h3Tf.js";
-import { c as F, b as Te, d as Ie, a as ke } from "./format-Yc9e7oCo.js";
-import { T as O } from "./trash-CQpbWN0w.js";
-import { R as ce } from "./rotate-ccw-Dg9UjxkI.js";
+import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, h as q, r as G, b as de } from "./urls-QVWi-iX9.js";
+import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-D6uVWZCj.js";
+import { C as oe, D as fe } from "./download-Dp3snzsq.js";
+import { c as F, b as Te, d as Ie, a as ke } from "./format-CTxUVgi2.js";
+import { T as O } from "./trash-BilKrZQj.js";
+import { R as ce } from "./rotate-ccw-BVTnFGYL.js";
 const ue = {
   name: "chevrons-up-down",
   size: 24,
@@ -260,14 +260,13 @@ function Ge({ config: n }) {
   ), te = () => {
     E(void 0), I({ formId: void 0, from: void 0, to: void 0, search: void 0, isRead: void 0, isStarred: void 0, delivery: void 0, fieldKey: void 0, operator: void 0, value: void 0 });
   }, D = r?.items ?? [], je = D.length > 0 && i.length === D.length, ae = r ? Math.max(1, Math.ceil(r.total / r.perPage)) : 1, re = Y(c), N = b.status === "trash", K = N && (w || L), le = 3 + z.length + (V ? 1 : 0) + (K ? 1 : 0), H = r && D.length ? (r.page - 1) * r.perPage + 1 : null;
-  return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
+  return /* @__PURE__ */ e.jsxs("div", { className: "chatflow-page cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(G.Head, { title: t("Submissions") }),
     d,
     /* @__PURE__ */ e.jsx(
       s.PageHeader,
       {
         title: N ? /* @__PURE__ */ e.jsx(s.TrashTitle, { children: t("Submissions") }) : t("Submissions"),
-        description: N ? void 0 : t("Read every response, follow up on partial conversations and export what you need."),
         primary: X && !N && /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", onClick: () => k(!0), children: [
           /* @__PURE__ */ e.jsx(fe, {}),
           " ",
@@ -277,7 +276,7 @@ function Ge({ config: n }) {
     ),
     N && /* @__PURE__ */ e.jsx(s.TrashBanner, { items: t("submissions"), onBack: () => I({ status: void 0 }) }),
     !N && /* @__PURE__ */ e.jsx($e, { api: o, revision: C, onShow: (a) => I({ delivery: a, status: void 0 }) }),
-    !N && /* @__PURE__ */ e.jsx(s.Tabs, { value: b.status ?? "", onValueChange: (a) => I({ status: a }), children: /* @__PURE__ */ e.jsx(s.TabsList, { className: "cf:justify-start!", children: Ve.map((a) => /* @__PURE__ */ e.jsx(s.TabsTrigger, { value: a, "aria-controls": void 0, children: ne(a) }, a)) }) }),
+    !N && /* @__PURE__ */ e.jsx(s.Tabs, { value: b.status ?? "", onValueChange: (a) => I({ status: a }), children: /* @__PURE__ */ e.jsx(s.TabsList, { className: "cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8", children: Ve.map((a) => /* @__PURE__ */ e.jsx(s.TabsTrigger, { value: a, "aria-controls": void 0, children: ne(a) }, a)) }) }),
     /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-wrap cf:items-center cf:gap-2", children: [
       /* @__PURE__ */ e.jsx(s.SearchInput, { value: b.search, onSearch: (a) => I({ search: a }), placeholder: t("Search answers…"), "aria-label": t("Search answers") }),
       /* @__PURE__ */ e.jsx(

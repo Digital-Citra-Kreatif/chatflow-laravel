@@ -149,22 +149,25 @@ export function AnswerArea({ label, value, onChange, steps }: { label: string; v
   // also captures the caret when the admin moves to the "Insert an answer" menu.
   return <div ref={container} className="cff-answer-area" onSelect={(event) => remember(event.target)} onBlur={(event) => remember(event.target)}>
     <Area label={label} value={value} onChange={onChange} />
-    <Field label={__('Text to use if the answer is missing (optional)', 'chatflow-forms')} value={fallback} onChange={setFallback} />
-    <Select label={__('Insert an answer', 'chatflow-forms')} value="" choices={[
-      { label: __('Choose a question', 'chatflow-forms'), value: '' },
-      ...steps.map(step => ({ label: step.label || step.key, value: `{{${step.key}}}` })),
-    ]} onChange={tag => {
-      if (!tag) return;
-      const textarea = container.current?.querySelector('textarea');
-      if (textarea && textarea === textarea.ownerDocument.activeElement) remember(textarea);
-      if (fallback) tag = tag.slice(0, -2) + '|' + fallback.replace(/[{}]/g, '') + '}}';
-      const start = Math.min(selection.current?.start ?? value.length, value.length);
-      const end = Math.min(selection.current?.end ?? start, value.length);
-      onChange(value.slice(0, start) + tag + value.slice(end));
-      selection.current = { start: start + tag.length, end: start + tag.length };
-      requestAnimationFrame(() => { const input = container.current?.querySelector('textarea'); input?.focus(); input?.setSelectionRange(start + tag.length, start + tag.length); });
-    }} />
-    <p className="description">{__('Missing answers use the optional fallback, or appear blank if it is empty.', 'chatflow-forms')}</p>
+    <details>
+      <summary>{__('Insert an answer', 'chatflow-forms')}</summary>
+      <Field label={__('Text to use if the answer is missing (optional)', 'chatflow-forms')} value={fallback} onChange={setFallback} />
+      <Select label={__('Insert an answer', 'chatflow-forms')} value="" choices={[
+        { label: __('Choose a question', 'chatflow-forms'), value: '' },
+        ...steps.map(step => ({ label: step.label || step.key, value: `{{${step.key}}}` })),
+      ]} onChange={tag => {
+        if (!tag) return;
+        const textarea = container.current?.querySelector('textarea');
+        if (textarea && textarea === textarea.ownerDocument.activeElement) remember(textarea);
+        if (fallback) tag = tag.slice(0, -2) + '|' + fallback.replace(/[{}]/g, '') + '}}';
+        const start = Math.min(selection.current?.start ?? value.length, value.length);
+        const end = Math.min(selection.current?.end ?? start, value.length);
+        onChange(value.slice(0, start) + tag + value.slice(end));
+        selection.current = { start: start + tag.length, end: start + tag.length };
+        requestAnimationFrame(() => { const input = container.current?.querySelector('textarea'); input?.focus(); input?.setSelectionRange(start + tag.length, start + tag.length); });
+      }} />
+      <p className="description">{__('Missing answers use the optional fallback, or appear blank if it is empty.', 'chatflow-forms')}</p>
+    </details>
   </div>;
 }
 export function Check({
@@ -179,6 +182,7 @@ export function Check({
   return <ToggleControl label={label} checked={value ?? false} onChange={onChange} />;
 }
 export function Select({
+  disabled,
   label,
   value,
   choices,
@@ -186,10 +190,11 @@ export function Select({
 }: {
   label: string;
   value: string | undefined;
+  disabled?: boolean;
   choices: { label: string; value: string }[];
   onChange: (value: string) => void;
 }) {
-  return <SelectControl label={label} value={value ?? ''} options={choices} onChange={onChange} />;
+  return <SelectControl disabled={!!disabled} label={label} value={value ?? ''} options={choices} onChange={onChange} />;
 }
 export function JsonEditor<T>({
   label,

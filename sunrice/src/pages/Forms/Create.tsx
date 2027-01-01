@@ -54,7 +54,7 @@ export default function FormsCreate({ templates, config }: Props) {
   const fromFile = (file: File) => create('import', async () => importForm(await file.text(), api));
 
   return (
-    <div className="cf:flex cf:flex-col cf:gap-6">
+    <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
       <Head title={__('New form')} />
       <PageHeader
         title={__('New form')}

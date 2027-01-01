@@ -1,3 +1,4 @@
+import './locale';
 // Classic-script entry: exposes the inbox on window.CFFAdmin without WordPress globals.
 import { mountSubmissions } from '../submissions/index';
 

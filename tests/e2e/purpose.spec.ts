@@ -82,7 +82,11 @@ test('published destinations are editable in both builders', async ({ page }) =>
   await login(page, `/admin/chatflow/forms/${opener.id}`);
   await page.getByRole('tab', { name: 'Settings' }).click();
   await expect(page.getByRole('combobox', { name: 'Form for choice 1' })).toContainText('Studio pricing');
-  await page.getByRole('textbox', { name: 'Choice 1' }).fill('Ask for a price');
+  const answer = page.getByRole('textbox', { name: 'Choice 1' });
+  const destination = page.getByRole('combobox', { name: 'Form for choice 1' });
+  await expect(page.getByText('Visitor answer', { exact: true }).first()).toBeVisible();
+  await expect.poll(async () => Math.abs((await answer.boundingBox())!.y - (await destination.boundingBox())!.y)).toBeLessThan(3);
+  await answer.fill('Ask for a price');
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Publish new version' }).click();
   await expect(page.getByText('Published. Visitors now get this version.')).toBeVisible();
@@ -90,4 +94,38 @@ test('published destinations are editable in both builders', async ({ page }) =>
   await page.getByRole('button', { name: 'Form settings', exact: true }).click();
   await expect(page.getByLabel('Choice 1', { exact: true })).toHaveValue('Ask for a price');
   await expect(page.getByLabel('Form for choice 1', { exact: true })).toHaveValue(String(quote.id));
+});
+
+test('phone editors keep all sections reachable and group each opening answer with its form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { opener, quote, help } = await setup(page);
+  await login(page, `/admin/chatflow/forms/${opener.id}`);
+  const tabs = page.getByRole('tablist');
+  await expect(page.getByRole('tab', { name: 'Preview' })).toBeInViewport();
+  expect(await tabs.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const question = page.locator('[data-step-id]').first();
+  await expect(question).toBeHidden();
+  await expect(page.locator('dd').filter({ hasText: 'Studio pricing' })).toBeVisible();
+  await page.getByRole('button', { name: /Regular questions/ }).click();
+  await question.click();
+  await expect(page.getByLabel('Bot message', { exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'Back to questions' }).click();
+  await expect(question).toBeFocused();
+
+  await page.getByRole('button', { name: 'Edit opening question' }).click();
+  const destination = page.getByRole('combobox', { name: 'Form for choice 1' });
+  await expect(destination).toContainText('Studio pricing');
+  const answer = page.getByRole('textbox', { name: 'Choice 1' });
+  await expect(answer).toBeVisible();
+  expect((await destination.boundingBox())!.y).toBeGreaterThan((await answer.boundingBox())!.y);
+  await destination.click();
+  await expect(page.getByRole('option', { name: `Studio assistance (#${help.id})`, exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await login(page, `/chatflow/admin?page=cff-builder&formId=${opener.id}`);
+  await expect(page.locator('dd').filter({ hasText: 'Studio pricing' })).toBeVisible();
+  await expect(page.locator('[data-step-id]').first()).toBeHidden();
+  await page.getByRole('button', { name: 'Edit opening question' }).click();
+  await expect(page.getByLabel('Form for choice 1', { exact: true })).toHaveValue(String(quote.id));
+  expect(await page.locator('.cff-tabs:visible').evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth))).toBe(true);
 });

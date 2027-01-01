@@ -23,7 +23,7 @@ export function PalettePicker({ form, onChange }: { form: FormDTO; onChange: (fo
         {palettes().map((palette) => (
           <button key={palette.id} type="button" aria-pressed={current?.id === palette.id}
             onClick={() => onChange({ ...form, settings: { ...form.settings, appearance: applyPalette(appearance, palette) } })}
-            className="cf:flex cf:flex-col cf:gap-2 cf:rounded-lg cf:border cf:p-3 cf:text-left cf:hover:bg-accent cf:disabled:pointer-events-none cf:disabled:opacity-50 cf:aria-pressed:border-primary cf:aria-pressed:ring-1 cf:aria-pressed:ring-primary">
+            className="cf:flex cf:flex-col cf:gap-2 cf:rounded-md cf:p-3 cf:text-left cf:hover:bg-accent cf:disabled:pointer-events-none cf:disabled:opacity-50 cf:aria-pressed:ring-1 cf:aria-pressed:ring-primary">
             <span className="cf:flex cf:h-10 cf:overflow-hidden cf:rounded-md cf:border" aria-hidden="true">
               <span className="cf:flex-1" style={{ background: palette.colors.headerBackground }} />
               <span className="cf:flex-1" style={{ background: palette.colors.chatBackground }} />

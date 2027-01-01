@@ -2,6 +2,21 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## 0.4.1 (2027-01-01)
+
+No migrations. Publish the assets again with `php artisan vendor:publish --tag=chatflow-assets --force`.
+With the Sunrice panel, also run `php artisan sunrice:assets`. The panel needs `sunrice/admin` 0.8.33 or later.
+
+### Changed
+
+- Both builders show the opening question and the form each answer opens. You can edit the destinations
+  directly and expand the regular questions that visitors skip.
+- Builder tabs wrap on phones. In Sunrice, selecting a question brings its editor into view.
+- The builders, form lists and inboxes use open sections and dividers. Advanced choice settings stay folded
+  until needed.
+- The standalone admin uses Indonesian labels when Indonesian is selected. On phones, form details stack
+  vertically and inbox filters start collapsed.
+
 ## 0.4.0 (2027-01-01)
 
 No migrations. Publish the assets again with `php artisan vendor:publish --tag=chatflow-assets --force`.

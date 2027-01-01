@@ -1,8 +1,8 @@
-import { c as z, _ as s, s as w, g as te, a as ae, u as t, d as g, h as D, b as re, e as C, j as e, r as M } from "./urls-CUfOG-1f.js";
-import { o as ce, a as ne, C as ie } from "./value-Dq652Q3n.js";
-import { s as H, a as le, S as oe, d as V, c as de, r as fe } from "./status-BFrE47hr.js";
-import { c as $, b as S, e as ue, a as me, o as U, d as W } from "./format-Yc9e7oCo.js";
-import { T as he } from "./trash-CQpbWN0w.js";
+import { c as z, _ as s, s as w, g as te, a as ae, u as t, d as g, h as D, b as re, e as C, j as e, r as M } from "./urls-QVWi-iX9.js";
+import { o as ce, a as ne, C as ie } from "./value-NOb0PmVP.js";
+import { s as H, a as le, S as oe, d as V, c as de, r as fe } from "./status-D6uVWZCj.js";
+import { c as $, b as S, e as ue, a as me, o as U, d as W } from "./format-CTxUVgi2.js";
+import { T as he } from "./trash-BilKrZQj.js";
 const I = {
   name: "mail",
   size: 24,
@@ -171,13 +171,13 @@ function $e({ submissionId: c, config: o }) {
     }
   };
   if (!r)
-    return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
+    return /* @__PURE__ */ e.jsxs("div", { className: "chatflow-page cf:flex cf:flex-col cf:gap-6", children: [
       /* @__PURE__ */ e.jsx(M.Head, { title: T }),
       /* @__PURE__ */ e.jsx(t.PageHeader, { title: T, back: { href: p, label: s("Submissions") } }),
       y ? /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-destructive", role: "alert", children: y }) : /* @__PURE__ */ e.jsx(t.Skeleton, { className: "cf:h-64 cf:w-full" })
     ] });
   const B = r.form?.schema.steps ?? [], se = B.filter((a) => r.visited.includes(a.id) && Object.prototype.hasOwnProperty.call(r.answers, a.key)), L = ye(r.meta), F = r.notes.filter((a) => a.kind === "note");
-  return /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-6", children: [
+  return /* @__PURE__ */ e.jsxs("div", { className: "chatflow-page cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(M.Head, { title: T }),
     h,
     /* @__PURE__ */ e.jsx(
@@ -216,7 +216,7 @@ function $e({ submissionId: c, config: o }) {
     !r.form && /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-muted-foreground", children: s("The form as it was when this was answered is no longer available; the answers have no questions beside them.") }),
     /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:grid-cols-1 cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_20rem]", children: [
       /* @__PURE__ */ e.jsxs(t.Tabs, { ...u, className: "cf:min-w-0", children: [
-        /* @__PURE__ */ e.jsxs(t.TabsList, { className: "cf:justify-start!", children: [
+        /* @__PURE__ */ e.jsxs(t.TabsList, { className: "cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8", children: [
           /* @__PURE__ */ e.jsx(t.TabsTrigger, { value: "answers", children: s("Answers") }),
           /* @__PURE__ */ e.jsx(t.TabsTrigger, { value: "conversation", children: s("Conversation") }),
           /* @__PURE__ */ e.jsx(t.TabsTrigger, { value: "details", children: s("Details") }),

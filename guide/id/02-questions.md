@@ -1,15 +1,19 @@
 # Pertanyaan
 
-Pilih sebuah pertanyaan di tab **Pertanyaan**, lalu ubah di sebelah kanan. Pesan bot ada di bagian pertama. Buka
+Pilih sebuah pertanyaan di tab **Pertanyaan**, lalu ubah di sebelah kanan. Di ponsel, ketuk pertanyaan untuk mengeditnya. Ketuk **Kembali ke pertanyaan** untuk melihat daftar lagi. Pesan bot ada di bagian pertama. Buka
 **Validasi** (jawaban seperti apa yang diterima), **Aturan** ([kapan ditanyakan dan apa kelanjutannya](03-rules.md)), dan
 **Lanjutan**.
 
 ## Biarkan pengunjung memilih formulir
 
+Jika pertanyaan pembuka sudah aktif, pilih **Edit pertanyaan pembuka** di tab **Pertanyaan**.
+Panah menunjukkan formulir yang akan terbuka untuk setiap pilihan.
+Buka **Pertanyaan biasa** untuk mengedit pertanyaan yang dilewati. Pertanyaan itu akan muncul lagi jika Anda menonaktifkan pertanyaan pembuka.
+
 Terbitkan dulu formulir tujuan, misalnya satu untuk penawaran dan satu lagi untuk bantuan.
 Buka formulir yang ingin Anda tampilkan di situs. Di **Pengaturan → Pertanyaan pembuka**, aktifkan
-**Izinkan pengunjung memilih formulir**. Tulis pertanyaan, beri label pada setiap pilihan, lalu pilih formulir
-yang berbeda untuk masing-masing pilihan. Anda bisa membuat hingga sepuluh pilihan.
+**Izinkan pengunjung memilih formulir**. Tulis pertanyaan. Untuk setiap pilihan, isi **Jawaban pengunjung**
+lalu pilih **Formulir tujuan** yang berbeda. Anda bisa membuat hingga sepuluh pilihan.
 Formulir dengan pertanyaan pembuka tidak bisa menjadi tujuan.
 
 Terbitkan dan bagikan formulir pembuka. Pengunjung akan melewati pertanyaan biasa di formulir ini.

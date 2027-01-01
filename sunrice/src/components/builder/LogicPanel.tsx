@@ -128,7 +128,7 @@ export function LogicPanel({ form, onChange, onOpenStep }: { form: FormDTO; onCh
         </CardHeader>
         <CardContent className="cf:flex cf:flex-col cf:gap-3">
           {outcomes.map((outcome, index) => (
-            <div key={index} className="cf:flex cf:flex-col cf:gap-2 cf:rounded-md cf:border cf:p-3">
+            <div key={index} className="cf:flex cf:flex-col cf:gap-2 cf:border-t cf:pt-4">
               <div className="cf:flex cf:items-center cf:justify-between cf:gap-2">
                 <span className="cf:text-sm cf:font-medium">{__('End with')}</span>
                 <Select value={outcome.endingId} onValueChange={(endingId: string) => setSchema({ outcomes: outcomes.map((item, at) => (at === index ? { ...item, endingId } : item)) })}>

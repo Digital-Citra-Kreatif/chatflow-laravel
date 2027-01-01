@@ -1,12 +1,13 @@
+import { useOpeningSummary } from '@chatflow/builder/purpose';
 import { PurposeSettings } from '@/components/builder/PurposeSettings';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import {
   Badge, Button, Card, CardContent, CollapsibleCardGroup, Skeleton, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
   formatTime, Input, Label, PageHeader, SortableHandle, SortableList, Tabs, TabsContent, TabsList, TabsTrigger, toast, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
-import { Copy, ExternalLink, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { ArrowRight, ChevronDown, Copy, ExternalLink, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { FormSchema, Step } from '@chatflow/builder/api';
 import { duplicateStep, makeStep, publishChanges, removeField, renameOptionValue, renameStepKey } from '@chatflow/builder/model';
 import { publishChecks } from '@chatflow/builder/publishChecks';
@@ -50,7 +51,7 @@ export default function Builder({ formId, title, config, siteEmails }: Props) {
 
   if (!initial) {
     return (
-      <div className="cf:flex cf:flex-col cf:gap-6">
+      <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
         <Head title={title || __('Untitled form')} />
         <PageHeader title={title || __('Untitled form')} back={{ href: urls.forms(), label: __('Forms') }} />
         {error ? <p role="alert" className="cf:rounded-lg cf:border cf:border-destructive cf:p-3 cf:text-sm cf:text-destructive">{error}</p> : (
@@ -74,14 +75,23 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
   useBreadcrumbs([{ label: __('Forms'), href: urls.forms() }, { label: form.title || __('Untitled form') }]);
   const [confirm, confirmDialog] = useConfirm();
   const [selected, setSelected] = useState(schema.steps[0]?.id ?? '');
+  const [revealOpening, setRevealOpening] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const tabs = usePageTab('build', ['endings', 'logic', 'design', 'settings', 'emails', 'share', 'preview']);
+  const opening = useOpeningSummary(form, api, tabs.value === 'build');
+  useEffect(() => {
+    if (revealOpening && tabs.value === 'settings') {
+      document.getElementById('purpose-question')?.focus();
+      setRevealOpening(false);
+    }
+  }, [revealOpening, tabs.value]);
   const [target, setTarget] = useState<Problem | null>(null);
   const [live, setLive] = useState<FormDTO | null>(null);
   const step = schema.steps.find((item) => item.id === selected);
 
   const showProblem = (problem: Problem) => {
     if (problem.tab && problem.tab !== tabs.value) tabs.onValueChange(problem.tab);
+    if (problem.tab === 'build') opening.setExpanded(true);
     if (problem.stepId) setSelected(problem.stepId);
     setTarget(problem);
   };
@@ -115,11 +125,23 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
   const setSchema = (next: FormSchema) => edit((value) => ({ ...value, schema: next }));
   const setStep = (next: Step) => setSchema({ ...schema, steps: schema.steps.map((item) => (item.id === next.id ? next : item)) as FormSchema['steps'] });
 
+  const inspector = useRef<HTMLDivElement>(null);
+  const selectQuestion = (id: string) => {
+    setSelected(id);
+    // In the single-column layout the editor follows the entire question list.
+    if (window.matchMedia?.('(width < 64rem)').matches) {
+      requestAnimationFrame(() => {
+        inspector.current?.focus({ preventScroll: true });
+        inspector.current?.scrollIntoView({ block: 'start' });
+      });
+    }
+  };
+
   const insertAfterSelected = (next: Step) => {
     const at = schema.steps.findIndex((item) => item.id === selected);
     const steps = at >= 0 ? [...schema.steps.slice(0, at + 1), next, ...schema.steps.slice(at + 1)] : [...schema.steps, next];
     setSchema({ ...schema, steps: steps as FormSchema['steps'] });
-    setSelected(next.id);
+    selectQuestion(next.id);
   };
 
   const add = (type: string) => insertAfterSelected(makeStep(type as Step['type'], schema.steps, controller.reservedKeys()));
@@ -150,7 +172,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
   return (
     <BuilderState value={{ problems, readOnly: locked }}>
-    <div className="cf:flex cf:flex-col cf:gap-6">
+    <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
       <Head title={form.title || __('Untitled form')} />
       {confirmDialog}
 
@@ -178,7 +200,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
       <Notices draft={draft} onShow={showProblem} />
 
-      <div className="cf:flex cf:max-w-xl cf:flex-col cf:gap-1.5">
+      <div className="cf:grid cf:max-w-xl cf:grid-cols-[auto_minmax(0,1fr)] cf:items-center cf:gap-3">
         <Label htmlFor="cf-form-title">{__('Form name')} <span aria-hidden="true" className="cf:text-destructive">*</span></Label>
         <Marked path="title">
           {(field) => (
@@ -189,8 +211,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
       </div>
 
       <Tabs {...tabs}>
-        {/* The panel's list is centred: too wide for a phone, its first tabs would be out of reach. */}
-        <TabsList className="cf:justify-start!">
+        <TabsList className="cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8">
           {(['build', 'endings', 'logic', 'design', 'settings', 'emails'] as Tab[]).map((name) => (
             <TabsTrigger key={name} value={name}>{tabLabel(name)}<ProblemMark on={(problem) => problem.tab === name} /></TabsTrigger>
           ))}
@@ -199,7 +220,37 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsList>
 
         <TabsContent value="build" className="cf:mt-4">
-          <div className="cf:grid cf:grid-cols-1 cf:gap-6 cf:lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          {form.settings.purpose && <>
+            <Card>
+              <CardContent className="cf:space-y-3 cf:wrap-anywhere">
+                <div className="cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-2">
+                  <span className="cf:text-sm cf:text-muted-foreground">{opening.title}</span>
+                  <Button variant="outline" size="sm" onClick={() => { setRevealOpening(true); tabs.onValueChange('settings'); }}>{opening.edit}</Button>
+                </div>
+                <h2 className="cf:text-base cf:font-medium">{form.settings.purpose.question}</h2>
+                <div className="cf:grid cf:grid-cols-2 cf:gap-3 cf:text-sm cf:text-muted-foreground">
+                  <span>{opening.answer}</span><span>{opening.destination}</span>
+                </div>
+                {opening.warning ? <div role="alert">{opening.warning} <Button variant="outline" size="sm" onClick={opening.retry}>{__('Try again')}</Button></div> :
+                  <dl className="cf:divide-y cf:border-t cf:text-sm">
+                    {opening.routes?.map(({ answer, destination }, i) => (
+                      <div key={i} className="cf:grid cf:grid-cols-2 cf:items-center cf:gap-3 cf:py-2">
+                        <dt>{answer}</dt>
+                        <dd className="cf:flex cf:items-center cf:gap-2 cf:font-medium"><ArrowRight aria-hidden="true" className="cf:size-4 cf:shrink-0 cf:text-muted-foreground" />{destination}</dd>
+                      </div>
+                    ))}
+                  </dl>}
+              </CardContent>
+            </Card>
+            <div className="cf:my-4 cf:space-y-1">
+              <Button variant="ghost" aria-expanded={opening.expanded} onClick={() => opening.setExpanded(!opening.expanded)}>
+                <ChevronDown className={opening.expanded ? 'cf:rotate-180' : ''} />{opening.toggle}
+                <ProblemMark on={problem => problem.tab === 'build'} />
+              </Button>
+              <p className="cf:text-sm cf:text-muted-foreground">{opening.help}</p>
+            </div>
+          </>}
+          <div className={form.settings.purpose && !opening.expanded ? 'cf:hidden' : 'cf:grid cf:grid-cols-1 cf:gap-6 cf:lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'}>
             <div className="cf:flex cf:flex-col cf:gap-3">
               <div className="cf:flex cf:items-center cf:justify-between">
                 <h2 className="cf:text-sm cf:font-medium">{sprintf(__('Conversation · %d fields'), schema.steps.length)}</h2>
@@ -208,9 +259,9 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
               <SortableList items={schema.steps} disabled={locked} getId={(item: Step) => item.id} getLabel={(item: Step) => item.label || item.key}
                 onReorder={(steps: Step[]) => setSchema({ ...schema, steps: steps as FormSchema['steps'] })}>
                 {(item: Step, { handle, index }) => (
-                  <div className={`cf:flex cf:items-center cf:gap-2 cf:rounded-md cf:border cf:bg-card cf:p-2 ${item.id === selected ? 'cf:border-primary cf:ring-1 cf:ring-primary' : ''}`}>
+                  <div className={`cf:flex cf:items-center cf:gap-2 cf:border-l-2 cf:p-2 ${item.id === selected ? 'cf:border-primary cf:bg-muted' : 'cf:border-transparent cf:hover:bg-muted/60'}`}>
                     <SortableHandle {...handle} label={sprintf(__('Move %s'), item.label || item.key)} />
-                    <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => setSelected(item.id)}
+                    <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => selectQuestion(item.id)}
                       className="cf:flex cf:min-w-0 cf:flex-1 cf:flex-col cf:items-start cf:text-left">
                       <span className="cf:flex cf:w-full cf:items-center cf:gap-2">
                         <span className="cf:text-xs cf:text-muted-foreground cf:tabular-nums">{String(index + 1).padStart(2, '0')}</span>
@@ -226,25 +277,31 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
               </SortableList>
             </div>
 
-            {step ? (
-              <Inspector
-                key={step.id}
-                step={step}
-                schema={schema}
-                reservedValues={controller.reservedOptionValues(step.id)}
-                onChange={setStep}
-                onRenameKey={(key) => edit((value) => renameStepKey(value, step.id, key))}
-                onRenameOption={(optionId, value) => edit((current) => renameOptionValue(current, step.id, optionId, value))}
-                actions={(
-                  <div className="cf:flex cf:gap-1">
-                    <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Duplicate “%s”'), step.label || step.key)} disabled={schema.steps.length >= MAX_STEPS}
-                      onClick={() => insertAfterSelected(duplicateStep(step, schema.steps, controller.reservedKeys()))}><Copy /></Button>
-                    <Button variant="ghost" size="icon" className="cf:size-8 cf:text-destructive" aria-label={sprintf(__('Delete “%s”'), step.label || step.key)} disabled={schema.steps.length <= 1}
-                      onClick={() => remove(step)}><Trash2 /></Button>
-                  </div>
-                )}
-              />
-            ) : <Card><CardContent className="cf:text-muted-foreground">{__('Add a field to start.')}</CardContent></Card>}
+            <div ref={inspector} tabIndex={-1} className="cf:min-w-0 cf:scroll-mt-20 cf:space-y-2">
+              {step && <Button className="cf:lg:hidden" variant="outline" size="sm"
+                onClick={() => document.querySelector<HTMLButtonElement>('[data-step-id][aria-pressed="true"]')?.focus()}>
+                {__('Back to questions')}
+              </Button>}
+              {step ? (
+                <Inspector
+                  key={step.id}
+                  step={step}
+                  schema={schema}
+                  reservedValues={controller.reservedOptionValues(step.id)}
+                  onChange={setStep}
+                  onRenameKey={(key) => edit((value) => renameStepKey(value, step.id, key))}
+                  onRenameOption={(optionId, value) => edit((current) => renameOptionValue(current, step.id, optionId, value))}
+                  actions={(
+                    <div className="cf:flex cf:gap-1">
+                      <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Duplicate “%s”'), step.label || step.key)} disabled={schema.steps.length >= MAX_STEPS}
+                        onClick={() => insertAfterSelected(duplicateStep(step, schema.steps, controller.reservedKeys()))}><Copy /></Button>
+                      <Button variant="ghost" size="icon" className="cf:size-8 cf:text-destructive" aria-label={sprintf(__('Delete “%s”'), step.label || step.key)} disabled={schema.steps.length <= 1}
+                        onClick={() => remove(step)}><Trash2 /></Button>
+                    </div>
+                  )}
+                />
+              ) : <Card><CardContent className="cf:text-muted-foreground">{__('Add a field to start.')}</CardContent></Card>}
+            </div>
           </div>
         </TabsContent>
 
@@ -264,7 +321,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
         <TabsContent value="settings" className="cf:mt-4">
           <CollapsibleCardGroup className="cf:gap-6">
-            <Editable><PurposeSettings form={form} api={api} onChange={(next) => edit(() => next)} /></Editable>
+            <Editable><PurposeSettings reveal={revealOpening} form={form} api={api} onChange={(next) => edit(() => next)} /></Editable>
             {(['general', 'privacy', 'spam'] as const).map((group) => (
               <SettingSections key={group} form={form} group={group} defaults={api.config.defaults} languages={api.config.languages} locale={api.config.locale} timezone={api.config.timezone} onChange={(next) => edit(() => next)} />
             ))}
@@ -285,7 +342,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
         </TabsContent>
 
         <TabsContent value="logic" className="cf:mt-4">
-          <LogicPanel form={form} onChange={(next) => edit(() => next)} onOpenStep={(id) => { setSelected(id); tabs.onValueChange('build'); }} />
+          <LogicPanel form={form} onChange={(next) => edit(() => next)} onOpenStep={(id) => { opening.setExpanded(true); setSelected(id); tabs.onValueChange('build'); }} />
         </TabsContent>
       </Tabs>
 

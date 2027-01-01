@@ -70,7 +70,7 @@ describe('the panel in Indonesian (lang/id.json)', () => {
   });
 
   it('has no words the panel no longer uses', () => {
-    const source = [...files('sunrice/src', /\.tsx?$/), ...files('resources/js', /\.tsx?$/), ...files('src', /\.php$/)].map(read).join('\n').replace(/\\'/g, "'");
+    const source = [...files('sunrice/src', /\.tsx?$/), ...files('resources/js', /\.tsx?$/), ...files('resources/views', /\.php$/), ...files('src', /\.php$/)].map(read).join('\n').replace(/\\'/g, "'");
     expect(Object.keys(words).filter((text) => !source.includes(text))).toEqual([]);
   });
 

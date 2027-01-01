@@ -40,6 +40,7 @@ function SubmissionList({ api }: { api: AdminApi }) {
   const columnStorageKey = `cff:answer-columns:${api.config.restUrl}`;
   const [preferredColumns, setPreferredColumns] = useState<string[] | null>(() => { try { return readAnswerColumns(localStorage, columnStorageKey); } catch { return null; } });
   const [columnWarning, setColumnWarning] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(() => !window.matchMedia?.('(max-width: 700px)').matches);
   const [filters, setFilters] = useState<FilterValues>({ status: 'completed' }),
     [applied, setApplied] = useState<FilterValues>({ status: 'completed' }),
     [page, setPage] = useState(1),
@@ -195,7 +196,8 @@ function SubmissionList({ api }: { api: AdminApi }) {
           </Button>
         ))}
       </nav>
-      <div className="cff-filter-panel">
+      <details className="cff-disclosure" open={filtersOpen} onToggle={event => setFiltersOpen(event.currentTarget.open)}>
+        <summary>{__('Filters', 'chatflow-forms')}</summary>
         <Filters
           api={api}
           value={filters}
@@ -226,7 +228,7 @@ function SubmissionList({ api }: { api: AdminApi }) {
             {__('Reset filters', 'chatflow-forms')}
           </Button>
         </div>
-      </div>
+      </details>
       <details className="cff-disclosure"><summary>{__('Columns', 'chatflow-forms')}</summary><fieldset><legend>{__('Answer columns (up to three)', 'chatflow-forms')}</legend>
         {[0, 1, 2].map(index => <Select key={index} label={sprintf(__('Answer column %d', 'chatflow-forms'), index + 1)} value={columns[index] ?? ''} choices={[{value:'',label:__('No column', 'chatflow-forms')}, ...allowedKeys.map(key => ({value:key,label:columnLabel(key)}))]} onChange={key => selectColumn(index, key)} />)}
         <p>{__('Choices come from answer keys on the loaded page. Only key names, not answer values, are saved in this browser.', 'chatflow-forms')}</p>

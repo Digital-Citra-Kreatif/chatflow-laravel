@@ -69,7 +69,7 @@ export function Notifications({ api, form, siteEmails, onChange, save }: {
             const name = item.subject || sprintf(__('Email %d'), index + 1);
             const at = `settings.notifications.${kind}.${item.id}`;
             return (
-            <div key={item.id} className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-4">
+            <div key={item.id} className="cf:flex cf:flex-col cf:gap-3 cf:border-t cf:pt-4">
               <div className="cf:flex cf:flex-wrap cf:items-center cf:justify-between cf:gap-2">
                 <div className="cf:flex cf:min-w-0 cf:items-center cf:gap-2">
                   <Switch id={`cf-enabled-${item.id}`} checked={item.enabled} aria-label={sprintf(__('Send “%s”'), name)} onCheckedChange={(enabled: boolean) => set({ ...item, enabled })} />

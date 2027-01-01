@@ -16,6 +16,14 @@ final class PagesTest extends AdminTestCase {
 		return $config;
 	}
 
+	public function test_standalone_form_list_and_builder_share_indonesian_labels(): void {
+		$this->signIn();
+		app()->setLocale( 'id' );
+		$html = $this->get( self::PAGE )->assertOk()->getContent();
+		$this->assertStringContainsString( 'Buat formulir', $html );
+		$this->assertSame( 'Edit pertanyaan pembuka', $this->config( $html )['messages']['Edit opening question'] );
+	}
+
 	public function test_forms_list_renders_rows_actions_and_embed_codes(): void {
 		$this->signIn();
 		$live  = $this->published( array( 'display' => array( 'mode' => 'launcher', 'launcher' => array( 'position' => 'left' ) ) ), 'Launcher & co' );

@@ -98,7 +98,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
 
   if (!detail) {
     return (
-      <div className="cf:flex cf:flex-col cf:gap-6">
+      <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
         <Head title={title} />
         <PageHeader title={title} back={{ href: inbox, label: __('Submissions') }} />
         {error ? <p className="cf:text-sm cf:text-destructive" role="alert">{error}</p> : <Skeleton className="cf:h-64 cf:w-full" />}
@@ -112,7 +112,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
   const notes = detail.notes.filter((item) => item.kind === 'note');
 
   return (
-    <div className="cf:flex cf:flex-col cf:gap-6">
+    <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
       <Head title={title} />
       {confirmDialog}
       <PageHeader
@@ -147,7 +147,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
 
       <div className="cf:grid cf:grid-cols-1 cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Tabs {...tabs} className="cf:min-w-0">
-          <TabsList className="cf:justify-start!">
+          <TabsList className="cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8">
             <TabsTrigger value="answers">{__('Answers')}</TabsTrigger>
             <TabsTrigger value="conversation">{__('Conversation')}</TabsTrigger>
             <TabsTrigger value="details">{__('Details')}</TabsTrigger>

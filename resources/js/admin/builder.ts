@@ -1,3 +1,4 @@
+import './locale';
 // Classic-script entry: exposes the builder on window.CFFAdmin without WordPress globals.
 import '@wordpress/components/build-style/style.css';
 import { mountBuilder } from '../builder/index';
