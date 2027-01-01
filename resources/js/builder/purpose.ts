@@ -21,6 +21,8 @@ export function usePurpose(form: FormDTO, api: AdminApi, update: (settings: Form
     enabled, purpose,
     loading, warning, retry,
     title: __('Opening question', 'chatflow-forms'),
+    answerLabel: __('Visitor answer', 'chatflow-forms'),
+    formLabel: __('Opens form', 'chatflow-forms'),
     toggle: __('Let visitors choose a form', 'chatflow-forms'),
     help: __('Each choice opens a published form in this chat. Visitors skip the questions on this form.', 'chatflow-forms'),
     enable: (checked: boolean) => set(checked ? {

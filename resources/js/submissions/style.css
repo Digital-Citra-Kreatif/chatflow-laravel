@@ -126,11 +126,9 @@
 
 .cff-disclosure {
 	margin: 12px 0;
-	padding: 12px 18px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius-sm);
-	background: #fcfcfd;
-	box-shadow: none;
+	padding: 12px 0;
+	border: 0;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-disclosure > summary,
@@ -169,10 +167,7 @@
 .cff-table-scroll {
 	overflow-x: auto;
 	margin: 18px 0 0;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius);
-	background: var(--cff-surface);
-	box-shadow: var(--cff-shadow);
+	border: 0;
 }
 
 .cff-table-scroll table.widefat {
@@ -262,12 +257,10 @@
 
 .cff-table-empty-card {
 	margin-top: 18px;
-	padding: 52px 24px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius);
-	background: var(--cff-surface);
-	box-shadow: var(--cff-shadow);
+	padding: 52px 0;
+	border: 0;
 	text-align: center;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-table-empty-card strong {
@@ -342,20 +335,17 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: 10px 12px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius-sm);
-	background: var(--cff-soft);
+	padding: 10px 0;
+	border: 0;
 	font-size: 13px;
 	font-weight: 600;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-submission-card {
-	padding: 16px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius);
-	background: var(--cff-surface);
-	box-shadow: var(--cff-shadow);
+	padding: 16px 0;
+	border: 0;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-submission-card-head {
@@ -473,10 +463,10 @@
 
 .cff-detail .cff-toolbar {
 	margin: 4px 0 14px;
-	padding: 12px 14px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius-sm);
-	background: #fcfcfd;
+	padding: 12px 0;
+	border: 0;
+	background: var(--cff-surface);
+	border-bottom: 1px solid var(--cff-line);
 }
 
 .cff-detail .cff-toolbar .components-base-control {
@@ -504,11 +494,9 @@
 
 .cff-detail dl {
 	margin: 0 0 20px;
-	padding: 8px 24px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius);
-	background: var(--cff-surface);
-	box-shadow: var(--cff-shadow);
+	padding: 8px 0;
+	border: 0;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-detail dl:empty {
@@ -562,12 +550,10 @@
 .cff-replay {
 	max-width: 760px;
 	margin: 0 0 20px;
-	padding: 24px;
+	padding: 24px 0;
 	list-style: none;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius);
-	background: #f4f6f8;
-	box-shadow: var(--cff-shadow);
+	border: 0;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-replay li {
@@ -622,11 +608,9 @@
 	flex-wrap: wrap;
 	gap: 14px;
 	margin: 18px 0;
-	padding: 16px 18px;
-	border: 1px solid var(--cff-line);
-	border-radius: var(--cff-radius);
-	background: var(--cff-surface);
-	box-shadow: var(--cff-shadow);
+	padding: 16px 0;
+	border: 0;
+	border-top: 1px solid var(--cff-line);
 }
 
 .cff-analytics-filters > * {

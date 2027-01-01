@@ -152,7 +152,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
   const first = list && items.length ? (list.page - 1) * list.perPage + 1 : null;
 
   return (
-    <div className="cf:flex cf:flex-col cf:gap-6">
+    <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
       <Head title={__('Submissions')} />
       {confirmDialog}
 

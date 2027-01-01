@@ -27,7 +27,7 @@ export function RuleEditor({ at, schema, rules, onChange, after, actions = ['jum
   return (
     <div className="cf:flex cf:flex-col cf:gap-3">
       {rules.map((rule, index) => (
-        <div key={index} className="cf:flex cf:flex-col cf:gap-3 cf:rounded-md cf:border cf:p-3">
+        <div key={index} className="cf:flex cf:flex-col cf:gap-3 cf:border-t cf:pt-4">
           <div className="cf:flex cf:items-center cf:justify-between">
             <span className="cf:text-sm cf:font-medium">{__('If')}</span>
             <Button variant="ghost" size="icon" className="cf:size-8" aria-label={sprintf(__('Remove rule %d'), index + 1)} onClick={() => onChange(rules.filter((_, at) => at !== index))}><Trash2 /></Button>

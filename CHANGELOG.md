@@ -4,6 +4,7 @@ What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#
 
 ## Unreleased
 
+- The builders, form lists and inboxes use open sections and dividers. Advanced choice settings stay folded until needed.
 - Both builders group opening choices with their destinations and show all tabs on phones. The Sunrice editor
   takes you to the selected question on mobile. Standalone screens use Indonesian labels, stack form details
   on phones and let you collapse inbox filters. Republish ChatFlow and Sunrice assets.

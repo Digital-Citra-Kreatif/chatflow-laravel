@@ -11,7 +11,7 @@ Expand **Regular questions** to edit the questions visitors skip. Switching off 
 
 Publish the destination forms first. For example, create one for quotes and one for support.
 Open the form you want to put on your site. Under **Settings → Opening question**, turn on **Let visitors choose a form**.
-Write the question, give each choice a label and select a different published form for each one. You can add up to ten choices.
+Write the question. For each choice, enter a **Visitor answer** and select a different published form under **Opens form**. You can add up to ten choices.
 Forms with an opening question cannot be destinations.
 
 Publish and share the opening form. Visitors skip its regular questions. They can select **Edit** on their choice

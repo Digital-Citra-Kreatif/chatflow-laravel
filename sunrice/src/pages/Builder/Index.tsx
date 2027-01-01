@@ -51,7 +51,7 @@ export default function Builder({ formId, title, config, siteEmails }: Props) {
 
   if (!initial) {
     return (
-      <div className="cf:flex cf:flex-col cf:gap-6">
+      <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
         <Head title={title || __('Untitled form')} />
         <PageHeader title={title || __('Untitled form')} back={{ href: urls.forms(), label: __('Forms') }} />
         {error ? <p role="alert" className="cf:rounded-lg cf:border cf:border-destructive cf:p-3 cf:text-sm cf:text-destructive">{error}</p> : (
@@ -172,7 +172,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
 
   return (
     <BuilderState value={{ problems, readOnly: locked }}>
-    <div className="cf:flex cf:flex-col cf:gap-6">
+    <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
       <Head title={form.title || __('Untitled form')} />
       {confirmDialog}
 
@@ -259,7 +259,7 @@ function Editor({ api, initial, siteEmails }: { api: ReturnType<typeof useAdminA
               <SortableList items={schema.steps} disabled={locked} getId={(item: Step) => item.id} getLabel={(item: Step) => item.label || item.key}
                 onReorder={(steps: Step[]) => setSchema({ ...schema, steps: steps as FormSchema['steps'] })}>
                 {(item: Step, { handle, index }) => (
-                  <div className={`cf:flex cf:items-center cf:gap-2 cf:rounded-md cf:border cf:bg-card cf:p-2 ${item.id === selected ? 'cf:border-primary cf:ring-1 cf:ring-primary' : ''}`}>
+                  <div className={`cf:flex cf:items-center cf:gap-2 cf:border-l-2 cf:p-2 ${item.id === selected ? 'cf:border-primary cf:bg-muted' : 'cf:border-transparent cf:hover:bg-muted/60'}`}>
                     <SortableHandle {...handle} label={sprintf(__('Move %s'), item.label || item.key)} />
                     <button type="button" data-step-id={item.id} aria-pressed={item.id === selected} onClick={() => selectQuestion(item.id)}
                       className="cf:flex cf:min-w-0 cf:flex-1 cf:flex-col cf:items-start cf:text-left">

@@ -72,56 +72,59 @@ function OptionEditor({
         value={option.label}
         onChange={(label) => onChange({ ...option, label })}
       />
-      <CommitField
-        label={__('Stored value', 'chatflow-forms')}
-        value={option.value}
-        onCommit={onRenameValue}
-        validate={(value) =>
-          !value.trim()
-            ? __('Enter a stored value.', 'chatflow-forms')
-            : value.length > 255
-              ? __('Use 255 characters or fewer.', 'chatflow-forms')
-              : (step.options ?? []).some((item) => item.id !== option.id && item.value === value) || reservedValues.includes(value)
-                ? __('Another option already uses this value.', 'chatflow-forms')
-                : ''
-        }
-        help={__(
-          'Applied when you leave the field. Rules that compare against this value are updated; exports and integrations see the new value.',
-          'chatflow-forms',
-        )}
-      />
-      <Field
-        label={__('Emoji', 'chatflow-forms')}
-        value={option.emoji}
-        onChange={(emoji) => onChange({ ...option, emoji })}
-      />
-      <Field
-        label={__('Reaction text', 'chatflow-forms')}
-        value={option.reaction}
-        onChange={(reaction) => onChange({ ...option, reaction })}
-      />
-      <MediaIdField
-        label={__('Option image', 'chatflow-forms')}
-        value={option.image}
-        onChange={(image) => {
-          const next = { ...option };
-          if (image > 0) next.image = image;
-          else delete next.image;
-          onChange(next);
-        }}
-      />
-      <Check
-        label={__('Exclusive / none of the above', 'chatflow-forms')}
-        value={option.isExclusive}
-        onChange={(isExclusive) => onChange({ ...option, isExclusive })}
-      />
-      {allowOther && (
-        <Check
-          label={__('Other (free-text option)', 'chatflow-forms')}
-          value={option.isOther}
-          onChange={(isOther) => onChange({ ...option, isOther })}
+      <details>
+        <summary>{__('More option settings', 'chatflow-forms')}</summary>
+        <CommitField
+          label={__('Stored value', 'chatflow-forms')}
+          value={option.value}
+          onCommit={onRenameValue}
+          validate={(value) =>
+            !value.trim()
+              ? __('Enter a stored value.', 'chatflow-forms')
+              : value.length > 255
+                ? __('Use 255 characters or fewer.', 'chatflow-forms')
+                : (step.options ?? []).some((item) => item.id !== option.id && item.value === value) || reservedValues.includes(value)
+                  ? __('Another option already uses this value.', 'chatflow-forms')
+                  : ''
+          }
+          help={__(
+            'Applied when you leave the field. Rules that compare against this value are updated; exports and integrations see the new value.',
+            'chatflow-forms',
+          )}
         />
-      )}
+        <Field
+          label={__('Emoji', 'chatflow-forms')}
+          value={option.emoji}
+          onChange={(emoji) => onChange({ ...option, emoji })}
+        />
+        <Field
+          label={__('Reaction text', 'chatflow-forms')}
+          value={option.reaction}
+          onChange={(reaction) => onChange({ ...option, reaction })}
+        />
+        <MediaIdField
+          label={__('Option image', 'chatflow-forms')}
+          value={option.image}
+          onChange={(image) => {
+            const next = { ...option };
+            if (image > 0) next.image = image;
+            else delete next.image;
+            onChange(next);
+          }}
+        />
+        <Check
+          label={__('Exclusive / none of the above', 'chatflow-forms')}
+          value={option.isExclusive}
+          onChange={(isExclusive) => onChange({ ...option, isExclusive })}
+        />
+        {allowOther && (
+          <Check
+            label={__('Other (free-text option)', 'chatflow-forms')}
+            value={option.isOther}
+            onChange={(isOther) => onChange({ ...option, isOther })}
+          />
+        )}
+      </details>
       {canSetPath && <Select label={__('When this choice is selected, continue to', 'chatflow-forms')} value={simple} choices={[
         { value: '', label: __('Next step', 'chatflow-forms') },
         ...later.map(item => ({ value: item.id, label: item.label || item.key })),

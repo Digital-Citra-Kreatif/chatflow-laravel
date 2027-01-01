@@ -33,3 +33,51 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
+
+/* Keep SDK behaviour and panel tokens. Sections on ChatFlow pages share one canvas. */
+.chatflow-page [data-slot='card'] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding-block: 0;
+}
+
+.chatflow-page [data-slot='card'] + [data-slot='card'] {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.chatflow-page [data-slot='card'] :is([data-slot='card-header'], [data-slot='card-content'], [data-slot='card-footer']) {
+  padding-inline: 0;
+}
+
+.chatflow-page [data-slot='card-header'] {
+  border: 0;
+}
+
+.chatflow-page [data-slot='card-header'] > button[aria-expanded] {
+  padding: .75rem .5rem .75rem 0;
+}
+
+.chatflow-page [data-slot='card-header'] > :last-child:not(button) {
+  margin-inline-end: 0;
+}
+
+.chatflow-page .sunrice-card-content [data-slot='card-content'] {
+  padding-block: .25rem .5rem;
+}
+
+.chatflow-page [data-slot='card']:has(> .sunrice-card-content) {
+  padding-top: 0;
+}
+
+.chatflow-page .sunrice-card-content > [aria-hidden='false'] {
+  padding-inline: 4px;
+}
+
+@media (max-width: 40rem) {
+  .chatflow-page :is([data-slot='input'], [data-slot='select-trigger']) {
+    min-height: 44px;
+  }
+}

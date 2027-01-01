@@ -760,18 +760,29 @@ export function SettingsEditor({
       </nav>
       <div className="cff-settings-grid">
       <section className="cff-card" data-settings-group="general" hidden={section !== 'general'}>
-        <h2>{editor.title}</h2>
-        <Check label={editor.toggle} value={editor.enabled} onChange={editor.enable} />
+        <div className="cff-opening-head">
+          <h2>{editor.title}</h2>
+          <Check label={editor.toggle} value={editor.enabled} onChange={editor.enable} />
+        </div>
         {editor.purpose && <>
           <p>{editor.help}</p>
           <Field label={__('Question', 'chatflow-forms')} value={editor.purpose.question} onChange={value => editor.question(value.slice(0, 300))} />
           {editor.warning && <div role="alert">{editor.warning} <Button onClick={editor.retry}>{__('Try again', 'chatflow-forms')}</Button></div>}
+          <div className="cff-route-head" aria-hidden="true"><span>{editor.answerLabel}</span><span /><span>{editor.formLabel}</span></div>
           {editor.rows.map((row, i) => <div className="cff-route" key={i}>
-            <Field label={row.name} value={row.label} onChange={label => row.change({ label: label.slice(0, 100) })} />
+            <strong>{row.name}</strong>
+            <label><span>{editor.answerLabel}</span>
+              <input type="text" aria-label={row.name} maxLength={100} value={row.label} onChange={event => row.change({ label: event.currentTarget.value })} />
+            </label>
             <span aria-hidden="true">→</span>
-            <Select disabled={editor.loading || !!editor.warning} label={row.destination} value={String(row.formId)}
-              choices={[{ label: row.placeholder, value: '0' }, ...row.options]}
-              onChange={value => row.change({ formId: Number(value) })} />
+            <label><span>{editor.formLabel}</span>
+              <select aria-label={row.destination} disabled={editor.loading || !!editor.warning}
+                value={row.options.some(option => Number(option.value) === row.formId) ? row.formId : 0}
+                onChange={event => row.change({ formId: Number(event.currentTarget.value) })}>
+                <option value="0">{row.placeholder}</option>
+                {row.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
             {editor.rows.length > 2 && <Button onClick={row.remove}>{sprintf(__('Remove %s', 'chatflow-forms'), row.name)}</Button>}
           </div>)}
           {editor.rows.length < 10 && <Button variant="secondary" onClick={editor.add}>{__('Add choice', 'chatflow-forms')}</Button>}

@@ -63,7 +63,7 @@ export function ChatPreview({ form, config, height = 560 }: { form: FormDTO; con
         <Button variant="ghost" size="sm" onClick={() => setRestart((value) => value + 1)}><RotateCcw /> {__('Start over')}</Button>
       </div>
       {error && <p className="cf:text-sm cf:text-destructive" role="alert">{error}</p>}
-      <div ref={host} data-testid="chat-preview" className="cf:overflow-auto cf:rounded-lg cf:border cf:bg-background" style={{ height, maxHeight: "75dvh" }} />
+      <div ref={host} data-testid="chat-preview" className="cf:overflow-auto cf:border-t" style={{ height, maxHeight: "75dvh" }} />
     </div>
   );
 }

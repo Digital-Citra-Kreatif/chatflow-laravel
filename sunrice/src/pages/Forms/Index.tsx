@@ -96,7 +96,7 @@ export default function FormsIndex({ forms: page, filters, counts, config }: Pro
   const filtered = Boolean(filters.search) || filters.status === 'draft' || filters.status === 'publish';
 
   return (
-    <div className="cf:flex cf:flex-col cf:gap-6">
+    <div className="chatflow-page cf:flex cf:flex-col cf:gap-6">
       <Head title={__('Forms')} />
       {confirmDialog}
 
