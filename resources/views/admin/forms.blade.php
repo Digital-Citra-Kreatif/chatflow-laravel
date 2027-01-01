@@ -68,19 +68,19 @@
 							</div>
 						@endif
 					</td>
-					<td class="status column-status">
+					<td data-label="{{ __('Status') }}" class="status column-status">
 						<span class="cff-status-pill {{ $item['status'] === 'publish' ? 'is-live' : ($item['status'] === 'trash' ? 'is-trash' : 'is-draft') }}">{{ ['publish' => __('Live'), 'trash' => __('Trash')][$item['status']] ?? __('Draft') }}</span>
 					</td>
-					<td class="completed column-completed">{{ $item['completed'] }}</td>
-					<td class="completionRate column-completionRate">{{ $item['completionRate'] }}%</td>
-					<td class="lastSubmissionAt column-lastSubmissionAt">
+					<td data-label="{{ __('Submissions') }}" class="completed column-completed">{{ $item['completed'] }}</td>
+					<td data-label="{{ __('Completion rate') }}" class="completionRate column-completionRate">{{ $item['completionRate'] }}%</td>
+					<td data-label="{{ __('Last submission') }}" class="lastSubmissionAt column-lastSubmissionAt">
 						@if (is_string($item['lastSubmissionAt']) && $item['lastSubmissionAt'] !== '')
 							{{ \Illuminate\Support\Carbon::parse($item['lastSubmissionAt'], 'UTC')->setTimezone(config('app.timezone', 'UTC'))->format('M j, Y H:i') }}
 						@else
 							—
 						@endif
 					</td>
-					<td class="shortcode column-shortcode">
+					<td data-label="{{ __('Embed code') }}" class="shortcode column-shortcode">
 						@isset ($item['shortcode'])
 							<code>{{ $item['shortcode'] }}</code>
 							<button type="button" class="button-link" data-cff-action="copy" data-form-id="{{ $item['id'] }}" data-cff-shortcode="{{ $item['shortcode'] }}">{{ __('Copy') }}</button>

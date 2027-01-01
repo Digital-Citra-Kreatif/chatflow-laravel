@@ -147,7 +147,7 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
 
       <div className="cf:grid cf:grid-cols-1 cf:gap-6 cf:xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Tabs {...tabs} className="cf:min-w-0">
-          <TabsList className="cf:justify-start!">
+          <TabsList className="cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8">
             <TabsTrigger value="answers">{__('Answers')}</TabsTrigger>
             <TabsTrigger value="conversation">{__('Conversation')}</TabsTrigger>
             <TabsTrigger value="details">{__('Details')}</TabsTrigger>

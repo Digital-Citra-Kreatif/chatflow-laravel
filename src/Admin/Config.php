@@ -99,6 +99,9 @@ final class Config {
 
 	/** The config as an inline script assignment, safe inside <script>. */
 	public static function script( array $config ): string {
+		if ( 'id' === ( $config['locale'] ?? null ) ) {
+			$config['messages'] = json_decode( (string) file_get_contents( __DIR__ . '/../../lang/id.json' ), true, 512, JSON_THROW_ON_ERROR );
+		}
 		return 'window.cffAdmin=' . json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR ) . ';';
 	}
 }

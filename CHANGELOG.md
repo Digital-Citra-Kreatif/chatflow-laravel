@@ -4,6 +4,10 @@ What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#
 
 ## Unreleased
 
+- Both builders group opening choices with their destinations and show all tabs on phones. The Sunrice editor
+  takes you to the selected question on mobile. Standalone screens use Indonesian labels, stack form details
+  on phones and let you collapse inbox filters. Republish ChatFlow and Sunrice assets.
+
 - An optional opening question lets visitors choose a published form and continue in the same chat.
 - Visitors can answer the opening question immediately, minimize a corner chat and return to their draft.
   Chat controls adapt to the mobile keyboard, and a receipt confirms submission. The header no longer

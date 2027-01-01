@@ -1,9 +1,13 @@
 # Questions
 
-Select a question under **Questions** to change it on the right. The first card holds the bot’s message. Expand **Validation**
+Select a question under **Questions**. On a phone, the editor scrolls into view. Use **Back to questions** to return to the list.
+The first card holds the bot’s message. Expand **Validation**
 (which answers are accepted), **Rules** ([when it is asked, and what follows](03-rules.md)) and **Advanced**.
 
 ## Let visitors choose a form
+
+When routing is on, use **Edit opening question** on the Questions tab. Each arrow connects the answer visitors see to the form it opens.
+Expand **Regular questions** to edit the questions visitors skip. Switching off the opening question makes them available again.
 
 Publish the destination forms first. For example, create one for quotes and one for support.
 Open the form you want to put on your site. Under **Settings → Opening question**, turn on **Let visitors choose a form**.

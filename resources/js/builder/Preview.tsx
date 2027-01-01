@@ -216,9 +216,9 @@ export function Preview({
         </Notice>
       )}
       {key !== mountedKey && (
-        <p className="cff-preview-pending">{__('Applying your latest changes…', 'chatflow-forms')}</p>
+        <p role="status" className="cff-preview-pending">{__('Applying your latest changes…', 'chatflow-forms')}</p>
       )}
-      <div ref={host} style={{ width: mobile ? 360 : '100%', maxWidth: '100%', minHeight: 480 }} />
+      <div ref={host} style={{ width: mobile ? 360 : 'auto', maxWidth: 'calc(100% - 40px)', minHeight: 'min(480px, 50dvh)' }} />
       {previewHandle?.jumpToStep && (
         <Select
           label={__('Jump to step (preview only)', 'chatflow-forms')}

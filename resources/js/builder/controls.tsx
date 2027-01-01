@@ -179,6 +179,7 @@ export function Check({
   return <ToggleControl label={label} checked={value ?? false} onChange={onChange} />;
 }
 export function Select({
+  disabled,
   label,
   value,
   choices,
@@ -186,10 +187,11 @@ export function Select({
 }: {
   label: string;
   value: string | undefined;
+  disabled?: boolean;
   choices: { label: string; value: string }[];
   onChange: (value: string) => void;
 }) {
-  return <SelectControl label={label} value={value ?? ''} options={choices} onChange={onChange} />;
+  return <SelectControl disabled={!!disabled} label={label} value={value ?? ''} options={choices} onChange={onChange} />;
 }
 export function JsonEditor<T>({
   label,

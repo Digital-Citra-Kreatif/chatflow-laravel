@@ -102,7 +102,6 @@ export default function FormsIndex({ forms: page, filters, counts, config }: Pro
 
       <PageHeader
         title={trashed ? <TrashTitle>{__('Forms')}</TrashTitle> : __('Forms')}
-        description={trashed ? undefined : __('Conversational forms that feel like a chat. Draft here, publish when you are ready to share.')}
         primary={!trashed && (
           <Button asChild>
             <Link href={urls.createForm()}><Plus /> {__('New form')}</Link>

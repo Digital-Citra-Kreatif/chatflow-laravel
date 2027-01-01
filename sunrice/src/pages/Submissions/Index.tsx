@@ -158,7 +158,6 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
 
       <PageHeader
         title={trash ? <TrashTitle>{__('Submissions')}</TrashTitle> : __('Submissions')}
-        description={trash ? undefined : __('Read every response, follow up on partial conversations and export what you need.')}
         primary={canExport && !trash && (
           <Button variant="outline" onClick={() => setExporting(true)}><Download /> {__('Export CSV')}</Button>
         )}
@@ -170,7 +169,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
 
       {!trash && (
         <Tabs value={filters.status ?? ''} onValueChange={(value: string) => update({ status: value as Status })}>
-          <TabsList className="cf:justify-start!">
+          <TabsList className="cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8">
             {TABS.map((status) => <TabsTrigger key={status} value={status} aria-controls={undefined}>{statusLabel(status)}</TabsTrigger>)}
           </TabsList>
         </Tabs>

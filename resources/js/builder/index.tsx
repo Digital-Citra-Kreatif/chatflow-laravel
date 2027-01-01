@@ -2,6 +2,7 @@
 /** @jsx React.createElement */
 /** @jsxFrag React.Fragment */
 import * as React from '@wordpress/element';
+import { useOpeningSummary } from './purpose';
 import { Fragment, createRoot, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { createReduxStore, createRegistry, RegistryProvider, useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
@@ -241,6 +242,8 @@ function BuilderView({
     [paletteOpen, setPaletteOpen] = useState(false),
     [showHidden, setShowHidden] = useState(false),
     [publishConfirm, setPublishConfirm] = useState(false);
+  const opening = useOpeningSummary(form, api, tab === 'build');
+  const questionsVisible = !form.settings.purpose || opening.expanded;
   const inspectorPanel = useRef<HTMLElement>(null);
   const [narrow, setNarrow] = useState(() => window.matchMedia?.('(max-width: 1100px)').matches ?? false);
   useEffect(() => {
@@ -263,9 +266,9 @@ function BuilderView({
   };
   const closeInspector = () => { setInspectorOpen(false); focusField(); };
   useEffect(() => {
-    if (!narrow || !inspectorOpen || tab !== 'build' || !hasStep || !inspectorPanel.current) return;
+    if (!questionsVisible || !narrow || !inspectorOpen || tab !== 'build' || !hasStep || !inspectorPanel.current) return;
     inspectorPanel.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    const background = inspectorPanel.current?.closest('main')?.querySelectorAll<HTMLElement>('.cff-toolbar, main > .cff-tabs, .cff-palette, .cff-flow, .cff-build-actions');
+    const background = inspectorPanel.current?.closest('main')?.querySelectorAll<HTMLElement>('.cff-toolbar, main > .cff-tabs, .cff-palette, .cff-flow, .cff-routing-note, .cff-build-actions');
     const blocked = [...(background ?? [])].filter(element => !element.hasAttribute('inert'));
     blocked.forEach(element => element.setAttribute('inert', ''));
     const overflow = document.body.style.overflow;
@@ -275,7 +278,7 @@ function BuilderView({
       document.body.style.overflow = overflow;
       focusField();
     };
-  }, [narrow, inspectorOpen, selected, tab, hasStep]);
+  }, [narrow, inspectorOpen, selected, tab, hasStep, questionsVisible]);
   const [publishedForm, setPublishedForm] = useState<FormDTO | null>(null);
   const [liveForm, setLiveForm] = useState<FormDTO | null>(null);
   const baseline = liveForm?.schema ?? null;
@@ -300,6 +303,7 @@ function BuilderView({
     const match = /^\/steps\/(\d+)/.exec(path);
     const target = match ? schema.steps[Number(match[1])] : undefined;
     if (!target) return;
+    opening.setExpanded(true);
     setTab('build');
     setSelected(target.id);
     setInspectorOpen(true);
@@ -664,7 +668,31 @@ function BuilderView({
           </Button>
         ))}
       </nav>
+      {tab === 'build' && form.settings.purpose && (
+        <div className="cff-routing-note">
+          <section className="cff-card">
+            <div className="cff-opening-head">
+              {opening.title}
+              <Button variant="secondary" onClick={() => setTab('settings')}>{opening.edit}</Button>
+            </div>
+            <h2>{form.settings.purpose.question}</h2>
+            <div className="cff-route-labels"><span>{opening.answer}</span><span>{opening.destination}</span></div>
+            {opening.warning ? <div role="alert">{opening.warning} <Button onClick={opening.retry}>{__('Try again', 'chatflow-forms')}</Button></div> :
+              <dl>{opening.routes?.map(({ answer, destination }, i) => (
+                <div key={i}>
+                  <dt>{answer}</dt>
+                  <dd><span aria-hidden="true">→</span>{destination}</dd>
+                </div>
+              ))}</dl>}
+          </section>
+          <Button aria-expanded={opening.expanded} onClick={() => opening.setExpanded(!opening.expanded)}>
+            <span aria-hidden="true">{opening.expanded ? '▾' : '▸'}</span> {opening.toggle}
+          </Button>
+          <p>{opening.help}</p>
+        </div>
+      )}
       {tab === 'build' && (
+        <div hidden={!questionsVisible}>
         <DndContext
           sensors={sensors}
           onDragEnd={({ active, over }) => {
@@ -811,7 +839,7 @@ function BuilderView({
                         <span className="cff-step-title">{item.label}</span>
                         <span className="cff-step-type" aria-hidden="true">{fieldLabels[item.type] ?? item.type}</span>
                       </div>
-                      <p className="cff-field-summary">{item.messages[0] || __('No message yet. Select this field to edit.', 'chatflow-forms')}</p>
+                      {item.messages[0] !== item.label && <p className="cff-field-summary">{item.messages[0] || __('No message yet. Select this field to edit.', 'chatflow-forms')}</p>}
                       <small>
                         {(schema.groups ?? []).filter((group) => group.stepIds.includes(item.id)).map((group) => (
                           <span key={group.id} className="cff-badge cff-badge--group">{group.title}</span>
@@ -883,6 +911,7 @@ function BuilderView({
             )}
           </div>
         </DndContext>
+        </div>
       )}
       {tab === 'logic' && (
         <LogicOverview
@@ -891,6 +920,7 @@ function BuilderView({
           onChange={setSchema}
           onForm={edit}
           onEditStep={(id) => {
+            opening.setExpanded(true);
             setSelected(id);
             setInspectorOpen(true);
             setTab('build');

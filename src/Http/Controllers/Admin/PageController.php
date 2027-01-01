@@ -25,6 +25,7 @@ final class PageController extends Controller {
 	public function __construct( private FormRepository $forms = new FormRepository() ) {}
 
 	public function index( Request $request ): Response {
+		app( 'translator' )->addJsonPath( dirname( __DIR__, 4 ) . '/lang' );
 		$page = $request->query( 'page' );
 		if ( null === $page || '' === $page ) {
 			$page = Gate::allows( 'chatflow.manage-forms' ) || ! Gate::allows( 'chatflow.view-submissions' ) ? 'cff-forms' : 'cff-submissions';

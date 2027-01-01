@@ -765,11 +765,12 @@ export function SettingsEditor({
         {editor.purpose && <>
           <p>{editor.help}</p>
           <Field label={__('Question', 'chatflow-forms')} value={editor.purpose.question} onChange={value => editor.question(value.slice(0, 300))} />
-          {editor.warning && <p role="alert">{editor.warning}</p>}
-          {editor.rows.map((row, i) => <div key={i}>
+          {editor.warning && <div role="alert">{editor.warning} <Button onClick={editor.retry}>{__('Try again', 'chatflow-forms')}</Button></div>}
+          {editor.rows.map((row, i) => <div className="cff-route" key={i}>
             <Field label={row.name} value={row.label} onChange={label => row.change({ label: label.slice(0, 100) })} />
-            <Select label={row.destination} value={String(row.formId)}
-              choices={[{ label: row.formId && !row.options.some(option => Number(option.value) === row.formId) ? __('Form unavailable', 'chatflow-forms') : __('Choose a form', 'chatflow-forms'), value: '0' }, ...row.options]}
+            <span aria-hidden="true">→</span>
+            <Select disabled={editor.loading || !!editor.warning} label={row.destination} value={String(row.formId)}
+              choices={[{ label: row.placeholder, value: '0' }, ...row.options]}
               onChange={value => row.change({ formId: Number(value) })} />
             {editor.rows.length > 2 && <Button onClick={row.remove}>{sprintf(__('Remove %s', 'chatflow-forms'), row.name)}</Button>}
           </div>)}

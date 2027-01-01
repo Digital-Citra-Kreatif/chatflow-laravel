@@ -182,8 +182,8 @@
 	margin-inline-start: 8px;
 }
 
-.cff-admin :is(.cff-tabs, .cff-toolbar, .cff-settings-nav, .cff-share-actions, .cff-copy-control, .cff-inspector-back, .cff-inspector-head-actions, .cff-rule-tools, .cff-condition-group-foot, .cff-detail-actions, .cff-select-actions) > .components-button,
-.cff-admin :is(.cff-toolbar, .cff-tabs) > .components-button + .components-button {
+.cff-admin :is(.cff-tabs, .cff-toolbar, .cff-toolbar-actions, .cff-settings-nav, .cff-share-actions, .cff-copy-control, .cff-inspector-back, .cff-inspector-head-actions, .cff-rule-tools, .cff-condition-group-foot, .cff-detail-actions, .cff-select-actions) > .components-button,
+.cff-admin :is(.cff-toolbar, .cff-toolbar-actions, .cff-tabs) > .components-button + .components-button {
 	margin-inline-start: 0;
 }
 
@@ -1800,7 +1800,7 @@
 
 .cff-preview {
 	position: fixed;
-	top: var(--wp-admin--admin-bar--height, 32px);
+	top: var(--wp-admin--admin-bar--height, 0px);
 	right: 0;
 	bottom: 0;
 	z-index: 30;
@@ -2432,7 +2432,7 @@
 
 @media (max-width: 900px) {
 	.cff-admin > .cff-toolbar {
-		top: var(--wp-admin--admin-bar--height, 32px);
+		top: var(--wp-admin--admin-bar--height, 0px);
 	}
 
 	.cff-toolbar-main {
@@ -2477,39 +2477,32 @@
 	}
 
 	.cff-toolbar-main .components-base-control {
-		flex-basis: 100%;
+		flex-basis: 55%;
 		max-width: none;
 	}
 
 	.cff-toolbar-actions {
-		gap: 6px;
+		gap: 4px;
 	}
 
 	.cff-toolbar .components-button {
 		min-height: 38px;
+		padding-inline: 8px;
 		font-size: 12px;
 	}
 
-	.cff-tabs,
-	.cff-settings-nav,
-	.cff-admin .cff-tabs,
-	.cff-admin .cff-settings-nav {
+	.cff-admin .cff-tabs {
 		width: 100%;
-		overflow-x: auto;
-		flex-wrap: nowrap;
-		scrollbar-width: none;
-	}
-
-	.cff-tabs::-webkit-scrollbar,
-	.cff-settings-nav::-webkit-scrollbar {
-		display: none;
+		box-sizing: border-box;
+		margin: 12px 0;
 	}
 
 	.cff-tabs .components-button,
 	.cff-settings-nav .components-button,
 	.cff-admin .cff-tabs .components-button,
 	.cff-admin .cff-settings-nav .components-button {
-		flex: 0 0 auto;
+		flex: 1 1 auto;
+		padding-inline: 9px;
 		min-height: 40px;
 	}
 
@@ -3118,4 +3111,136 @@
 
 .cff-admin .cff-power-item > .components-button {
 	margin-top: 12px;
+}
+
+.cff-routing-note {
+	overflow-wrap: anywhere;
+	margin-bottom: 16px;
+}
+
+.cff-route-labels {
+	color: var(--cff-muted);
+	font-size: 13px;
+}
+
+.cff-routing-note dl {
+	margin: 0;
+}
+
+.cff-route-labels,
+.cff-routing-note dl > div {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: center;
+	gap: 12px;
+	padding: 8px 0;
+}
+
+.cff-routing-note dl > div {
+	border-top: 1px solid var(--cff-line);
+}
+
+.cff-routing-note dd {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-weight: 600;
+}
+
+.cff-opening-head {
+	justify-content: space-between;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.cff-route {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: end;
+	gap: 10px;
+	border: 1px solid var(--cff-line);
+	border-radius: 8px;
+	margin-bottom: 12px;
+	padding: 12px;
+}
+
+.cff-admin .cff-route .components-base-control,
+.cff-route .components-base-control__field {
+	margin: 0;
+}
+
+.cff-route > span {
+	justify-self: start;
+	line-height: 40px;
+	font-size: 18px;
+}
+
+.cff-route > button {
+	grid-column: 1 / -1;
+	justify-self: end;
+}
+
+@media (max-width: 700px) {
+	.cff-route {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.cff-route > span {
+		line-height: 16px;
+		transform: rotate(90deg);
+	}
+}
+
+/* Keep the Name sort link and put each statistic beside its label. */
+@media (max-width: 960px) {
+	#cff-forms-list .wp-list-table,
+	#cff-forms-list .wp-list-table :is(thead, tbody, tr, .column-name) {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	#cff-forms-list .wp-list-table thead th:not(.column-name) {
+		display: none;
+	}
+
+	#cff-forms-list .wp-list-table tbody tr {
+		padding: 10px 0;
+		border-bottom: 1px solid var(--cff-line);
+	}
+
+	#cff-forms-list .wp-list-table tbody td {
+		padding: 5px 14px;
+		border: 0;
+	}
+
+	#cff-forms-list td[data-label] {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	#cff-forms-list td[data-label]::before {
+		content: attr(data-label);
+		color: var(--cff-muted);
+	}
+
+	#cff-forms-list .wp-list-table code {
+		min-width: 0;
+		overflow-wrap: anywhere;
+		white-space: normal;
+	}
+
+	#cff-forms-list .row-actions :is(a, button) {
+		display: inline-block;
+		line-height: 32px;
+	}
+
+	#cff-forms-list .search-box input[type="search"] {
+		min-width: 0;
+	}
 }
