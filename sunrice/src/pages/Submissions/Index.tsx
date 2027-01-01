@@ -7,7 +7,7 @@ import {
   TrashBanner, TrashTitle, toast, useBreadcrumbs, useConfirm,
 } from '@imajiner/admin-sdk/ui';
 import { Download, ListFilter, RotateCcw, Star, Trash2, X } from 'lucide-react';
-import { answerOperators, displayValue, operatorLabel, statusLabel, type SubmissionDTO } from '@chatflow/submissions/model';
+import { answerOperators, bulkSpamWarning, displayValue, operatorLabel, statusLabel, type SubmissionDTO } from '@chatflow/submissions/model';
 import { ExportDialog } from '@/components/submissions/ExportDialog';
 import { FormPicker } from '@/components/submissions/FormPicker';
 import { can, errorMessage, useAdminApi, type AdminConfig } from '@/lib/api';
@@ -109,6 +109,12 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
     }
   };
 
+  const markSpam = () => confirm(
+    bulkSpamWarning(selected.length),
+    () => void bulk(selected, { status: 'spam' }),
+    { label: __('Mark as spam'), destructive: true },
+  );
+
   const trashSelected = () => confirm(
     selected.length === 1 ? sprintf(__('Move %s to the trash? You can restore it.'), responseLabel(selected[0]!)) : sprintf(__('Move %d submissions to the trash? You can restore them.'), selected.length),
     () => void bulk(selected, { status: 'trash' }, __('Moved to the trash.')),
@@ -198,7 +204,7 @@ export default function SubmissionsIndex({ config }: { config: AdminConfig }) {
                   <DropdownMenuSeparator />
                   {filters.status === 'spam'
                     ? <DropdownMenuItem onSelect={() => void bulk(selected, { status: 'completed' })}>{__('Not spam')}</DropdownMenuItem>
-                    : <DropdownMenuItem onSelect={() => void bulk(selected, { status: 'spam' })}>{__('Spam')}</DropdownMenuItem>}
+                    : <DropdownMenuItem onSelect={markSpam}>{__('Spam')}</DropdownMenuItem>}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}

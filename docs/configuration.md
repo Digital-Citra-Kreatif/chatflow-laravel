@@ -46,7 +46,7 @@ it yourself:
 | --- | --- |
 | `chatflow.manage-forms` | The forms list, builder, templates, publishing, trash, email preview and test |
 | `chatflow.view-submissions` | The inbox and a submission's details, with where the visitor came from |
-| `chatflow.edit-submissions` | Status, read, star, notes, sending emails again |
+| `chatflow.edit-submissions` | Status, read, star, notes, sending emails again. Marking a submission as spam or abandoned permanently deletes its attachments even without permission to delete submissions. |
 | `chatflow.delete-submissions` | Moving submissions to the trash and deleting them for good |
 | `chatflow.export-submissions` | CSV export; everyone can download their own exports only |
 

@@ -54,3 +54,85 @@ for (const width of [390, 1280]) test(`private attachment, direct skip and route
     expect(saved.suggestedFilename()).toBe('attachment.png');
   }
 });
+
+for (const panel of [true, false]) test(`attachment deletion confirmations in ${panel ? 'panel' : 'standalone'} inbox`, async ({ page }) => {
+  const surface = panel ? 'panel' : 'standalone';
+  const form = await publishForm(page, { title: 'Studio brief', schema });
+  const inbox = panel ? `/admin/chatflow/submissions?formId=${form.id}` : '/chatflow/admin?page=cff-submissions';
+  const api = '/chatflow/api/v1/';
+  for (const topic of ['Catalog', 'Brochure', 'Website']) {
+    const post = (path: string, data: object, headers = {}) => page.request.post(api + path, { data, headers });
+    const token = await (await post(`forms/${form.id}/start-token`, { version: form.version })).json();
+    const session = await (await post('sessions', { formId: form.id, version: form.version, meta: {}, prefill: {} },
+      { 'X-CFF-Start-Token': token.startToken, 'Idempotency-Key': crypto.randomUUID() })).json();
+    const path = `sessions/${session.sessionId}`;
+    const headers = { 'X-CFF-Request-Token': session.requestToken, 'Idempotency-Key': crypto.randomUUID() };
+    const file = await page.request.post(api + path + '/uploads', { headers, multipart: {
+      fieldId: 'file', file: { name: 'sample.png', mimeType: 'image/png', buffer: png },
+    } });
+    expect(file.ok()).toBeTruthy();
+    const result = await post(path + '/submit', { version: session.version, revision: 0, answers: { attachment: (await file.json()).uploadId, topic: topic + ' ' + surface } }, headers);
+    expect(result.ok()).toBeTruthy();
+  }
+  await login(page, inbox);
+  const row = (topic: string) => page.getByRole('row').filter({ hasText: topic + ' ' + surface });
+  await row('Website').getByRole(panel ? 'link' : 'button', { name: /Response #\d+/ }).click();
+  const status = page.getByRole('combobox', { name: 'Status', exact: true });
+  const choose = async (label: string) => {
+    if (panel) {
+      await status.click();
+      await page.getByRole('option', { name: label, exact: true }).click();
+    } else await status.selectOption({ label });
+  };
+  const spam = async () => {
+    if (panel) {
+      await page.getByRole('button', { name: 'Mark as…' }).click();
+      await page.getByRole('menuitem', { name: 'Spam', exact: true }).click();
+    } else await page.getByRole('button', { name: 'Mark spam', exact: true }).click();
+  };
+  const dialog = page.getByRole('alertdialog');
+  const selectTwo = async () => {
+    await page.goto(inbox);
+    for (const topic of ['Catalog', 'Brochure']) await row(topic).getByRole('checkbox').click();
+  };
+  const writes: string[] = [];
+  page.on('request', request => {
+    if (/\/admin\/submissions\/(bulk|\d+)$/.test(request.url()) && ['PATCH', 'POST'].includes(request.method())) writes.push(request.method());
+  });
+  const confirm = async (action: () => Promise<void>, question: string, accept: boolean, button = 'Change status') => {
+    const warning = question + ' This permanently deletes all attachments. Changing the status back won’t restore them.';
+    if (panel) {
+      await action();
+      await expect(dialog).toContainText(warning);
+      if (evidence && !accept) await page.screenshot({ path: `${evidence}/after-${button === 'Change status' ? 'detail' : 'bulk'}-${surface}.png` });
+      await dialog.getByRole('button', { name: accept ? button : 'Cancel', exact: true }).click();
+      await expect(dialog).toBeHidden();
+    } else {
+      const prompt = page.waitForEvent('dialog');
+      const pending = action();
+      const native = await prompt;
+      const text = native.message();
+      if (accept) await native.accept(); else await native.dismiss();
+      await pending;
+      expect(text).toBe(warning);
+    }
+  };
+  await confirm(() => choose('Spam'), 'Change the status to “Spam”?', false);
+  await confirm(() => choose('Abandoned'), 'Change the status to “Abandoned”?', false);
+  await expect(page.getByRole('button', { name: 'Download attached file' })).toBeVisible();
+  if (!panel && evidence) await page.screenshot({ path: `${evidence}/after-detail-standalone.png` });
+  expect(writes).toEqual([]);
+  const changed = page.waitForResponse(response => response.request().method() === 'PATCH' && /\/admin\/submissions\/\d+$/.test(response.url()));
+  await confirm(() => choose('Abandoned'), 'Change the status to “Abandoned”?', true);
+  expect((await changed).ok()).toBeTruthy();
+  await selectTwo();
+  await confirm(spam, 'Mark 2 submissions as spam?', false, 'Mark as spam');
+  for (const topic of ['Catalog', 'Brochure']) await expect(row(topic).getByRole('checkbox')).toBeChecked();
+  if (!panel && evidence) await page.screenshot({ path: `${evidence}/after-bulk-standalone.png` });
+  expect(writes).toEqual(['PATCH']);
+  const marked = page.waitForResponse(response => response.url().endsWith('/submissions/bulk'));
+  await confirm(spam, 'Mark 2 submissions as spam?', true, 'Mark as spam');
+  expect((await marked).ok()).toBeTruthy();
+  await expect(row('Catalog')).toHaveCount(0);
+  expect(writes).toEqual(['PATCH', 'POST']);
+});

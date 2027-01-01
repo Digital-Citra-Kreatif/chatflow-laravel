@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import type { FormDTO } from '../builder/api';
 export type Status = 'completed' | 'partial' | 'abandoned' | 'spam' | 'trash';
 export const statuses: Status[] = ['completed', 'partial', 'abandoned', 'spam', 'trash'];
@@ -13,6 +13,20 @@ export function statusLabel(status: string): string {
   };
   return labels[status as Status] ?? status;
 }
+// Files may still exist when uploads are disabled or the list omits attachment data.
+function attachmentWarning(question: string): string {
+  return question + ' ' + __('This permanently deletes all attachments. Changing the status back won’t restore them.', 'chatflow-forms');
+}
+
+export function statusWarning(status: string): string | undefined {
+  if (status === 'spam' || status === 'abandoned')
+    return attachmentWarning(sprintf(__('Change the status to “%s”?', 'chatflow-forms'), statusLabel(status)));
+}
+
+export function bulkSpamWarning(count: number): string {
+  return attachmentWarning(sprintf(count === 1 ? __('Mark %d submission as spam?', 'chatflow-forms') : __('Mark %d submissions as spam?', 'chatflow-forms'), count));
+}
+
 export interface SubmissionDTO {
   id: number;
   uuid: string;

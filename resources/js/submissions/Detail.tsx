@@ -9,7 +9,7 @@ import type { AnswerMap } from '../shared/contracts';
 import { Area, Button, Notice, Select } from '../builder/controls';
 import { can, errorMessage } from '../builder/api';
 import type { AdminApi } from '../builder/api';
-import { displayValue, retryable, statuses, statusLabel, responseLabel, readableDate } from './model';
+import { statusWarning, displayValue, retryable, statuses, statusLabel, responseLabel, readableDate } from './model';
 import { decodeTitle } from './FormPicker';
 import type { Status, SubmissionDetail, SubmissionDTO } from './model';
 import { downloadUpload, storedIp, uploadIds } from './downloads';
@@ -231,7 +231,7 @@ export function Detail({
                   .map((value) => ({ value, label: statusLabel(value) }))}
                 onChange={(status) => {
                   if (status === detail.status) return;
-                  if (!window.confirm(sprintf(__('Change this submission to “%s”?', 'chatflow-forms'), statusLabel(status)))) return;
+                  if (!window.confirm(statusWarning(status) ?? sprintf(__('Change this submission to “%s”?', 'chatflow-forms'), statusLabel(status)))) return;
                   void update({ status: status as Status });
                 }}
               />

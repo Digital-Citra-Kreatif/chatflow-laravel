@@ -1,8 +1,8 @@
-import { c as q, _ as s, s as y, h as R, g as ne, a as ce, u as t, d as b, b as ie, e as C, j as e, r as E } from "./urls-CVDvYub3.js";
-import { o as le, a as oe, C as de } from "./value-CpyiL3gE.js";
-import { s as L, a as fe, S as ue, d as V, c as me, r as he } from "./status-BRpJIgJh.js";
-import { c as O, b as T, e as xe, a as pe, o as I, d as W } from "./format-Di19Uutk.js";
-import { T as ge } from "./trash-Co2_aaDb.js";
+import { c as q, _ as s, s as y, h as R, g as ne, a as ce, u as t, d as b, b as ie, e as C, j as e, r as E } from "./urls-N6zK0isY.js";
+import { o as le, a as oe, C as de } from "./value-BIR_Rf4G.js";
+import { s as L, a as fe, S as ue, d as V, f as me, g as he, r as xe } from "./status-BFlAQDwv.js";
+import { c as O, b as T, e as pe, a as ge, o as I, d as W } from "./format-DVuK4nP2.js";
+import { T as je } from "./trash-B5iz444y.js";
 const J = {
   name: "mail",
   size: 24,
@@ -12,7 +12,7 @@ const J = {
   ]
 };
 J.node;
-const je = q(J);
+const be = q(J);
 const K = {
   name: "printer",
   size: 24,
@@ -29,7 +29,7 @@ const K = {
   ]
 };
 K.node;
-const be = q(K);
+const we = q(K);
 const G = {
   name: "refresh-cw",
   size: 24,
@@ -41,11 +41,11 @@ const G = {
   ]
 };
 G.node;
-const we = q(G);
+const ye = q(G);
 function H(a) {
   return a == null ? "" : oe(a) ? `${a.value}: ${a.other}` : Array.isArray(a) ? a.map(H).join(", ") : typeof a == "object" ? Object.keys(a).sort().map((i) => `${i}: ${H(a[i])}`).join(", ") : String(a);
 }
-function ye(a, i = {}, f = {}) {
+function ve(a, i = {}, f = {}) {
   return a.replace(/\{\{([^{}]*)\}\}/g, (d, c) => {
     const h = /^[ \t\r\n]*(?:(answer|meta):)?([a-z][a-z0-9_]*)[ \t\r\n]*(?:\|([^{}]*))?$/.exec(c);
     if (!h) return "";
@@ -66,7 +66,7 @@ function X(a, i = {}) {
       return s("Custom action");
   }
 }
-function ve(a) {
+function Ce(a) {
   switch (a.status) {
     case "sent":
       return { label: s("Sent"), tone: "success" };
@@ -83,7 +83,7 @@ function ve(a) {
 function Q(a) {
   return !a || a === "cancelled" ? "" : a.includes("mail_invalid_recipient") ? s("The email address is not valid.") : a.includes("mail_invalid") ? s("The email could not be put together. Check this email in the form.") : a.includes("mail_exception") ? s("The mail server refused it or did not answer.") : a.includes("destination_missing") ? s("This email is no longer in the form.") : a.includes("worker_interrupted") || a.includes("schedule_failed") ? s("Sending was interrupted.") : s("Something went wrong while sending.");
 }
-function Ce(a, i, f = {}) {
+function Ne(a, i, f = {}) {
   let d;
   try {
     d = JSON.parse(a);
@@ -94,10 +94,10 @@ function Ce(a, i, f = {}) {
   return c === "manual_retry" ? y(s("%s: sent again by hand"), r) : c.endsWith("_sent") ? y(s("%s: sent"), r) : c.endsWith("_cancelled") ? y(s("%s: cancelled"), r) : y(s("%1$s: not sent. %2$s"), r, Q(c));
 }
 const Z = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-function Ne(a) {
+function ke(a) {
   return [...new Set((Array.isArray(a) ? a : [a]).filter((i) => typeof i == "string" && Z.test(i)))].slice(0, 10);
 }
-async function ke(a, i) {
+async function Se(a, i) {
   if (!R(a.config, "view_submissions") || !Z.test(i)) throw new Error(s("File download denied or unavailable."));
   const f = new URL(a.urlFor(`admin/uploads/${i}`));
   if (f.origin !== location.origin || f.username || f.password || f.hash || [...f.searchParams.keys()].some((p) => p !== "rest_route")) throw new Error(s("Invalid file download destination."));
@@ -112,7 +112,7 @@ async function ke(a, i) {
   }
 }
 const P = (a) => a == null ? "" : typeof a == "object" ? JSON.stringify(a) : String(a);
-function Se(a) {
+function Te(a) {
   const { utm: i, click_ids: f, query: d, context: c, duration_ms: h, ...r } = a, x = (o) => o && typeof o == "object" ? o : {}, p = {
     page_url: s("Page"),
     referrer: s("Came from"),
@@ -147,7 +147,7 @@ function Se(a) {
   for (const [o, u] of Object.entries(x(f))) g[`click_ids.${o}`] = P(u);
   return [.../* @__PURE__ */ new Set([...Object.keys(p), ...Object.keys(g)])].filter((o) => g[o]).map((o) => ({ label: p[o] ?? o, value: g[o] }));
 }
-function Be({ submissionId: a, config: i }) {
+function De({ submissionId: a, config: i }) {
   const f = ne("answers", ["conversation", "details", "activity"]), d = ce(i), [c, h] = t.useConfirm(), [r, x] = b.useState(null), [p, g] = b.useState(""), [o, u] = b.useState(!1), [N, k] = b.useState(""), l = R(i, "edit_submissions"), w = new URLSearchParams(window.location.search).get("back") ?? "", j = ie.submissions() + (w ? `?${w}` : ""), _ = r ? `${r.form?.title.trim() || s("Submission")} · ${O(r.id)}` : O(a);
   t.useBreadcrumbs([{ label: s("Submissions"), href: j }, { label: O(a) }]);
   const B = b.useCallback(() => d.request(`admin/submissions/${a}`).then((n) => {
@@ -166,7 +166,14 @@ function Be({ submissionId: a, config: i }) {
       u(!1);
     }
   }, ee = (n) => {
-    !r || n === r.status || (n === "trash" ? F() : c(y(s("Change the status to “%s”? You can change it back."), L(n)), () => $({ status: n }, s("Status changed.")), { label: s("Change status") }));
+    if (!r || n === r.status) return;
+    if (n === "trash") return F();
+    const m = he(n);
+    c(
+      m ?? y(s("Change the status to “%s”? You can change it back."), L(n)),
+      () => $({ status: n }, s("Status changed.")),
+      { label: s("Change status"), destructive: !!m }
+    );
   }, se = () => c(s("Send this submission’s emails again? Your team and the visitor get them once more."), async () => {
     try {
       await d.request(`admin/submissions/${a}/resend`, "POST", { requestId: crypto.randomUUID() }), t.toast.success(s("The emails are on their way."));
@@ -194,7 +201,7 @@ function Be({ submissionId: a, config: i }) {
       /* @__PURE__ */ e.jsx(t.PageHeader, { title: _, back: { href: j, label: s("Submissions") } }),
       p ? /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-destructive", role: "alert", children: p }) : /* @__PURE__ */ e.jsx(t.Skeleton, { className: "cf:h-64 cf:w-full" })
     ] });
-  const A = r.form?.schema.steps ?? [], ae = A.filter((n) => r.visited.includes(n.id) && Object.prototype.hasOwnProperty.call(r.answers, n.key)), z = Se(r.meta), U = r.notes.filter((n) => n.kind === "note");
+  const A = r.form?.schema.steps ?? [], ae = A.filter((n) => r.visited.includes(n.id) && Object.prototype.hasOwnProperty.call(r.answers, n.key)), z = Te(r.meta), U = r.notes.filter((n) => n.kind === "note");
   return /* @__PURE__ */ e.jsxs("div", { className: "chatflow-page cf:flex cf:flex-col cf:gap-6", children: [
     /* @__PURE__ */ e.jsx(E.Head, { title: _ }),
     h,
@@ -204,17 +211,17 @@ function Be({ submissionId: a, config: i }) {
         title: _,
         description: [
           T(r.createdAt),
-          r.durationMs > 0 && y(s("Took %s"), xe(r.durationMs)),
-          r.progress < 100 && y(s("%s answered"), pe(r.progress))
+          r.durationMs > 0 && y(s("Took %s"), pe(r.durationMs)),
+          r.progress < 100 && y(s("%s answered"), ge(r.progress))
         ].filter(Boolean).join(" · "),
         back: { href: j, label: s("Submissions") },
         menu: [
-          { label: s("Print"), icon: /* @__PURE__ */ e.jsx(be, {}), onSelect: () => window.print() },
+          { label: s("Print"), icon: /* @__PURE__ */ e.jsx(we, {}), onSelect: () => window.print() },
           { label: s("Copy response ID"), icon: /* @__PURE__ */ e.jsx(de, {}), onSelect: () => {
             te(r.uuid, s("Response ID copied."));
           } },
-          ...l && r.status === "completed" ? [{ label: s("Resend emails"), icon: /* @__PURE__ */ e.jsx(je, {}), onSelect: se }] : [],
-          ...R(i, "delete_submissions") && r.status !== "trash" ? [{ label: s("Move to trash"), icon: /* @__PURE__ */ e.jsx(ge, {}), destructive: !0, onSelect: F }] : []
+          ...l && r.status === "completed" ? [{ label: s("Resend emails"), icon: /* @__PURE__ */ e.jsx(be, {}), onSelect: se }] : [],
+          ...R(i, "delete_submissions") && r.status !== "trash" ? [{ label: s("Move to trash"), icon: /* @__PURE__ */ e.jsx(je, {}), destructive: !0, onSelect: F }] : []
         ],
         actions: l && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
           /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", disabled: o, onClick: () => {
@@ -243,10 +250,10 @@ function Be({ submissionId: a, config: i }) {
         /* @__PURE__ */ e.jsx(t.TabsContent, { value: "answers", children: /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsx(t.CardContent, { children: /* @__PURE__ */ e.jsxs("dl", { className: "cf:divide-y cf:divide-border", children: [
           (r.form ? ae.map((n) => [n.id, n.label || n.key, r.answers[n.key], I(n)]) : Object.entries(r.answers).map(([n, m]) => [n, n, m, void 0])).map(([n, m, v, D]) => /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:gap-1 cf:py-3 cf:sm:grid-cols-[minmax(0,14rem)_1fr] cf:sm:gap-4", children: [
             /* @__PURE__ */ e.jsx("dt", { className: "cf:text-sm cf:text-muted-foreground", children: m }),
-            /* @__PURE__ */ e.jsx("dd", { className: "cf:whitespace-pre-wrap cf:break-words", children: A.some((S) => S.id === n && S.type === "file_upload") ? Ne(v).map((S) => /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", disabled: o, onClick: async () => {
+            /* @__PURE__ */ e.jsx("dd", { className: "cf:whitespace-pre-wrap cf:break-words", children: A.some((S) => S.id === n && S.type === "file_upload") ? ke(v).map((S) => /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", disabled: o, onClick: async () => {
               u(!0);
               try {
-                await ke(d, S);
+                await Se(d, S);
               } catch (re) {
                 t.toast.error(C(re));
               } finally {
@@ -259,7 +266,7 @@ function Be({ submissionId: a, config: i }) {
         /* @__PURE__ */ e.jsx(t.TabsContent, { value: "conversation", children: /* @__PURE__ */ e.jsx(t.Card, { children: /* @__PURE__ */ e.jsx(t.CardContent, { children: /* @__PURE__ */ e.jsx("ol", { className: "cf:flex cf:flex-col cf:gap-3", children: r.visited.map((n) => {
           const m = A.find((v) => v.id === n);
           return m ? /* @__PURE__ */ e.jsxs("li", { className: "cf:flex cf:flex-col cf:gap-2", children: [
-            m.messages.map((v, D) => /* @__PURE__ */ e.jsx("p", { className: "cf:max-w-[80%] cf:self-start cf:rounded-lg cf:bg-muted cf:px-3 cf:py-2 cf:text-sm", children: ye(v, r.answers, r.meta) }, D)),
+            m.messages.map((v, D) => /* @__PURE__ */ e.jsx("p", { className: "cf:max-w-[80%] cf:self-start cf:rounded-lg cf:bg-muted cf:px-3 cf:py-2 cf:text-sm", children: ve(v, r.answers, r.meta) }, D)),
             Object.prototype.hasOwnProperty.call(r.answers, m.key) && /* @__PURE__ */ e.jsx("p", { className: "cf:max-w-[80%] cf:self-end cf:rounded-lg cf:bg-primary cf:px-3 cf:py-2 cf:text-sm cf:text-primary-foreground", children: m.type === "file_upload" ? s("File upload") : W(r.answers[m.key], V, I(m)) || s("Skipped") })
           ] }, n) : null;
         }) }) }) }) }),
@@ -269,7 +276,7 @@ function Be({ submissionId: a, config: i }) {
               /* @__PURE__ */ e.jsx("dt", { className: "cf:text-muted-foreground", children: n }),
               /* @__PURE__ */ e.jsx("dd", { className: "cf:whitespace-pre-wrap cf:break-words cf:min-w-0", children: m })
             ] }, n)) }) : /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-muted-foreground", children: s("Nothing was stored: tracking details are off for this form, or the visitor’s browser asks not to be tracked or they did not consent.") }) }),
-            /* @__PURE__ */ e.jsx(Y, { title: s("Consent"), children: /* @__PURE__ */ e.jsx(Te, { entries: r.consent }) })
+            /* @__PURE__ */ e.jsx(Y, { title: s("Consent"), children: /* @__PURE__ */ e.jsx(_e, { entries: r.consent }) })
           ] }) }),
           /* @__PURE__ */ e.jsx(t.CollapsibleCard, { title: s("For developers"), defaultOpen: !1, children: /* @__PURE__ */ e.jsxs("dl", { className: "cf:grid cf:grid-cols-[auto_1fr] cf:gap-x-4 cf:gap-y-1 cf:overflow-x-auto cf:text-sm", children: [
             /* @__PURE__ */ e.jsx(M, { label: s("Response ID"), value: r.uuid }),
@@ -277,7 +284,7 @@ function Be({ submissionId: a, config: i }) {
             A.filter((n) => n.key).map((n) => /* @__PURE__ */ e.jsx(M, { label: y(s("Key of “%s”"), n.label || n.key), value: n.key }, n.id))
           ] }) })
         ] }),
-        /* @__PURE__ */ e.jsx(t.TabsContent, { value: "activity", className: "cf:flex cf:flex-col cf:gap-6", children: /* @__PURE__ */ e.jsx(_e, { api: d, id: a, subjects: r.form?.emailSubjects, canRetry: l }) })
+        /* @__PURE__ */ e.jsx(t.TabsContent, { value: "activity", className: "cf:flex cf:flex-col cf:gap-6", children: /* @__PURE__ */ e.jsx($e, { api: d, id: a, subjects: r.form?.emailSubjects, canRetry: l }) })
       ] }),
       /* @__PURE__ */ e.jsxs("aside", { className: "cf:flex cf:flex-col cf:gap-6", children: [
         l && /* @__PURE__ */ e.jsxs(t.Card, { children: [
@@ -321,14 +328,14 @@ function M({ label: a, value: i }) {
     /* @__PURE__ */ e.jsx("dd", { className: "cf:font-mono", children: i })
   ] });
 }
-function Te({ entries: a }) {
+function _e({ entries: a }) {
   const i = Array.isArray(a) ? a : [];
   return i.length ? /* @__PURE__ */ e.jsx("ul", { className: "cf:flex cf:flex-col cf:gap-3 cf:text-sm", children: i.map((f, d) => /* @__PURE__ */ e.jsxs("li", { children: [
     /* @__PURE__ */ e.jsx("p", { className: "cf:whitespace-pre-wrap", children: f.text }),
     /* @__PURE__ */ e.jsx("p", { className: "cf:text-xs cf:text-muted-foreground", children: y(s("Agreed on %s"), T(f.acceptedAt)) })
   ] }, d)) }) : /* @__PURE__ */ e.jsx("p", { className: "cf:text-sm cf:text-muted-foreground", children: s("The visitor was not asked for consent, or did not give it.") });
 }
-function _e({ api: a, id: i, subjects: f, canRetry: d }) {
+function $e({ api: a, id: i, subjects: f, canRetry: d }) {
   const [c, h] = b.useState(null), [r, x] = b.useState(1), [p, g] = b.useState(!1), o = b.useRef(0), u = b.useCallback((l) => {
     const w = ++o.current;
     return g(!0), a.request(`admin/submissions/${i}/activity?page=${l}&perPage=50`).then((j) => {
@@ -352,7 +359,7 @@ function _e({ api: a, id: i, subjects: f, canRetry: d }) {
         /* @__PURE__ */ e.jsxs(t.Button, { variant: "ghost", size: "sm", disabled: p, onClick: () => {
           u(r);
         }, children: [
-          /* @__PURE__ */ e.jsx(we, {}),
+          /* @__PURE__ */ e.jsx(ye, {}),
           " ",
           s("Refresh")
         ] })
@@ -368,7 +375,7 @@ function _e({ api: a, id: i, subjects: f, canRetry: d }) {
             d && /* @__PURE__ */ e.jsx(t.TableHead, { role: "columnheader", className: "cf:w-px", children: /* @__PURE__ */ e.jsx("span", { className: "cf:sr-only", children: s("Actions") }) })
           ] }) }),
           /* @__PURE__ */ e.jsx(t.TableBody, { role: "rowgroup", children: c.deliveries.map((l) => {
-            const w = ve(l), j = Q(l.last_error);
+            const w = Ce(l), j = Q(l.last_error);
             return /* @__PURE__ */ e.jsxs(t.TableRow, { role: "row", children: [
               /* @__PURE__ */ e.jsx(t.TableCell, { role: "cell", "data-col": "title", children: /* @__PURE__ */ e.jsx("div", { className: "cf:max-w-80 cf:whitespace-normal", children: X(l, f) }) }),
               /* @__PURE__ */ e.jsx(t.TableCell, { role: "cell", "data-col": "field", "data-label": s("Status"), children: /* @__PURE__ */ e.jsxs("div", { children: [
@@ -377,7 +384,7 @@ function _e({ api: a, id: i, subjects: f, canRetry: d }) {
               ] }) }),
               /* @__PURE__ */ e.jsx(t.TableCell, { role: "cell", "data-col": "field", "data-label": s("Attempts"), className: "cf:tabular-nums", children: l.attempts }),
               /* @__PURE__ */ e.jsx(t.TableCell, { role: "cell", "data-col": "field", "data-label": s("Date"), className: "cf:whitespace-nowrap", children: T(l.created_at) }),
-              d && /* @__PURE__ */ e.jsx(t.TableCell, { role: "cell", "data-col": "trash-actions", children: /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", size: "sm", disabled: p || !he(l), onClick: () => {
+              d && /* @__PURE__ */ e.jsx(t.TableCell, { role: "cell", "data-col": "trash-actions", children: /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", size: "sm", disabled: p || !xe(l), onClick: () => {
                 N(l.id);
               }, children: l.status === "sent" ? s("Send again") : s("Try again") }) })
             ] }, l.id);
@@ -386,7 +393,7 @@ function _e({ api: a, id: i, subjects: f, canRetry: d }) {
         c && c.items.length > 0 && /* @__PURE__ */ e.jsx("ul", { className: "cf:flex cf:flex-col cf:gap-2 cf:text-sm", children: c.items.map((l) => /* @__PURE__ */ e.jsxs("li", { children: [
           /* @__PURE__ */ e.jsx("time", { className: "cf:text-muted-foreground", dateTime: l.created_at, children: T(l.created_at) }),
           " · ",
-          Ce(l.body, c.deliveries, f)
+          Ne(l.body, c.deliveries, f)
         ] }, l.id)) }),
         (r > 1 || k) && /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:gap-2", children: [
           /* @__PURE__ */ e.jsx(t.Button, { variant: "outline", size: "sm", disabled: p || r <= 1, onClick: () => {
@@ -402,5 +409,5 @@ function _e({ api: a, id: i, subjects: f, canRetry: d }) {
   ] });
 }
 export {
-  Be as default
+  De as default
 };

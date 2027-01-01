@@ -8,7 +8,7 @@ import {
 import { Copy, Mail, Printer, RefreshCw, Star, Trash2 } from 'lucide-react';
 import type { AnswerMap } from '@chatflow/shared/contracts';
 import { interpolate } from '@chatflow/shared/logic/index';
-import { displayValue, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
+import { statusWarning, displayValue, retryable, statuses, statusLabel, type Status, type SubmissionDetail } from '@chatflow/submissions/model';
 import { can, errorMessage, useAdminApi, type AdminConfig } from '@/lib/api';
 import { deliveryName, deliveryProblem, deliveryStatus, historyText, type Delivery } from '@/lib/deliveries';
 import { answerText, formatDateTime, formatDuration, formatPercent, optionLabels, responseLabel } from '@/lib/format';
@@ -63,8 +63,10 @@ export default function SubmissionShow({ submissionId, config }: { submissionId:
 
   const changeStatus = (status: Status) => {
     if (!detail || status === detail.status) return;
-    if (status === 'trash') trash();
-    else confirm(sprintf(__('Change the status to “%s”? You can change it back.'), statusLabel(status)), () => update({ status }, __('Status changed.')), { label: __('Change status') });
+    if (status === 'trash') return trash();
+    const warning = statusWarning(status);
+    confirm(warning ?? sprintf(__('Change the status to “%s”? You can change it back.'), statusLabel(status)),
+      () => update({ status }, __('Status changed.')), { label: __('Change status'), destructive: !!warning });
   };
 
   const resend = () => confirm(__('Send this submission’s emails again? Your team and the visitor get them once more.'), async () => {

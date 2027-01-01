@@ -1,9 +1,9 @@
-import { c as J, d as u, _ as t, j as e, u as s, s as g, e as W, a as ve, h as q, r as G, b as de } from "./urls-CVDvYub3.js";
-import { e as be, s as ne, S as Se, d as ye, a as we, b as Ce, o as Ne } from "./status-BRpJIgJh.js";
-import { C as oe, D as fe } from "./download-1UXYCnO-.js";
-import { c as F, b as Te, d as Ie, a as ke } from "./format-Di19Uutk.js";
-import { T as O } from "./trash-Co2_aaDb.js";
-import { R as ce } from "./rotate-ccw-j00ML3g4.js";
+import { c as J, d as u, _ as t, j as e, u as s, s as g, e as Q, a as be, h as q, r as W, b as de } from "./urls-N6zK0isY.js";
+import { e as Se, s as ne, S as ye, d as we, a as Ce, b as Ne, c as Te, o as Ie } from "./status-BFlAQDwv.js";
+import { C as oe, D as fe } from "./download-BYYst1Lt.js";
+import { c as F, b as ke, d as Pe, a as De } from "./format-DVuK4nP2.js";
+import { T as O } from "./trash-B5iz444y.js";
+import { R as ce } from "./rotate-ccw-D2G7hRbX.js";
 const ue = {
   name: "chevrons-up-down",
   size: 24,
@@ -13,7 +13,7 @@ const ue = {
   ]
 };
 ue.node;
-const Pe = J(ue);
+const Ee = J(ue);
 const me = {
   name: "list-filter",
   size: 24,
@@ -24,7 +24,7 @@ const me = {
   ]
 };
 me.node;
-const De = J(me);
+const Me = J(me);
 const he = {
   name: "x",
   size: 24,
@@ -34,9 +34,9 @@ const he = {
   ]
 };
 he.node;
-const Ee = J(he);
+const Re = J(he);
 function xe({ id: n, api: o, value: l, label: d, onChange: c, allLabel: h, className: r }) {
-  const [S, j] = u.useState(!1), [y, T] = u.useState(""), [v, i] = u.useState([]), [R, C] = u.useState(!1);
+  const [S, j] = u.useState(!1), [y, T] = u.useState(""), [v, i] = u.useState([]), [M, C] = u.useState(!1);
   u.useEffect(() => {
     if (!S) return;
     const x = new AbortController(), E = window.setTimeout(() => {
@@ -46,16 +46,16 @@ function xe({ id: n, api: o, value: l, label: d, onChange: c, allLabel: h, class
       window.clearTimeout(E), x.abort();
     };
   }, [o, S, y]);
-  const M = l ? v.find((x) => x.id === l)?.title ?? d ?? `#${l}` : h ?? t("Choose a form");
+  const R = l ? v.find((x) => x.id === l)?.title ?? d ?? `#${l}` : h ?? t("Choose a form");
   return /* @__PURE__ */ e.jsxs(s.Popover, { open: S, onOpenChange: j, children: [
     /* @__PURE__ */ e.jsx(s.PopoverTrigger, { asChild: !0, children: /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", role: "combobox", "aria-expanded": S, id: n, "aria-label": n ? void 0 : t("Form"), className: r ?? "cf:w-56 cf:justify-between", children: [
-      /* @__PURE__ */ e.jsx("span", { className: "cf:truncate", children: M }),
-      /* @__PURE__ */ e.jsx(Pe, { className: "cf:opacity-50" })
+      /* @__PURE__ */ e.jsx("span", { className: "cf:truncate", children: R }),
+      /* @__PURE__ */ e.jsx(Ee, { className: "cf:opacity-50" })
     ] }) }),
     /* @__PURE__ */ e.jsx(s.PopoverContent, { className: "cf:w-72 cf:p-0", align: "start", children: /* @__PURE__ */ e.jsxs(s.Command, { shouldFilter: !1, children: [
       /* @__PURE__ */ e.jsx(s.CommandInput, { placeholder: t("Search forms…"), value: y, onValueChange: T }),
       /* @__PURE__ */ e.jsxs(s.CommandList, { children: [
-        /* @__PURE__ */ e.jsx(s.CommandEmpty, { children: R ? t("Loading…") : t("No forms found.") }),
+        /* @__PURE__ */ e.jsx(s.CommandEmpty, { children: M ? t("Loading…") : t("No forms found.") }),
         /* @__PURE__ */ e.jsxs(s.CommandGroup, { children: [
           h && !y && /* @__PURE__ */ e.jsxs(s.CommandItem, { value: "__all", onSelect: () => {
             c(void 0), j(!1);
@@ -75,18 +75,18 @@ function xe({ id: n, api: o, value: l, label: d, onChange: c, allLabel: h, class
     ] }) })
   ] });
 }
-function Re({ api: n, open: o, onOpenChange: l, filters: d, ids: c, formTitle: h }) {
-  const [r, S] = u.useState(d.formId), [j, y] = u.useState(h), [T, v] = u.useState("labels"), [i, R] = u.useState(","), [C, M] = u.useState(null), [x, E] = u.useState(!1), [B, k] = u.useState("");
+function Be({ api: n, open: o, onOpenChange: l, filters: d, ids: c, formTitle: h }) {
+  const [r, S] = u.useState(d.formId), [j, y] = u.useState(h), [T, v] = u.useState("labels"), [i, M] = u.useState(","), [C, R] = u.useState(null), [x, E] = u.useState(!1), [B, k] = u.useState("");
   u.useEffect(() => {
-    o && (S(d.formId), y(h), M(null), k(""));
+    o && (S(d.formId), y(h), R(null), k(""));
   }, [o, d.formId, h]);
   const b = async () => {
     if (r) {
       E(!0), k("");
       try {
-        M(await n.request("admin/submissions/export", "POST", be({ ...d, formId: r }, c, [], T, i)));
+        R(await n.request("admin/submissions/export", "POST", Se({ ...d, formId: r }, c, [], T, i)));
       } catch (w) {
-        k(W(w));
+        k(Q(w));
       } finally {
         E(!1);
       }
@@ -135,7 +135,7 @@ function Re({ api: n, open: o, onOpenChange: l, filters: d, ids: c, formTitle: h
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-col cf:gap-2", children: [
           /* @__PURE__ */ e.jsx(s.Label, { htmlFor: "cf-export-delimiter", children: t("Separator") }),
-          /* @__PURE__ */ e.jsxs(s.Select, { value: i, onValueChange: (w) => R(w), children: [
+          /* @__PURE__ */ e.jsxs(s.Select, { value: i, onValueChange: (w) => M(w), children: [
             /* @__PURE__ */ e.jsx(s.SelectTrigger, { id: "cf-export-delimiter", children: /* @__PURE__ */ e.jsx(s.SelectValue, {}) }),
             /* @__PURE__ */ e.jsxs(s.SelectContent, { children: [
               /* @__PURE__ */ e.jsx(s.SelectItem, { value: ",", children: t("Comma") }),
@@ -156,15 +156,15 @@ function Re({ api: n, open: o, onOpenChange: l, filters: d, ids: c, formTitle: h
     ] })
   ] }) });
 }
-const A = [20, 50, 100], Me = ["completed", "partial", "abandoned", "spam", "trash"], Be = ["eq", "neq", "contains", "gt", "gte", "lt", "lte", "is_empty", "is_not_empty"], Fe = /^\d{4}-\d{2}-\d{2}$/;
-function Le(n) {
+const A = [20, 50, 100], Fe = ["completed", "partial", "abandoned", "spam", "trash"], Le = ["eq", "neq", "contains", "gt", "gte", "lt", "lte", "is_empty", "is_not_empty"], _e = /^\d{4}-\d{2}-\d{2}$/;
+function Ve(n) {
   const o = new URLSearchParams(n), l = {}, d = o.get("status"), c = o.get("delivery");
-  (c === "failed" || c === "retrying") && (l.delivery = c), Me.includes(d) ? l.status = d : l.delivery || (l.status = "completed");
+  (c === "failed" || c === "retrying") && (l.delivery = c), Fe.includes(d) ? l.status = d : l.delivery || (l.status = "completed");
   const h = Number(o.get("formId"));
   Number.isSafeInteger(h) && h > 0 && (l.formId = h);
   for (const v of ["from", "to"]) {
     const i = o.get(v);
-    i && Fe.test(i) && (l[v] = i);
+    i && _e.test(i) && (l[v] = i);
   }
   const r = o.get("search");
   r && (l.search = r.slice(0, 255));
@@ -173,7 +173,7 @@ function Le(n) {
     (i === "1" || i === "0") && (l[v] = i === "1");
   }
   const S = o.get("fieldKey"), j = o.get("operator");
-  if (l.formId && S && /^[a-z][a-z0-9_]{0,63}$/.test(S) && j && Be.includes(j)) {
+  if (l.formId && S && /^[a-z][a-z0-9_]{0,63}$/.test(S) && j && Le.includes(j)) {
     l.fieldKey = S, l.operator = j;
     const v = o.get("value");
     v !== null && !j.startsWith("is_") && (l.value = v.slice(0, 255));
@@ -194,22 +194,22 @@ function Y(n, o = !1) {
 function ie(n) {
   return Object.entries(n).some(([o, l]) => o !== "status" && l !== void 0 && l !== "");
 }
-function _e(n, o) {
+function $e(n, o) {
   if (n) return Object.keys(n).slice(0, 3);
   const l = /* @__PURE__ */ new Map();
   for (const d of o) for (const c of Object.keys(d.answers)) l.set(c, (l.get(c) ?? 0) + 1);
   return [...l].sort((d, c) => c[1] - d[1]).slice(0, 3).map(([d]) => d);
 }
-const Ve = ["completed", "partial", "abandoned", "spam"];
-function Ge({ config: n }) {
+const Oe = ["completed", "partial", "abandoned", "spam"];
+function Qe({ config: n }) {
   s.useBreadcrumbs([{ label: t("Submissions") }]);
-  const o = ve(n), [l, d] = s.useConfirm(), [c, h] = u.useState(() => Le(window.location.search)), [r, S] = u.useState(null), [j, y] = u.useState(!0), [T, v] = u.useState(""), [i, R] = u.useState([]), [C, M] = u.useState(0), [x, E] = u.useState(), [B, k] = u.useState(!1), { filters: b } = c, w = q(n, "edit_submissions"), L = q(n, "delete_submissions"), X = q(n, "export_submissions"), V = w || X, U = u.useRef(c);
+  const o = be(n), [l, d] = s.useConfirm(), [c, h] = u.useState(() => Ve(window.location.search)), [r, S] = u.useState(null), [j, y] = u.useState(!0), [T, v] = u.useState(""), [i, M] = u.useState([]), [C, R] = u.useState(0), [x, E] = u.useState(), [B, k] = u.useState(!1), { filters: b } = c, w = q(n, "edit_submissions"), L = q(n, "delete_submissions"), X = q(n, "export_submissions"), V = w || X, U = u.useRef(c);
   U.current = c;
   const I = u.useCallback((a, f = {}) => {
     const p = U.current, m = { filters: { ...p.filters, ...a }, page: f.page ?? 1, perPage: f.perPage ?? p.perPage };
     for (const _ of Object.keys(m.filters))
       (m.filters[_] === void 0 || m.filters[_] === "") && delete m.filters[_];
-    !m.filters.status && !m.filters.delivery && (m.filters.status = "completed"), G.router.replace({ url: Q(m), preserveState: !0, preserveScroll: !0 }), U.current = m, h(m);
+    !m.filters.status && !m.filters.delivery && (m.filters.status = "completed"), W.router.replace({ url: G(m), preserveState: !0, preserveScroll: !0 }), U.current = m, h(m);
   }, []);
   u.useEffect(() => {
     const a = new AbortController();
@@ -218,25 +218,31 @@ function Ge({ config: n }) {
         I({}, { page: Math.max(1, Math.ceil(f.total / c.perPage)) });
         return;
       }
-      if (S(f), R([]), b.formId) {
+      if (S(f), M([]), b.formId) {
         const p = Object.entries(f.forms).find(([m]) => m.startsWith(`${b.formId}:`));
         p && E((m) => m ?? p[1].title);
       }
-    }).catch((f) => !a.signal.aborted && v(W(f))).finally(() => !a.signal.aborted && y(!1)), () => a.abort();
+    }).catch((f) => !a.signal.aborted && v(Q(f))).finally(() => !a.signal.aborted && y(!1)), () => a.abort();
   }, [o, c, C]);
   const $ = u.useMemo(() => {
     if (!b.formId || !r) return;
     const a = Object.entries(r.forms).filter(([f]) => f.startsWith(`${b.formId}:`));
     return a.length ? Object.assign({}, ...a.map(([, f]) => f.labels)) : void 0;
-  }, [b.formId, r]), z = u.useMemo(() => _e($, r?.items ?? []), [$, r]), Z = (a) => $?.[a] ?? Object.values(r?.forms ?? {}).find((f) => f.labels[a])?.labels[a] ?? a, P = async (a, f, p) => {
+  }, [b.formId, r]), z = u.useMemo(() => $e($, r?.items ?? []), [$, r]), Z = (a) => $?.[a] ?? Object.values(r?.forms ?? {}).find((f) => f.labels[a])?.labels[a] ?? a, P = async (a, f, p) => {
     try {
       f === "permanent" && a.length === 1 ? await o.request(`admin/submissions/${a[0]}`, "DELETE", { permanent: !0, confirmation: "DELETE" }) : await o.request("admin/submissions/bulk", "POST", f === "permanent" ? { ids: a, permanent: !0, confirmation: "DELETE" } : { ids: a, changes: f }), s.toast.success(p ?? g(t("%d submissions updated."), a.length));
     } catch (m) {
-      s.toast.error(W(m));
+      s.toast.error(Q(m));
     } finally {
-      M((m) => m + 1);
+      R((m) => m + 1);
     }
   }, pe = () => l(
+    Ne(i.length),
+    () => {
+      P(i, { status: "spam" });
+    },
+    { label: t("Mark as spam"), destructive: !0 }
+  ), ge = () => l(
     i.length === 1 ? g(t("Move %s to the trash? You can restore it."), F(i[0])) : g(t("Move %d submissions to the trash? You can restore them."), i.length),
     () => {
       P(i, { status: "trash" }, t("Moved to the trash."));
@@ -250,7 +256,7 @@ function Ge({ config: n }) {
       P(a, "permanent", a.length === 1 ? t("Submission permanently deleted.") : g(t("%d submissions permanently deleted."), a.length));
     },
     { label: t("Permanently delete"), destructive: !0 }
-  ), ge = () => l(
+  ), je = () => l(
     g(t("Send the emails of %d submissions again? Your team and the visitors get them once more."), i.length),
     async () => {
       const a = crypto.randomUUID(), p = (await Promise.allSettled(i.map((m) => o.request(`admin/submissions/${m}/resend`, "POST", { requestId: a })))).filter((m) => m.status === "rejected").length;
@@ -259,9 +265,9 @@ function Ge({ config: n }) {
     { label: t("Send again") }
   ), te = () => {
     E(void 0), I({ formId: void 0, from: void 0, to: void 0, search: void 0, isRead: void 0, isStarred: void 0, delivery: void 0, fieldKey: void 0, operator: void 0, value: void 0 });
-  }, D = r?.items ?? [], je = D.length > 0 && i.length === D.length, ae = r ? Math.max(1, Math.ceil(r.total / r.perPage)) : 1, re = Y(c), N = b.status === "trash", K = N && (w || L), le = 3 + z.length + (V ? 1 : 0) + (K ? 1 : 0), H = r && D.length ? (r.page - 1) * r.perPage + 1 : null;
+  }, D = r?.items ?? [], ve = D.length > 0 && i.length === D.length, ae = r ? Math.max(1, Math.ceil(r.total / r.perPage)) : 1, re = Y(c), N = b.status === "trash", K = N && (w || L), le = 3 + z.length + (V ? 1 : 0) + (K ? 1 : 0), H = r && D.length ? (r.page - 1) * r.perPage + 1 : null;
   return /* @__PURE__ */ e.jsxs("div", { className: "chatflow-page cf:flex cf:flex-col cf:gap-6", children: [
-    /* @__PURE__ */ e.jsx(G.Head, { title: t("Submissions") }),
+    /* @__PURE__ */ e.jsx(W.Head, { title: t("Submissions") }),
     d,
     /* @__PURE__ */ e.jsx(
       s.PageHeader,
@@ -275,8 +281,8 @@ function Ge({ config: n }) {
       }
     ),
     N && /* @__PURE__ */ e.jsx(s.TrashBanner, { items: t("submissions"), onBack: () => I({ status: void 0 }) }),
-    !N && /* @__PURE__ */ e.jsx($e, { api: o, revision: C, onShow: (a) => I({ delivery: a, status: void 0 }) }),
-    !N && /* @__PURE__ */ e.jsx(s.Tabs, { value: b.status ?? "", onValueChange: (a) => I({ status: a }), children: /* @__PURE__ */ e.jsx(s.TabsList, { className: "cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8", children: Ve.map((a) => /* @__PURE__ */ e.jsx(s.TabsTrigger, { value: a, "aria-controls": void 0, children: ne(a) }, a)) }) }),
+    !N && /* @__PURE__ */ e.jsx(Ae, { api: o, revision: C, onShow: (a) => I({ delivery: a, status: void 0 }) }),
+    !N && /* @__PURE__ */ e.jsx(s.Tabs, { value: b.status ?? "", onValueChange: (a) => I({ status: a }), children: /* @__PURE__ */ e.jsx(s.TabsList, { className: "cf:h-auto! cf:flex-wrap cf:justify-start! cf:gap-y-1 cf:*:min-h-8", children: Oe.map((a) => /* @__PURE__ */ e.jsx(s.TabsTrigger, { value: a, "aria-controls": void 0, children: ne(a) }, a)) }) }),
     /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:flex-wrap cf:items-center cf:gap-2", children: [
       /* @__PURE__ */ e.jsx(s.SearchInput, { value: b.search, onSearch: (a) => I({ search: a }), placeholder: t("Search answers…"), "aria-label": t("Search answers") }),
       /* @__PURE__ */ e.jsx(
@@ -291,9 +297,9 @@ function Ge({ config: n }) {
           }
         }
       ),
-      /* @__PURE__ */ e.jsx(Oe, { filters: b, labels: $, onChange: I }),
+      /* @__PURE__ */ e.jsx(Ue, { filters: b, labels: $, onChange: I }),
       ie(b) && /* @__PURE__ */ e.jsxs(s.Button, { variant: "ghost", size: "sm", onClick: te, children: [
-        /* @__PURE__ */ e.jsx(Ee, {}),
+        /* @__PURE__ */ e.jsx(Re, {}),
         " ",
         t("Clear filters")
       ] }),
@@ -323,12 +329,10 @@ function Ge({ config: n }) {
             /* @__PURE__ */ e.jsx(s.DropdownMenuSeparator, {}),
             b.status === "spam" ? /* @__PURE__ */ e.jsx(s.DropdownMenuItem, { onSelect: () => {
               P(i, { status: "completed" });
-            }, children: t("Not spam") }) : /* @__PURE__ */ e.jsx(s.DropdownMenuItem, { onSelect: () => {
-              P(i, { status: "spam" });
-            }, children: t("Spam") })
+            }, children: t("Not spam") }) : /* @__PURE__ */ e.jsx(s.DropdownMenuItem, { onSelect: pe, children: t("Spam") })
           ] })
         ] }),
-        w && D.every((a) => a.status === "completed" || !i.includes(a.id)) && /* @__PURE__ */ e.jsx(s.Button, { variant: "outline", onClick: ge, children: t("Resend emails") }),
+        w && D.every((a) => a.status === "completed" || !i.includes(a.id)) && /* @__PURE__ */ e.jsx(s.Button, { variant: "outline", onClick: je, children: t("Resend emails") }),
         w && N && /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", onClick: () => ee(i), children: [
           /* @__PURE__ */ e.jsx(ce, {}),
           " ",
@@ -338,7 +342,7 @@ function Ge({ config: n }) {
           /* @__PURE__ */ e.jsx(O, {}),
           " ",
           t("Permanently delete")
-        ] }) : /* @__PURE__ */ e.jsxs(s.Button, { variant: "destructive", onClick: pe, children: [
+        ] }) : /* @__PURE__ */ e.jsxs(s.Button, { variant: "destructive", onClick: ge, children: [
           /* @__PURE__ */ e.jsx(O, {}),
           " ",
           t("Move to trash")
@@ -353,9 +357,9 @@ function Ge({ config: n }) {
             s.Checkbox,
             {
               "aria-label": t("Select all rows"),
-              checked: je,
+              checked: ve,
               disabled: j || !D.length,
-              onCheckedChange: (a) => R(a ? D.map((f) => f.id) : [])
+              onCheckedChange: (a) => M(a ? D.map((f) => f.id) : [])
             }
           ) }),
           /* @__PURE__ */ e.jsx(s.TableHead, { role: "columnheader", children: t("Submission") }),
@@ -375,29 +379,29 @@ function Ge({ config: n }) {
                   "aria-label": g(t("Select %s"), F(a.id)),
                   checked: i.includes(a.id),
                   disabled: j,
-                  onCheckedChange: (p) => R((m) => p ? [...m, a.id] : m.filter((_) => _ !== a.id))
+                  onCheckedChange: (p) => M((m) => p ? [...m, a.id] : m.filter((_) => _ !== a.id))
                 }
               ) }),
               /* @__PURE__ */ e.jsxs(s.TableCell, { role: "cell", "data-col": "title", children: [
                 /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:items-center cf:gap-2", children: [
                   !a.isRead && /* @__PURE__ */ e.jsx("span", { className: "cf:size-2 cf:shrink-0 cf:rounded-full cf:bg-primary", children: /* @__PURE__ */ e.jsx("span", { className: "cf:sr-only", children: t("Unread") }) }),
                   /* @__PURE__ */ e.jsx(
-                    G.Link,
+                    W.Link,
                     {
                       href: de.submission(a.id) + (re ? `?back=${encodeURIComponent(re)}` : ""),
                       className: `cf:underline-offset-4 cf:hover:underline ${a.isRead ? "cf:font-medium" : "cf:font-semibold"}`,
                       children: F(a.id)
                     }
                   ),
-                  a.isStarred && /* @__PURE__ */ e.jsx(Se, { role: "img", className: "cf:size-3.5 cf:fill-current cf:text-amber-500", "aria-label": t("Starred") })
+                  a.isStarred && /* @__PURE__ */ e.jsx(ye, { role: "img", className: "cf:size-3.5 cf:fill-current cf:text-amber-500", "aria-label": t("Starred") })
                 ] }),
                 /* @__PURE__ */ e.jsx("div", { className: "cf:text-xs cf:text-muted-foreground", children: f ? f.title.trim() || t("Untitled form") : t("Deleted form") })
               ] }),
-              /* @__PURE__ */ e.jsx(s.TableCell, { role: "cell", "data-col": "field", "data-label": t("Date"), className: "cf:whitespace-nowrap", children: Te(a.createdAt) }),
-              z.map((p) => /* @__PURE__ */ e.jsx(s.TableCell, { role: "cell", "data-col": "field", "data-label": Z(p), children: /* @__PURE__ */ e.jsx("div", { className: "cf:max-w-56 cf:truncate cf:max-lg:max-w-none cf:max-lg:whitespace-normal cf:max-lg:[overflow-wrap:anywhere]", children: Ie(a.answers[p], ye, f?.options?.[p]) || "—" }) }, p)),
+              /* @__PURE__ */ e.jsx(s.TableCell, { role: "cell", "data-col": "field", "data-label": t("Date"), className: "cf:whitespace-nowrap", children: ke(a.createdAt) }),
+              z.map((p) => /* @__PURE__ */ e.jsx(s.TableCell, { role: "cell", "data-col": "field", "data-label": Z(p), children: /* @__PURE__ */ e.jsx("div", { className: "cf:max-w-56 cf:truncate cf:max-lg:max-w-none cf:max-lg:whitespace-normal cf:max-lg:[overflow-wrap:anywhere]", children: Pe(a.answers[p], we, f?.options?.[p]) || "—" }) }, p)),
               /* @__PURE__ */ e.jsx(s.TableCell, { role: "cell", "data-col": "field", "data-label": t("Status"), className: "cf:whitespace-nowrap", children: /* @__PURE__ */ e.jsxs("div", { children: [
-                /* @__PURE__ */ e.jsx(s.Badge, { variant: we(a.status), children: ne(a.status) }),
-                a.progress < 100 && /* @__PURE__ */ e.jsx("span", { className: "cf:ml-2 cf:text-xs cf:text-muted-foreground cf:tabular-nums", children: g(t("%s answered"), ke(a.progress)) })
+                /* @__PURE__ */ e.jsx(s.Badge, { variant: Ce(a.status), children: ne(a.status) }),
+                a.progress < 100 && /* @__PURE__ */ e.jsx("span", { className: "cf:ml-2 cf:text-xs cf:text-muted-foreground cf:tabular-nums", children: g(t("%s answered"), De(a.progress)) })
               ] }) }),
               K && /* @__PURE__ */ e.jsx(s.TableCell, { role: "cell", "data-col": "trash-actions", className: "cf:w-px", children: /* @__PURE__ */ e.jsxs("div", { className: "cf:flex cf:justify-end cf:gap-2", children: [
                 w && /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", size: "sm", "aria-label": g(t("Restore %s"), F(a.id)), onClick: () => ee([a.id]), children: [
@@ -424,20 +428,20 @@ function Ge({ config: n }) {
           total: r.total,
           page: c.page,
           pages: ae,
-          prevUrl: c.page > 1 ? Q({ ...c, page: c.page - 1 }) : null,
-          nextUrl: c.page < ae ? Q({ ...c, page: c.page + 1 }) : null,
+          prevUrl: c.page > 1 ? G({ ...c, page: c.page - 1 }) : null,
+          nextUrl: c.page < ae ? G({ ...c, page: c.page + 1 }) : null,
           perPage: { value: c.perPage, options: [...A], onChange: (a) => I({}, { perPage: a }) }
         }
       )
     ] }),
-    /* @__PURE__ */ e.jsx(Re, { api: o, open: B, onOpenChange: k, filters: b, ids: i, formTitle: x })
+    /* @__PURE__ */ e.jsx(Be, { api: o, open: B, onOpenChange: k, filters: b, ids: i, formTitle: x })
   ] });
 }
-function Q(n) {
+function G(n) {
   const o = Y(n);
   return de.submissions() + (o ? `?${o}` : "");
 }
-function $e({ api: n, revision: o, onShow: l }) {
+function Ae({ api: n, revision: o, onShow: l }) {
   const [d, c] = u.useState({ failed: 0, retrying: 0, days: 0 });
   if (u.useEffect(() => {
     const r = new AbortController();
@@ -456,11 +460,11 @@ function $e({ api: n, revision: o, onShow: l }) {
     ] })
   ] });
 }
-function Oe({ filters: n, labels: o, onChange: l }) {
+function Ue({ filters: n, labels: o, onChange: l }) {
   const d = [n.from, n.to, n.isRead, n.isStarred, n.delivery, n.fieldKey].filter((r) => r !== void 0).length, c = (r) => r === void 0 ? "any" : r ? "yes" : "no", h = (r) => r === "any" ? void 0 : r === "yes";
   return /* @__PURE__ */ e.jsxs(s.Popover, { children: [
     /* @__PURE__ */ e.jsx(s.PopoverTrigger, { asChild: !0, children: /* @__PURE__ */ e.jsxs(s.Button, { variant: "outline", children: [
-      /* @__PURE__ */ e.jsx(De, {}),
+      /* @__PURE__ */ e.jsx(Me, {}),
       " ",
       t("Filters"),
       d > 0 && /* @__PURE__ */ e.jsx(s.Badge, { variant: "secondary", className: "cf:ml-1", children: d })
@@ -524,7 +528,7 @@ function Oe({ filters: n, labels: o, onChange: l }) {
           n.fieldKey && /* @__PURE__ */ e.jsxs("div", { className: "cf:grid cf:grid-cols-2 cf:gap-2", children: [
             /* @__PURE__ */ e.jsxs(s.Select, { value: n.operator ?? "eq", onValueChange: (r) => l({ operator: r, value: r.startsWith("is_") ? void 0 : n.value }), children: [
               /* @__PURE__ */ e.jsx(s.SelectTrigger, { "aria-label": t("Condition"), children: /* @__PURE__ */ e.jsx(s.SelectValue, {}) }),
-              /* @__PURE__ */ e.jsx(s.SelectContent, { children: Ce.map((r) => /* @__PURE__ */ e.jsx(s.SelectItem, { value: r, children: Ne(r) }, r)) })
+              /* @__PURE__ */ e.jsx(s.SelectContent, { children: Te.map((r) => /* @__PURE__ */ e.jsx(s.SelectItem, { value: r, children: Ie(r) }, r)) })
             ] }),
             !n.operator?.startsWith("is_") && /* @__PURE__ */ e.jsx(
               s.Input,
@@ -542,5 +546,5 @@ function Oe({ filters: n, labels: o, onChange: l }) {
   ] });
 }
 export {
-  Ge as default
+  Qe as default
 };

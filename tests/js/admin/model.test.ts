@@ -14,7 +14,14 @@ import {
   v1Types,
 } from '../../../resources/js/builder/model';
 import { exportForm, importForm, parseFormFile } from '../../../resources/js/builder/formIO';
-import { displayValue, exportOptions } from '../../../resources/js/submissions/model';
+import { bulkSpamWarning, displayValue, exportOptions, statusWarning } from '../../../resources/js/submissions/model';
+it('warns about attachment loss only for destructive status changes and counts every selection', () => {
+  for (const status of ['completed', 'partial', 'trash', 'restore']) expect(statusWarning(status)).toBeUndefined();
+  for (const status of ['spam', 'abandoned']) expect(statusWarning(status)).toContain('permanently deletes all attachments');
+  expect(bulkSpamWarning(1)).toContain('Mark 1 submission as spam?');
+  expect(bulkSpamWarning(2)).toContain('Mark 2 submissions as spam?');
+});
+
 const config: AdminConfig = {
   restUrl: 'https://example.org/wp-json/cff/v1/', publicRestUrl: 'https://example.org/chatflow/api/v1/',
   nonce: 'unit-nonce',
