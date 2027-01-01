@@ -81,6 +81,7 @@ return [
 	'magicCopied'        => 'Tautan disalin. Tempelkan ke WhatsApp sendiri.',
 	'magicCancelled'     => 'Berbagi dibatalkan atau tidak tersedia. Minta tautan baru untuk mencoba lagi.',
 	'magicShare'         => 'Bagikan tautan untuk melanjutkan (pilih WhatsApp)',
+	'choiceUnavailable'  => 'Pilihan ini belum tersedia. Silakan coba lagi atau pilih yang lain.',
 	'address_street'     => 'Alamat jalan',
 	'address_city'       => 'Kota',
 	'address_postcode'   => 'Kode pos',

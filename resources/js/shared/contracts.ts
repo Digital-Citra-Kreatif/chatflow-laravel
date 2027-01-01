@@ -35,6 +35,7 @@ export interface PublicSchemaEnvelope {
   form: { id: number; title: string; slug: string; version: number; schema: FormSchema;
     appearance: NonNullable<FormSettings['appearance']>; phrases: NonNullable<FormSettings['phrases']>;
     media?: Record<string, { url: string; alt?: string }>;
+    purpose?: { question: string; choices: string[]; previewIds?: number[] };
     /** Whether and how visitor details may be collected for this form. */
     tracking?: { enabled: boolean; consentRequired: boolean; respectDnt: boolean; days: number };
     session: { resumeEnabled: boolean; resumePrompt: boolean; resumeDays: number; savePartial: boolean; magicLinks?: { enabled: boolean; whatsapp: boolean };

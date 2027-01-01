@@ -117,7 +117,7 @@ final class SessionService {
 					return Database::error( 'cff_start_rate_limit', 'Too many chats started from this address. Please wait before starting again.', 429, array( 'retryAfter' => $limiter->retryAfter ) ); }
 				$this->lockForm( $form_id );
 				$form = $this->forms->getPublished( $form_id, $version );
-				if ( ! $form ) {
+				if ( ! $form || isset( $form->settings()['purpose'] ) ) {
 					return Database::error( 'cff_form_not_found', 'Published form not found.', 404 ); }
 				$limit = $this->limits( $form );
 				if ( $limit ) {

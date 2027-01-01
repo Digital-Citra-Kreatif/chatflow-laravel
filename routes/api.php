@@ -12,6 +12,7 @@ Route::middleware( PublicBoundary::class )->group(
 	function (): void {
 		$session = '[a-fA-F0-9-]{36}';
 		Route::get( 'forms/{id}', array( FormController::class, 'show' ) )->where( 'id', '\d+' )->name( 'forms.show' );
+		Route::get( 'forms/{id}/purpose/{choice}', array( FormController::class, 'purpose' ) )->whereNumber( array( 'id', 'choice' ) )->name( 'forms.purpose' );
 		Route::get( 'forms/{id}/engagement', array( FormController::class, 'engagement' ) )->where( 'id', '\d+' )->name( 'forms.engagement' );
 		Route::post( 'forms/{id}/start-token', array( FormController::class, 'startToken' ) )->where( 'id', '\d+' )->name( 'forms.start-token' );
 		Route::post( 'forms/{id}/view', array( FormController::class, 'view' ) )->where( 'id', '\d+' )->name( 'forms.view' );

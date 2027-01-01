@@ -13,7 +13,7 @@ final class Guide {
 	/** Topic => [what it is about, the definitions it lists]. */
 	public const TOPICS = array(
 		'overview'     => array( 'How a form is built, how to change one, the question types and a complete example. Start here.', array() ),
-		'questions'    => array( 'Every setting of a question, its options, validation and the bot.', array( 'step', 'option', 'validation', 'bot' ) ),
+		'questions'    => array( 'Opening a form by purpose, question options, validation and the bot.', array( 'purpose', 'step', 'option', 'validation', 'bot' ) ),
 		'logic'        => array( 'Conditions on earlier answers, rules (jump, show, hide, end), scores and choosing an ending.', array( 'condition', 'rule', 'action', 'variables', 'variable', 'outcomes' ) ),
 		'after_submit' => array( 'Endings, buttons, redirects and emails.', array( 'ending', 'button', 'completion', 'notifications', 'notification' ) ),
 		'design'       => array( 'Colours, fonts, chat style, language and built-in texts.', array( 'appearance', 'language', 'phrases' ) ),

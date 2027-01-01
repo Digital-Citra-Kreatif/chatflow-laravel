@@ -9,6 +9,8 @@ export interface FormFile {
 }
 export function exportForm(form: FormDTO): FormFile {
   const settings = structuredClone(form.settings);
+  // Destination IDs are local to one installation. Require an explicit selection after import.
+  if (Array.isArray(settings.purpose?.choices)) settings.purpose.choices = settings.purpose.choices.map(choice => ({ ...choice, formId: 0 }));
   if (settings.integrations?.webhooks)
     settings.integrations.webhooks = settings.integrations.webhooks.map((hook) => ({
       ...hook,
@@ -55,6 +57,8 @@ export function parseFormFile(json: string): FormFile {
   const form = data as FormFile;
   // Imported JSON is untrusted: never activate or preserve outbound webhook credentials.
   const settings = structuredClone(form.settings);
+  // Destination IDs are local to one installation. Require an explicit selection after import.
+  if (Array.isArray(settings.purpose?.choices)) settings.purpose.choices = settings.purpose.choices.map(choice => ({ ...choice, formId: 0 }));
   if (Array.isArray(settings.integrations?.webhooks))
     settings.integrations.webhooks = settings.integrations.webhooks.map((hook) => ({
       ...hook,

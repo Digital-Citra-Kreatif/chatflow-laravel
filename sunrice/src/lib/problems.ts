@@ -105,7 +105,7 @@ function describe(form: FormDTO, issue: Issue, path: string, watch: string): str
     case 'unknown_ending': return __('Choose an ending.');
     case 'too_large': return __('The form is too large to save. Shorten its texts or remove questions.');
     // Already in the panel's language.
-    case 'invalid_page': case 'too_many_pages': case 'no_pages': case 'invalid_button_link': case 'incomplete_button': return issue.message;
+    case 'invalid_purpose': case 'invalid_page': case 'too_many_pages': case 'no_pages': case 'invalid_button_link': case 'incomplete_button': return issue.message;
     case 'invalid_power': if (path.endsWith('.settings.expression')) return __('Use numbers, + - * / and brackets, with answer.key for an earlier question that gives a number, and variable.key for a number variable.');
   }
   const limit = String(issue.limit);
@@ -147,6 +147,7 @@ function place(form: FormDTO, path: string): Pick<Problem, 'tab' | 'part' | 'ste
   if (area === 'completion') return at('endings', '', __('Finishing'));
   if (area === 'variables') return at('logic', '', __('Variables'), form.schema.variables?.[Number(id)]?.key);
   if (area === 'outcomes') return at('logic', '', sprintf(__('Outcome %d'), Number(id) + 1));
+  if (area === 'purpose') return at('settings', 'general', __('Opening question'));
   if (area === 'phrases') return at('settings', 'wording', phraseLabels()[[id, ...rest].join('.')]);
   if (area === 'notifications') {
     const kind = id === 'admin' ? 'admin' : 'autoresponders';

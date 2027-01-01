@@ -155,7 +155,7 @@ final class FormRepository {
 			$id,
 			$expected_revision,
 			function ( Form $draft, object $row ) use ( $id ): Form|Error {
-				$errors = array_merge( $this->validator->validatePublishable( $draft->schema(), Registry::enabledTypes() ), $this->validator->validateSettings( $draft->settings(), $draft->schema() ), $this->captchaIssues( $draft->settings() ), ShowOn::publishIssues( $draft->settings() ) );
+				$errors = array_merge( $this->validator->validatePublishable( $draft->schema(), Registry::enabledTypes() ), $this->validator->validateSettings( $draft->settings(), $draft->schema() ), $this->captchaIssues( $draft->settings() ), ShowOn::publishIssues( $draft->settings() ), Purpose::publishIssues( $this, $draft ) );
 				if ( $errors ) {
 					return $this->invalid( $errors );
 				}

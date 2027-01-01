@@ -2,6 +2,7 @@
 // Messages of the admin (the visitor chat's are in runtime.php).
 
 return array(
+	'invalid_purpose'     => 'Tulis pertanyaan pembuka. Gunakan label dan formulir terbit yang berbeda untuk setiap pilihan. Formulir dengan pertanyaan pembuka tidak bisa menjadi tujuan.',
 	'test_not_sent'       => 'Email percobaan gagal dikirim: server email tidak bisa dihubungi atau menolaknya. Penyebabnya tercatat di log error.',
 	'test_not_possible'   => 'Email percobaan gagal dikirim. Periksa lagi alamat, subjek, dan lampiran email ini.',
 	'invalid_page'        => 'Tampil di: “:address” bukan alamat halaman. Tulis seperti /pricing atau /blog/*, atau tempel tautan lengkapnya.',

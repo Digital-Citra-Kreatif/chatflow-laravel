@@ -81,6 +81,7 @@ return [
 	'magicCopied'        => 'Link copied. Paste it into WhatsApp yourself.',
 	'magicCancelled'     => 'Share cancelled or unavailable. Request a new link to retry.',
 	'magicShare'         => 'Share resume link (choose WhatsApp)',
+	'choiceUnavailable'  => 'This option is unavailable. Please try again or choose another option.',
 	'address_street'     => 'Street address',
 	'address_city'       => 'City',
 	'address_postcode'   => 'Postal code',

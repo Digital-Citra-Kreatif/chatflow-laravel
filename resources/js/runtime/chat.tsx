@@ -4,6 +4,7 @@ import { appearanceDefaults } from '../shared/appearanceDefaults';
 import { interpolate } from '../shared/logic';
 import { RuntimeController } from './controller';
 import { answerLabel, interpolateLink, interpolateMarkdown, Markdown, markdownText, reactions, safeLink } from './content';
+import { Purpose, type PurposeRoute } from './Purpose';
 import { FieldInput } from './inputs';
 import { isWhatsapp } from '../shared/whatsapp';
 import { isOpen } from '../shared/hours';
@@ -47,7 +48,7 @@ export function focusActive(root: HTMLElement | null, type?: Step['type']): void
   (target ?? root.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
 }
 
-export function Chat({ controller, onClose, closable = false }: { controller: RuntimeController; onClose?: () => void; closable?: boolean }) {
+export function Chat({ controller, route, onClose, closable = false }: { route?: PurposeRoute; controller: RuntimeController; onClose?: () => void; closable?: boolean }) {
   const [, rerender] = useState(0);
   const [reveal, setReveal] = useState<{ stepId: string | null; count: number }>({ stepId: null, count: 0 });
   const [endingCount, setEndingCount] = useState(0);
@@ -241,6 +242,7 @@ export function Chat({ controller, onClose, closable = false }: { controller: Ru
     {!controller.options.preview && globalThis.location?.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname) && <p className="notice" role="alert">{phrase('insecure')}</p>}
     {/* Not <main>: the chat sits inside the host page, which has its own. */}
     <div className="conversation">
+      {route && <Purpose route={route} locked={!controller.canChangePurpose} phrase={phrase} />}
       {state.phase === 'loading' && <p role="status">{phrase('loading')}</p>}
       {state.phase === 'resume' && <section className="notice"><p>{phrase(state.newerVersion ? 'newerVersion' : 'welcomeBack')}</p><button disabled={state.busy} onClick={() => void controller.continueSaved()}>{phrase(state.newerVersion ? 'continueOld' : 'continue')}</button>{restart}</section>}
       {state.phase !== 'resume' && visibleSteps.map(s => <section key={s.id} className="step" aria-label={s.label}>

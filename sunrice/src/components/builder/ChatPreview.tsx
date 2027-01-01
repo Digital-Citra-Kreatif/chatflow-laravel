@@ -40,6 +40,7 @@ export function ChatPreview({ form, config, height = 560 }: { form: FormDTO; con
         handle = runtime.mountRuntime(host.current, {
           form: publicDraft(form, config),
           preview: true,
+          restUrl: config.publicRestUrl,
           locale: config.locale,
           context: { now: new Date().toISOString(), ...(form.settings.completion?.defaultEndingId ? { defaultEndingId: form.settings.completion.defaultEndingId } : {}) },
         });

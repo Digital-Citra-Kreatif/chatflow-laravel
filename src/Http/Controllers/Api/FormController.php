@@ -5,7 +5,9 @@ use ChatFlow\Laravel\Analytics\ViewCounter;
 use ChatFlow\Laravel\Fields\Registry;
 use ChatFlow\Laravel\Forms\FormRepository;
 use ChatFlow\Laravel\Forms\PublicProjection;
+use ChatFlow\Laravel\Forms\Purpose;
 use ChatFlow\Laravel\Frontend\Engagement;
+use ChatFlow\Laravel\Frontend\Phrases;
 use ChatFlow\Laravel\Spam\RateLimiter;
 use ChatFlow\Laravel\Submissions\SessionService;
 use ChatFlow\Laravel\Support\Database;
@@ -33,6 +35,30 @@ final class FormController extends Controller {
 				$response->headers->set( 'ETag', $etag );
 				$response->headers->set( 'Cache-Control', 'public,max-age=60,must-revalidate' );
 				return $response;
+			}
+		);
+	}
+
+	/** Resolve the position against the current published opener, never a client-supplied target ID. */
+	public function purpose( Request $request, string $id, string $choice ): Response {
+		return $this->guarded(
+			function () use ( $request, $id, $choice ): Response {
+				$source = $this->forms->getPublished( (int) $id );
+				$target = $source?->settings()['purpose']['choices'][ $choice ]['formId'] ?? 0;
+				$form   = $source && (string) $source->version() === $request->query( 'version' )
+					? Purpose::destination( $this->forms, $source->id(), $target )
+					: null;
+				if ( ! $form ) {
+					return $this->respond( Database::error( 'cff_not_found', 'Choice unavailable.', 404 ) );
+				}
+				// Same language and app overrides as a fresh embed, without replacing the chat host.
+				$envelope = PublicProjection::build( $form );
+				$locale   = Phrases::locale( $envelope );
+				$envelope['runtime'] = array(
+					'locale'  => $locale,
+					'phrases' => (object) Phrases::forRuntime( $locale ),
+				);
+				return $this->respond( $envelope );
 			}
 		);
 	}
@@ -70,7 +96,7 @@ final class FormController extends Controller {
 				$id      = (int) $id;
 				$version = $this->body( $request )['version'] ?? 0;
 				$form    = $this->forms->getPublished( $id );
-				if ( ! $form ) {
+				if ( ! $form || isset( $form->settings()['purpose'] ) ) {
 					return $this->respond( Database::error( 'cff_not_found', 'Published form not found.', 404 ) ); }
 				if ( ! is_int( $version ) || $version !== $form->version() ) {
 					return $this->respond( Database::error( 'cff_version_conflict', 'Load the current published form before starting.', 409, array( 'version' => $form->version() ) ) ); }

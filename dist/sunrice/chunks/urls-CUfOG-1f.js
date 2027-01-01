@@ -1,4 +1,4 @@
-import { t as q, a as m } from "./main-BTDhyDC6.js";
+import { t as q, a as m } from "./main-CI5MRZra.js";
 const T = globalThis.Sunrice;
 if (!T) throw new Error("[sunrice] This bundle needs the Sunrice admin panel (window.Sunrice is missing).");
 const ie = T.modules["react/jsx-runtime"], _ = globalThis.Sunrice;

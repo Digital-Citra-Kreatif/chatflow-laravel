@@ -88,7 +88,8 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   const captchaWidget = document.createElement('div'); captchaWidget.slot = captchaSlot.name; host.append(captchaWidget);
   config.captcha ??= config => captchaToken(config, captchaWidget);
   const api = options.preview ? null : new ApiClient(restUrl!);
-  const controller = new RuntimeController(config, api, undefined, (name, detail) => host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true })));
+  const createController = (options: RuntimeOptions) => new RuntimeController(options, api, undefined, (name, detail) => host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true })));
+  let controller = createController(config);
   let selectedFont: GoogleFont | undefined;
   let releaseFont: () => void = () => {};
   const appearance = (beforeOpen = false) => {
@@ -120,11 +121,11 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     customization.textContent = scopedAppearanceCss(value.customCss);
   };
   const restyle = () => appearance();
-  const unsubscribe = controller.subscribe(restyle);
+  let unsubscribe = controller.subscribe(restyle);
   if (isLauncherMode(config)) appearance(true);
   const colorScheme = globalThis.matchMedia?.('(prefers-color-scheme: dark)'); colorScheme?.addEventListener('change', restyle);
   const connection = () => controller.setOffline(navigator.onLine === false);
-  const externalChange = (event: StorageEvent) => { if (event.key?.startsWith(`cff:session:${id}:`)) controller.markConflict(); };
+  const externalChange = (event: StorageEvent) => { if (event.key?.startsWith(`cff:session:${controller.options.formId}:`)) controller.markConflict(); };
   if (!options.preview) { window.addEventListener('online', connection); window.addEventListener('offline', connection); window.addEventListener('storage', externalChange); }
   const isPopup = config.mode === 'popup';
   const isLauncher = config.mode === 'launcher' || isPopup;
@@ -145,7 +146,22 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     if (initialized) return;
     initialized = true;
     connection();
-    void controller.initialize().then(() => { appearance(); trackView(); });
+    const current = controller;
+    // The controller also initializes itself on Retry. Watch until a schema actually arrives.
+    const stop = current.subscribe(() => {
+      const source = current.state.form;
+      if (!source) return;
+      stop();
+      if (source.form.purpose) {
+        showRoute(source);
+        trackView();
+      }
+    });
+    void current.initialize().then(() => {
+      if (mounted.get(host)?.controller !== current) return;
+      appearance();
+      trackView();
+    });
   };
   const trackView = () => {
     if (options.preview || viewReported || !api || host.hidden || controller.state.phase === 'error') return;
@@ -153,7 +169,7 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
     if (!version) return;
     viewReported = true;
     // Analytics is non-blocking and never sends session credentials, answers or visitor metadata.
-    void api.view(id, version).catch(() => undefined);
+    void api.view(controller.state.form!.form.id, version).catch(() => undefined);
   };
   const label = phrases(config.locale, { ...config.phrases, ...(config.form?.form.phrases as Record<string, string> | undefined) });
   let returnFocus: HTMLElement | null = null;
@@ -262,7 +278,34 @@ export function mountRuntime(host: HTMLElement, options: RuntimeOptions = {}): R
   const close = () => { if (isLauncher) setOpen(false); else if (!options.preview) { controller.close(); host.hidden = true; } };
   const wantsTheme = (options.frontend ?? (host.dataset.frontend === 'theme' ? 'theme' : 'default')) === 'theme';
   let cleanupFrontend: (() => void) | void = undefined;
-  if (wantsTheme && themeFrontend) {
+  // Preserve the launcher, focus trap and host. Only the conversation and its session change.
+  const showRoute = (source: PublicForm, selected?: string) => {
+    if (typeof cleanupFrontend === 'function') { cleanupFrontend(); cleanupFrontend = undefined; }
+    const current = controller;
+    const change = (form: PublicForm, label?: string) => {
+      if (mounted.get(host)?.controller !== current || (selected && !current.canChangePurpose)) return;
+      current.close();
+      current.dispose();
+      const next = { ...config, formId: form.form.id, form, analyticsOptOut: !!current.options.analyticsOptOut };
+      if (label && form.runtime) {
+        next.locale = form.runtime.locale;
+        next.phrases = form.runtime.phrases;
+      }
+      delete next.context;
+      delete next.previewAnswers;
+      delete next.prefill;
+      controller = createController(next);
+      mounted.get(host)!.controller = controller;
+      unsubscribe = controller.subscribe(restyle);
+      initialized = false;
+      viewReported = !label;
+      if (label) showRoute(source, label);
+      initialize();
+    };
+    const route = { source, change, api: api ?? new ApiClient(restUrl!), preview: !!options.preview, ...(selected ? { selected } : {}) };
+    render(<Chat key={selected ? 'destination' : 'opener'} controller={current} route={route} closable={isLauncher} onClose={close} />, chatRoot);
+  };
+  if (wantsTheme && themeFrontend && !config.form?.form.purpose) {
     try {
       cleanupFrontend = themeFrontend({ api: frontendApi(controller), root: chatRoot, shadowRoot: shadow, host, mode: config.mode ?? 'inline', preview: options.preview === true, close });
     } catch (error) {

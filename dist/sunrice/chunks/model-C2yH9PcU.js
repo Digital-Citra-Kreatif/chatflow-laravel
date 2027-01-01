@@ -1,5 +1,5 @@
-import { _ as c, s as g, A as _ } from "./urls-CgN0d7qD.js";
-function O(t) {
+import { _ as c, s as g, A as O } from "./urls-CUfOG-1f.js";
+function $(t) {
   let e = t.replace(/\{\{[ \t\r\n]*(?:(?:answer|meta):)?([a-z][a-z0-9_]*)[^{}]*\}\}/g, "[$1]").replace(/\{\{[^{}]*\}\}/g, "");
   if (e = e.replace(/<[^>]*>/g, " "), typeof document < "u") {
     const s = document.createElement("textarea");
@@ -9,15 +9,15 @@ function O(t) {
   return i.length > 80 ? i.slice(0, 79).join("") + "…" : i.join("");
 }
 function D(t, e) {
-  const i = !t.label.trim() || t.label === "New question" || t.label === c("New question") || t.label === O(t.messages[0] ?? "");
+  const i = !t.label.trim() || t.label === "New question" || t.label === c("New question") || t.label === $(t.messages[0] ?? "");
   return {
     ...t,
     messages: e,
-    ...i ? { label: O(e[0] ?? "") || c("New question") } : {}
+    ...i ? { label: $(e[0] ?? "") || c("New question") } : {}
   };
 }
-function $(t, e) {
-  const i = O(t.messages?.find((s) => s.trim()) ?? "") || (t.type === "redirect" ? c("Redirect to website") : c("Thank-you message"));
+function _(t, e) {
+  const i = $(t.messages?.find((s) => s.trim()) ?? "") || (t.type === "redirect" ? c("Redirect to website") : c("Thank-you message"));
   return `${g(c("Ending %d"), e + 1)} · ${i}`;
 }
 function b(t) {
@@ -108,9 +108,9 @@ function P(t, e) {
   const o = (h, r) => h.filter((u) => r.some((E) => E.id === u.id)).map((u) => u.id);
   s(o(a, l), o(l, a)) || i.push(c("Changed the order of fields")), e.schema.endings.forEach((h, r) => {
     const u = t.schema.endings.find((E) => E.id === h.id);
-    u ? s(u, h) || i.push(g(c("Edited ending: %s"), $(h, r))) : i.push(g(c("Added ending: %s"), $(h, r)));
+    u ? s(u, h) || i.push(g(c("Edited ending: %s"), _(h, r))) : i.push(g(c("Added ending: %s"), _(h, r)));
   }), t.schema.endings.forEach((h, r) => {
-    e.schema.endings.some((u) => u.id === h.id) || i.push(g(c("Removed ending: %s"), $(h, r)));
+    e.schema.endings.some((u) => u.id === h.id) || i.push(g(c("Removed ending: %s"), _(h, r)));
   });
   const d = [
     ["bot", c("Assistant name and avatar")],
@@ -120,6 +120,7 @@ function P(t, e) {
   ];
   for (const [h, r] of d) s(t.schema[h], e.schema[h]) || i.push(g(c("Changed: %s"), r));
   const f = [
+    ["purpose", c("Opening question")],
     ["display", c("Display")],
     ["appearance", c("Appearance")],
     ["phrases", c("Wording")],
@@ -148,7 +149,7 @@ function S(t, e) {
   const { showIf: i, ...s } = t;
   return e ? { ...s, showIf: e } : s;
 }
-function j(t, e, i) {
+function q(t, e, i) {
   const s = {
     ...t,
     steps: t.steps.filter((n) => n.id !== e).map((n) => ({
@@ -238,7 +239,7 @@ function M(t, e) {
     return d.fields && (d.fields = Object.fromEntries(Object.entries(d.fields).filter(([, f]) => f !== i))), d;
   }));
   const l = n.sessions?.magicLinks;
-  return l?.emailField === i && (delete l.emailField, l.enabled = !1), { ...t, schema: j(t.schema, e, i), settings: s };
+  return l?.emailField === i && (delete l.emailField, l.enabled = !1), { ...t, schema: q(t.schema, e, i), settings: s };
 }
 function U(t, e, i) {
   const s = t.schema.steps.find((f) => f.id === e)?.key;
@@ -462,9 +463,9 @@ class B {
   }
   /** Only a draft-revision conflict pauses saving; an edit lock is transient and retryable. */
   fail(e, i) {
-    const s = e instanceof _ ? e.code : "", n = s === "cff_form_locked", a = e instanceof _ ? e.data.errors : void 0, l = Array.isArray(a) ? a.filter((o) => !!o && typeof o == "object" && typeof o.message == "string") : [];
+    const s = e instanceof O ? e.code : "", n = s === "cff_form_locked", a = e instanceof O ? e.data.errors : void 0, l = Array.isArray(a) ? a.filter((o) => !!o && typeof o == "object" && typeof o.message == "string") : [];
     this.emit({
-      conflict: e instanceof _ && s === "cff_revision_conflict" ? e : null,
+      conflict: e instanceof O && s === "cff_revision_conflict" ? e : null,
       locked: n,
       issues: l,
       error: n ? c(
@@ -511,7 +512,7 @@ export {
   z as b,
   p as c,
   S as d,
-  $ as e,
+  _ as e,
   K as f,
   J as g,
   N as h,
