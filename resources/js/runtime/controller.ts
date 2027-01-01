@@ -451,7 +451,7 @@ export class RuntimeController {
     } catch (error) { this.state.phase = 'ready'; this.handle(error); }
     finally { this.state.busy = false; this.notify(); }
   }
-  async restart(): Promise<void> {
+  async restart(returnToMenu = false): Promise<void> {
     if (this.state.form?.form.purpose || this.disposed || this.state.busy || this.pending?.method === 'POST' || this.pendingStart || this.state.offline) return;
     if (this.saving) { await this.saving; if (this.disposed || this.state.busy || this.state.offline || this.state.conflict) return; }
     this.state.busy = true; this.notify();
@@ -465,6 +465,8 @@ export class RuntimeController {
       if (!this.options.preview) this.storage.clear(this.state.form!.form.id);
       this.session = null; this.saved = null; this.pending = null; this.pendingStart = null; this.submittedOnce = false;
       this.state.answers = {}; this.state.acknowledged = []; this.state.completion = null; this.state.conflict = false; this.state.error = null; this.state.fieldError = null; this.state.dirty = false; this.editing = null; this.unsent = null; this.timings = {}; this.prefill = {};
+      // Returning to the topic picker must not open another session on the discarded route.
+      if (returnToMenu) { this.state.phase = 'ready'; return; }
       if (!this.options.preview) this.state.form = await this.api!.form(this.state.form!.form.id);
       this.latest = this.state.form; this.state.newerVersion = false; this.state.busy = false;
       await this.start();

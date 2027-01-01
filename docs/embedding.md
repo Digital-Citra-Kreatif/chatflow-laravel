@@ -18,6 +18,54 @@ The same in other forms:
 A form that isn't published, or is in the trash, shows nothing. The page and the chat's API must be on the same site:
 the chat can't be embedded on another domain.
 
+## A conversation inside your own page
+
+For a contact page that already has a header, use the inline conversation presentation.
+Keep the logo, reply channel and restart control in that header. For example, if you reply by email,
+
+```blade
+<section id="contact">
+    <header>
+        <strong>Studio</strong> Kami balas lewat email.
+        <button type="button" id="restart">Mulai ulang</button>
+    </header>
+    <x-chatflow::form :id="5" mode="inline" presentation="conversation" />
+</section>
+<script>
+    document.querySelector('#restart').addEventListener('click', () => {
+        document.querySelector('#contact cff-chat')?.dispatchEvent(new Event('cff:restart'));
+    });
+</script>
+```
+
+The equivalent renderer option is `'presentation' => 'conversation'`. It emits
+`data-presentation="conversation"` on the inline `cff-chat`. Other modes ignore the option.
+The built-in conversation uses site colors and typography in place of the form’s appearance settings.
+
+```css
+#contact { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+#contact cff-chat {
+    --cff-height: 100%;
+    --cff-surface: #edf8ff;
+    --cff-incoming: #fff;
+    --cff-ink: #211a52;
+    --cff-accent: #211a52;
+    --cff-on-accent: #fff;
+    --cff-font: system-ui, sans-serif;
+}
+```
+
+Without `--cff-height`, the embed uses its configured pixel height. Give percentage heights a
+definite parent height. If the keyboard overlays your layout, size the page to
+`window.visualViewport.height` on viewport resize. The thread follows its latest prompt when
+the host resizes. The composer includes bottom safe-area padding.
+
+Choosing a topic opens the corresponding form. The pencil edits an answer or returns to topic
+selection. Restart asks before clearing a draft, then returns to the topic picker when present.
+The send arrow answers one question. Visitors confirm submission explicitly even when automatic
+submission is configured. A file uploads on selection. Its name appears only in the current chat
+and optional files can be removed by editing the reply.
+
 ## What visitors see
 
 The first step shows its configured messages and controls together. A welcome with a start button

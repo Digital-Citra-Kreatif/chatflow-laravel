@@ -64,7 +64,7 @@ function ChipInput(props: FieldProps & { media?: PublicForm['form']['media'] }) 
   </div>;
 }
 
-function TextInput({ step, value, disabled, onAnswer, phrase, error, launcher }: FieldProps & { launcher?: boolean }) {
+function TextInput({ step, value, disabled, onAnswer, phrase, error, launcher, conversation }: FieldProps & { conversation?: boolean; launcher?: boolean }) {
   const [draft, setDraft] = useState(value === null || value === undefined ? '' : String(value));
   const defaultCountry = (step.settings?.country ?? 'ID') as CountryCode;
   const [country, setCountry] = useState<CountryCode>(getCountries().includes(defaultCountry) ? defaultCountry : 'ID');
@@ -72,25 +72,29 @@ function TextInput({ step, value, disabled, onAnswer, phrase, error, launcher }:
   const submit = () => onAnswer(step.type === 'number' ? (draft.trim() ? Number(draft) : null) : step.type === 'phone' ? normalizePhone(draft, country) : draft);
   useEffect(() => { if (textarea.current) { textarea.current.style.height = 'auto'; textarea.current.style.height = `${Math.min(240, textarea.current.scrollHeight)}px`; } }, [draft]);
   const type = step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel' : step.type === 'number' ? 'number' : step.type === 'date' ? 'date' : 'text';
-  const reply = launcher && ['short_text', 'long_text', 'email'].includes(step.type) && !step.settings?.buttonLabel && !step.settings?.unit;
+  const reply = conversation ? ['short_text', 'long_text', 'email', 'phone'].includes(step.type) && !step.settings?.unit : launcher && ['short_text', 'long_text', 'email'].includes(step.type) && !step.settings?.buttonLabel && !step.settings?.unit;
   const hint = step.type === 'long_text' ? phrase('messageHint') : step.type === 'email' ? phrase('emailHint') : step.label || phrase('replyHint');
   const common = { id: `input-${step.id}`, value: draft, disabled, placeholder: step.placeholder || (reply ? hint : undefined), 'aria-invalid': !!error, 'aria-describedby': `help-${step.id} error-${step.id}`, maxLength: step.validation?.maxLength, autoComplete: step.settings?.autocomplete ?? (step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel-national' : 'off'), onInput: (event: JSX.TargetedEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(event.currentTarget.value) };
   const sendOnEnter = (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); submit(); } };
   const counter = <small>{phrase('longTextHint')} · {draft.length}{step.validation?.maxLength ? `/${step.validation.maxLength}` : ''} {phrase('characters')}</small>;
+  const countryPicker = step.type === 'phone' && <label className="country">{phrase('country')}<select value={country} disabled={disabled} onChange={e => setCountry(e.currentTarget.value as CountryCode)}>{getCountries().map(code => <option value={code} key={code}>{code} +{getCountryCallingCode(code)}</option>)}</select></label>;
   if (reply) return <form className="composer" noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
     <label for={common.id}>{step.label}</label>
     <div className="reply-bar">
+      {countryPicker}
       {step.type === 'long_text' ? <textarea {...common} ref={textarea} rows={1} onKeyDown={sendOnEnter} />
-        : <input {...common} type={type} inputMode={step.settings?.inputMode ?? (step.type === 'email' ? 'email' : 'text')} />}
+        : <input {...common} type={type} inputMode={step.settings?.inputMode ?? (step.type === 'phone' ? 'tel' : step.type === 'email' ? 'email' : 'text')} />}
       <button type="submit" disabled={disabled} aria-label={phrase('sendAnswer')} title={phrase('sendAnswer')}>
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7" /></svg>
       </button>
     </div>
-    {step.type === 'long_text' && counter}
+    {step.type === 'long_text' && (conversation
+      ? <small><span className="sr-only">{phrase('longTextHint')}</span>{step.validation?.maxLength && `${draft.length}/${step.validation.maxLength} ${phrase('characters')}`}</small>
+      : counter)}
   </form>;
   return <form className={launcher && step.settings?.buttonLabel ? 'custom-action' : undefined} noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
     <label for={`input-${step.id}`}>{step.label}</label>
-    {step.type === 'phone' && <label className="country">{phrase('country')}<select value={country} disabled={disabled} onChange={e => setCountry(e.currentTarget.value as CountryCode)}>{getCountries().map(code => <option value={code} key={code}>{code} +{getCountryCallingCode(code)}</option>)}</select></label>}
+    {countryPicker}
     {step.type === 'long_text' ? <>
       <textarea {...common} ref={textarea} rows={3} onKeyDown={sendOnEnter} />
       {counter}
@@ -142,7 +146,7 @@ function ConsentInput({ step, value, disabled, onAnswer, phrase, error }: FieldP
     <button disabled={disabled}>{step.settings?.buttonLabel ?? phrase('continue')}</button>
   </form>;
 }
-export function FieldInput(props: FieldProps & { launcher?: boolean; media?: PublicForm['form']['media'] }) {
+export function FieldInput(props: FieldProps & { conversation?: boolean; launcher?: boolean; media?: PublicForm['form']['media'] }) {
   const type = props.step.type;
   const Registered = fieldRenderer(type);
   if (Registered) return <Registered {...props} />;

@@ -2,6 +2,12 @@
 
 What changed for people who use ChatFlow. [How to upgrade](docs/installation.md#upgrade).
 
+## Unreleased
+
+- [Inline conversations](docs/embedding.md#a-conversation-inside-your-own-page) can use the site’s
+  header and colors, with editable replies, a pinned composer and explicit final submission.
+  Opt in with `presentation="conversation"` and refresh published ChatFlow assets.
+
 ## 0.5.0 (2027-01-01)
 
 Run `php artisan migrate` to add the uploads table, even if uploads stay off. Refresh the assets with

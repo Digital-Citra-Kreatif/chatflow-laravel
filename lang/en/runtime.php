@@ -4,6 +4,7 @@
 // "npm run lang:sync". Apps change it in lang/vendor/chatflow/{locale}/runtime.php.
 
 return [
+	'chooseFile'         => 'Choose file',
 	'sendAnswer'         => 'Send reply',
 	'replyHint'          => 'Type a reply…',
 	'messageHint'        => 'Write a message…',
