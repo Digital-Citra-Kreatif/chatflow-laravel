@@ -278,7 +278,11 @@ export class RuntimeController {
   }
   private waiting(step: Step | undefined): boolean { return !!step && this.unsent?.key === step.key && this.unsent.type === step.type; }
   /** The visitor is typing: "Try again" must not send what was there before. */
-  changed(): void { if (this.unsent) this.unsent.resend = false; }
+  changed(): void {
+    if (this.unsent) this.unsent.resend = false;
+    // An inline error describes the previous draft. Validate the next answer on send.
+    if (this.state.fieldError) { this.state.fieldError = null; this.notify(); }
+  }
   edit(id: string): void {
     if (this.state.busy || this.state.phase !== 'ready' || this.pending?.method === 'POST') return;
     const path = this.state.path; const step = this.state.form?.form.schema.steps.find(step => step.id === id);

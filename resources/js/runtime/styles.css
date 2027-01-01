@@ -15,11 +15,11 @@
 .launcher-toggle{pointer-events:auto;display:grid;place-items:center;width:60px;height:60px;min-height:60px;padding:0;border-radius:50%;box-shadow:0 6px 24px #0003;background:var(--cff-toggle-bg,#171717);border-color:var(--cff-toggle-bg,#171717);color:var(--cff-toggle-text,#fff);transition:transform .15s ease}.launcher-toggle:hover{transform:scale(1.05)}.launcher-toggle[hidden]{display:none!important}
 /* The panel is a flex column so the conversation shrinks, instead of the footer or captcha being clipped, on short screens. */
 /* --cff-vvh is the visible height (visualViewport), which shrinks while an on-screen keyboard is open. */
-.launcher-panel{pointer-events:auto;width:100%;height:min(680px,calc(var(--cff-vvh,100dvh) - 32px - var(--cff-inset) - var(--cff-bottom-offset,0px)));max-height:calc(var(--cff-vvh,100dvh) - 32px - var(--cff-inset) - var(--cff-bottom-offset,0px));overflow:hidden;border-radius:14px;box-shadow:0 12px 48px #0003;background:#fff;display:flex;flex-direction:column}
+.launcher-panel{pointer-events:auto;width:100%;max-height:min(680px,calc(var(--cff-vvh,100dvh) - 32px - var(--cff-inset) - var(--cff-bottom-offset,0px)));overflow:hidden;border-radius:14px;box-shadow:0 12px 48px #0003;background:#fff;display:flex;flex-direction:column}
 .launcher-panel[hidden]{display:none!important}
 .launcher-panel>div:first-child{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .launcher-panel .chat{width:100%;max-width:none;border-radius:14px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.launcher-panel .chat>*{flex:none}/* The panel opens at its full height and the conversation fills it, so arriving messages never resize it. */
+.launcher-panel .chat>*{flex:none}/* Grow upwards with the thread until the conversation needs its own scrollbar. */
 .launcher-panel .chat>.conversation{flex:1 1 auto;min-height:96px;max-height:none}
 .launcher-panel footer{max-height:30dvh;overflow-y:auto}.captcha{text-align:center}.launcher-panel .captcha{flex:none;max-height:40dvh;overflow-y:auto}
 
@@ -184,3 +184,5 @@ input[type=checkbox][aria-invalid=true]{outline:2px solid var(--cff-error);outli
   .active form:has(>.input-row)>label{grid-column:1/-1}
   .active form:has(>.input-row)>button{overflow-wrap:anywhere}
 }
+.launcher-root:not(.popup-root) .active{margin-block-end:0}
+.launcher-root:not(.popup-root) .active:has(>.sr-only:only-child){min-height:48px}

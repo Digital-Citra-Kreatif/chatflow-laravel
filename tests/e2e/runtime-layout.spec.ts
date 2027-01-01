@@ -204,7 +204,7 @@ test('launcher: no layout shift, and the runtime loads when wanted', async ({ pa
   expect(problems).toEqual([]);
 });
 
-test('launcher: the panel opens at its full size and does not grow as messages arrive', async ({ page }) => {
+test('launcher: the first reply sits near the bottom without a layout jump', async ({ page }) => {
   const form = await publish(page);
   await page.goto(`/workbench/embed/${form.id}?mode=launcher`);
   await page.locator('[data-cff-placeholder]').click();
@@ -215,6 +215,8 @@ test('launcher: the panel opens at its full size and does not grow as messages a
   await expect(page.locator('.active input:not([type=hidden])').first()).toBeVisible();
   await page.waitForTimeout(500);
   const later = (await panel.boundingBox())!;
+  const action = (await panel.locator('.active button[type=submit]').boundingBox())!;
+  expect(later.y + later.height - action.y - action.height).toBeLessThan(40);
   expect(Math.round(later.height)).toBe(Math.round(first.height));
   expect(Math.round(later.y)).toBe(Math.round(first.y));
 });
@@ -324,6 +326,9 @@ test('launcher leaves page clickable and restores a draft after minimizing', asy
   await page.keyboard.press('Enter');
   await expect(page.locator('.field-error')).toBeVisible();
   await expect(input).toHaveValue('bad');
+  await input.fill('ada@example.com');
+  await expect(page.locator('.field-error')).toHaveCount(0);
+  await expect(input).toBeFocused();
 });
 
 test('Indonesian dark launcher keeps the greeting and confirms a single submission', async ({ page }) => {
