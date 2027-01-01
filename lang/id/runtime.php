@@ -9,6 +9,8 @@ return [
 	'plainText'          => 'Tulis jawaban Anda sebagai teks biasa, tanpa kode HTML.',
 	'openChat'           => 'Buka chat',
 	'closeChat'          => 'Tutup chat',
+	'minimizeChat'       => 'Kecilkan chat',
+	'submitted'          => 'Jawaban terkirim',
 	'formDialog'         => 'Formulir chat',
 	'loading'            => 'Memuat percakapan…',
 	'continue'           => 'Lanjut',

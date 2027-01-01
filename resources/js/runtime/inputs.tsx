@@ -35,7 +35,7 @@ function ChipInput(props: FieldProps & { media?: PublicForm['form']['media'] }) 
     else if (step.options?.some(option => option.value === value && option.isOther)) setOtherOption(String(value));
     else { setOtherOption(''); onAnswer(value); }
   };
-  const otherInput = (option: string) => <div className="other-input"><label for={`other-${step.id}`}>{phrase('other')}</label><input id={`other-${step.id}`} type="text" value={other} maxLength={1000} disabled={disabled} aria-invalid={!!props.error} aria-describedby={`help-${step.id} error-${step.id}`} onInput={event => setOther(event.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (other.trim()) onAnswer({ value: option, other }); } }} /></div>;
+  const otherInput = (option: string) => <div className="other-input"><label for={`other-${step.id}`}>{phrase('other')}</label><input id={`other-${step.id}`} type="text" value={other} maxLength={1000} disabled={disabled} aria-invalid={!!props.error} aria-describedby={`help-${step.id} error-${step.id}`} onInput={event => setOther(event.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); if (other.trim()) onAnswer({ value: option, other }); } }} /></div>;
   useEffect(() => { if (otherOption) ref.current?.querySelector<HTMLInputElement>(`#other-${step.id}`)?.focus(); }, [otherOption, step.id]);
   const keyboard = (event: JSX.TargetedKeyboardEvent<HTMLDivElement>) => {
     if (disabled || event.altKey || event.ctrlKey || event.metaKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement).tagName)) return;
@@ -77,7 +77,7 @@ function TextInput({ step, value, disabled, onAnswer, phrase, error }: FieldProp
     <label for={`input-${step.id}`}>{step.label}</label>
     {step.type === 'phone' && <label className="country">{phrase('country')}<select value={country} disabled={disabled} onChange={e => setCountry(e.currentTarget.value as CountryCode)}>{getCountries().map(code => <option value={code} key={code}>{code} +{getCountryCallingCode(code)}</option>)}</select></label>}
     {step.type === 'long_text' ? <>
-      <textarea {...common} ref={textarea} rows={3} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); submit(); } }} />
+      <textarea {...common} ref={textarea} rows={3} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); submit(); } }} />
       <small>{phrase('longTextHint')} · {draft.length}{step.validation?.maxLength ? `/${step.validation.maxLength}` : ''} {phrase('characters')}</small>
     </> : <div className="input-row"><input {...common} type={type} inputMode={step.settings?.inputMode ?? (step.type === 'number' ? 'decimal' : step.type === 'email' ? 'email' : step.type === 'phone' ? 'tel' : 'text')} min={step.validation?.min} max={step.validation?.max} step={step.validation?.step ?? (step.type === 'number' ? 'any' : undefined)} />{step.settings?.unit && <span>{step.settings.unit}</span>}</div>}
     <button type="submit" disabled={disabled}>{step.settings?.buttonLabel ?? phrase('continue')}</button>

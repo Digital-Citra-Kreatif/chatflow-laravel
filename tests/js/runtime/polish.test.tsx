@@ -120,6 +120,8 @@ describe('runtime polish regressions', () => {
   });
   it('does not apply classic dark button ink to messaging header navigation', async () => {
     const controller = await chat(email);
+    controller.state.answers = { email: 'ada@example.com' };
+    await act(() => render(<Chat controller={controller} key="answered" />, host));
     const element = host.querySelector<HTMLElement>('.chat')!;
     element.dataset.style = 'messaging'; element.classList.add('dark');
     const button = host.querySelector('nav button:last-child')!;

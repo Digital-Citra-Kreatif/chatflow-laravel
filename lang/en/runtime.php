@@ -9,6 +9,8 @@ return [
 	'plainText'          => 'Please write your answer as plain text, without HTML code.',
 	'openChat'           => 'Open chat',
 	'closeChat'          => 'Close chat',
+	'minimizeChat'       => 'Minimize chat',
+	'submitted'          => 'Response submitted',
 	'formDialog'         => 'Chat form',
 	'loading'            => 'Loading chat…',
 	'continue'           => 'Continue',

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { login, watch } from './helpers';
+import { login, publishForm, watch } from './helpers';
 
 // The visitor chat's layout and contrast: what the visitor acts on stays on screen
 // (full-page and inline, on a phone), and text on the brand colour stays readable.
@@ -121,7 +121,6 @@ test('a refused submit (429) is shown on screen', async ({ page }) => {
   await page.setExtraHTTPHeaders({ 'X-Workbench-Spam-Time': String(windowStart) });
   for (let round = 0; round < 2; round++) {
     await page.goto(`/chat/${form.slug}/`);
-    if (round) await page.getByRole('button', { name: 'Start over' }).first().click().catch(() => undefined);
     await answerAll(page);
     await page.locator('.active input[type=checkbox]').check();
     // Wait for the server's answer: leaving the page for the second round while the first submit is
@@ -145,7 +144,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`classic ${theme} with a yellow brand colour passes colour contrast`, async ({ page }) => {
     const form = await publish(page, { appearance: { style: 'classic', theme, primary: '#fde047' } });
     await page.goto(`/chat/${form.slug}/`);
-    // The first question's Continue button is on the brand colour; dark mode also has "Start over" in the header.
+    // The first question's Continue button is on the brand colour.
     await expect(page.locator('.active').getByRole('button', { name: 'Continue' })).toBeVisible();
     const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
     expect(results.violations.flatMap((violation) => violation.nodes.map((node) => node.target.join(' ')))).toEqual([]);
@@ -212,7 +211,7 @@ test('launcher: the panel opens at its full size and does not grow as messages a
   const panel = page.locator('.launcher-panel');
   await expect(panel).toBeVisible();
   const first = (await panel.boundingBox())!;
-  // The welcome messages type in one after another.
+  // The welcome and input share the first frame.
   await expect(page.locator('.active input:not([type=hidden])').first()).toBeVisible();
   await page.waitForTimeout(500);
   const later = (await panel.boundingBox())!;
@@ -299,4 +298,58 @@ test('launcher bottom offset and the auto theme on a dark device', async ({ page
   // "auto" follows the dark device: dark chat surfaces, the palette's accent kept.
   const background = await page.locator('.conversation').evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(background).toBe('rgb(14, 22, 33)');
+});
+
+test('launcher leaves page clickable and restores a draft after minimizing', async ({ page }) => {
+  const form = await publish(page);
+  await page.goto(`/workbench/embed/${form.id}?mode=launcher`);
+  const open = page.getByRole('button', { name: 'Open chat' }).last();
+  await open.click();
+  const input = page.locator('.active input:not([type=hidden])').first();
+  await expect(input).toBeFocused();
+  await expect(page.locator('header .online-dot, header nav button')).toHaveCount(0);
+  await input.fill('Ada');
+  await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true, composed: true });
+  await expect(input).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.launcher-toggle')).toBeFocused();
+  expect(await page.evaluate(() => document.elementFromPoint(60, innerHeight - 40)?.localName)).not.toBe('cff-chat');
+  await page.locator('.launcher-toggle').click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('Ada');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.bubble.user')).toContainText('Ada');
+  await expect(input).toBeFocused();
+  await input.fill('bad');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.field-error')).toBeVisible();
+  await expect(input).toHaveValue('bad');
+});
+
+test('Indonesian dark launcher keeps the greeting and confirms a single submission', async ({ page }) => {
+  const form = await publishForm(page, {
+    settings: { language: 'id', appearance: { style: 'messaging', theme: 'dark' } },
+    schema: {
+      schemaVersion: 1, bot: { name: 'Asisten', typingSpeed: 'slow' },
+      steps: [{ id: 's1', key: 'note', type: 'long_text', label: 'Pesan', messages: ['Selamat datang!', 'Apa yang bisa kami bantu?'], required: true }],
+      endings: [{ id: 'e1', type: 'message', messages: ['Terima kasih atas masukan Anda.'] }],
+    },
+  });
+  let submissions = 0;
+  page.on('request', request => { if (request.method() === 'POST' && request.url().endsWith('/submit')) submissions++; });
+  await page.goto(`/workbench/embed/${form.id}?mode=launcher`);
+  await page.getByRole('button', { name: 'Buka chat' }).click();
+  await expect(page.locator('.step .bot')).toHaveText(['Selamat datang!', 'Apa yang bisa kami bantu?']);
+  const field = page.locator('textarea');
+  await expect(field).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 420 });
+  await field.fill('Pesan panjang '.repeat(40));
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await field.press('Shift+Enter');
+  await expect(page.locator('.active button[type=submit]')).toBeInViewport({ ratio: 1 });
+  await field.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.receipt')).toHaveText(/Jawaban terkirim/);
+  await expect(page.locator('.ending .bubble')).toHaveText('Terima kasih atas masukan Anda.');
+  expect(submissions).toBe(1);
 });

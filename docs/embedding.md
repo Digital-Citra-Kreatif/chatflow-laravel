@@ -18,6 +18,21 @@ The same in other forms:
 A form that isn't published, or is in the trash, shows nothing. The page and the chat's API must be on the same site:
 the chat can't be embedded on another domain.
 
+## What visitors see
+
+The first step shows its configured messages and controls together. A welcome with a start button
+still waits for that button. Later steps follow the form’s message speed. The header shows the
+configured name. It makes no claim about staff availability.
+
+In a corner chat, choose **Minimize chat** (−) or press Escape while the chat has focus. Open it
+again on the same page to continue with the current draft. The page keeps the same chat mounted.
+Minimizing adds no browser storage. After a reload, the form’s existing resume settings apply.
+Once an answer is recorded, **Start over** asks for confirmation before clearing it.
+
+Enter sends a text answer. Shift+Enter adds a line in a longer answer. The chat confirms a successful
+submission alongside any configured ending message. Customize the new labels with the
+`minimizeChat` and `submitted` runtime translations.
+
 ## Options
 
 What you leave out follows the form's own settings (Settings → Where it shows), so the owner can change it without you.
